@@ -361,7 +361,7 @@ def check(plan, quiet=False):
     if not quiet:
         for p in probs:
             print('problem: ' + p)
-        print('%s: %s' % (os.path.relpath(plan['path'], ROOT), 'ready' if not probs else '%d problems' % len(probs)))
+        print('%s: %s' % (os.path.relpath(plan['path'], ROOT), 'ready' if not probs else '%d problem%s' % (len(probs), '' if len(probs) == 1 else 's')))
     return probs
 
 
