@@ -42,7 +42,7 @@ for s in warmup set1; do
   if [ "$n" -lt 22 ] || grep -qiE "Query Failed|Error in Virtual User|^Vuser [0-9]+:.*error" "$d/client.log"; then
     echo "$SYSTEM sf$SF run$RUNN $s: $n of 22 queries completed, or an error; see $d/client.log" >&2; exit 1
   fi
-  logf=$(ls "$d/queries"/set*-vu*.sql 2>/dev/null | head -1)
+  logf=$(find "$d/queries" -maxdepth 1 -name 'set*-vu*.sql' 2>/dev/null | sort | head -1)
   [ -n "$logf" ] || die "$s wrote no query log to $d/queries; the HammerDB fork's driver must read HAMMERDB_QUERY_LOG"
   grep -q "^-- seed $(( seed + 1 ))\$" "$logf" || die "$s logged no texts for seed $(( seed + 1 )) in $logf"
   python3 -I "$BENCH_ROOT/benchmarks/tpch/hammerdb/hdbsql.py" params "$DRIVER" "$logf" "$d/params.json"

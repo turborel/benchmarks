@@ -1,0 +1,4 @@
+# The suite's scripts source lib/common.sh by a path relative to their own
+# directory, so shellcheck looks for sourced files there.
+source-path=SCRIPTDIR
+external-sources=true

@@ -20,6 +20,7 @@ start)
   D=$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")
   [ -f "$RUN/$SYSTEM.state" ] && { echo "$SYSTEM already running" >&2; exit 1; }
   sys_start "$D"
+  # shellcheck source=/dev/null # the server's state, as sys_start wrote it
   source "$RUN/$SYSTEM.state"
   spread "$PID"
   sys_health || { echo "$SYSTEM started but does not answer" >&2; exit 1; }
@@ -36,6 +37,7 @@ stop)
     s=$(basename "$f" .state)
     [ -f "$RUN/$s.spread" ] && { kill "$(cat "$RUN/$s.spread")" 2>/dev/null || true; rm -f "$RUN/$s.spread"; }
     # The server that runs may be another system's, left by a killed step.
+    # shellcheck source=/dev/null # that system's adapter and state
     ( SYSTEM=$s; source "$BENCH_ROOT/systems/$s/adapter.sh"; source "$f"; sys_stop )
     rm -f "$f"; log "$s stopped"
   done;;

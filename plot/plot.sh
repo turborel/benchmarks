@@ -28,7 +28,7 @@ die() { echo "plot.sh: $*" >&2; exit 1; }
 usage() { sed -n 2,4p "$0" >&2; exit 2; }
 [ $# -ge 3 ] || usage
 KIND=$1 RESULTS=$2 PLOTS=$3; shift 3
-SYSTEMS= BASE= DESC= CASE= STEP=10 EXPECTED= HOST= VERSIONS=
+SYSTEMS='' BASE='' DESC='' CASE='' STEP=10 EXPECTED='' HOST='' VERSIONS=''
 while [ $# -gt 0 ]; do
   [ $# -ge 2 ] || die "$1 needs a value"
   case "$1" in
@@ -83,7 +83,7 @@ for s in $SYSTEMS; do
   done < <(find "$top" -name manifest.txt | sort)
 done
 [ $n -gt 0 ] || die "no run directories with manifest.txt under $RESULTS"
-HAVE=$(echo $HAVE)
+read -ra _have <<<"$HAVE"; HAVE="${_have[*]}"
 REL=0
 if [[ " $HAVE " == *" $BASE "* ]]; then for s in $HAVE; do [ "$s" = "$BASE" ] || REL=1; done; fi
 [ "$REL" = 1 ] || echo "plot.sh: only $HAVE has results, so the relative plots and the rows comparison are left out"

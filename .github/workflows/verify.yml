@@ -26,6 +26,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # ShellCheck at a pinned release, checked by its SHA-256, so every
+      # run checks with the same rules. It reads .shellcheckrc.
+      - name: ShellCheck
+        run: |
+          v=0.10.0
+          curl -fsSL -o sc.tar.xz "https://github.com/koalaman/shellcheck/releases/download/v$v/shellcheck-v$v.linux.x86_64.tar.xz"
+          echo "6c881ab0698e4e6ea235245f22832860544f17ba386442fe7e9d629f8cbedf87  sc.tar.xz" | sha256sum -c -
+          tar -xJf sc.tar.xz && sudo install "shellcheck-v$v/shellcheck" /usr/local/bin/shellcheck && rm -rf sc.tar.xz "shellcheck-v$v"
+          shellcheck --version
       # Every shell script, by its .sh name or its bash shebang, and the
       # hooks, which are sh.
       - name: Shell scripts

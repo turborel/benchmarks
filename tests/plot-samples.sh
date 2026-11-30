@@ -24,7 +24,7 @@ bad() { echo "FAIL $*"; fails=$((fails + 1)); }
 expect() {
   local name=$1 dir=$2 f; shift 2
   for f in "$@"; do
-    [ -s "$dir/$f.png" ] && [ -s "$dir/$f.svg" ] || { bad "$name made no $f.png and $f.svg"; return; }
+    if [ ! -s "$dir/$f.png" ] || [ ! -s "$dir/$f.svg" ]; then bad "$name made no $f.png and $f.svg"; return; fi
   done
   ok "$name ($*)"
 }
@@ -61,7 +61,7 @@ run tpch "$T/tpch.log" olap "$T/tpch/raw" "$T/tpch/plots" --systems "turborel cl
 # lists, pass; a difference it does not list fails the plots.
 for s in turborel clickhouse; do
   r=$T/cb/raw/$s/rows1000000/run1; mkdir -p "$r/rows" "$r/queries"
-  for q in $(awk '$1 == "Q" && $4 == 1 {print $2}' "$r/client.log"); do
+  awk '$1 == "Q" && $4 == 1 {print $2}' "$r/client.log" | while read -r q; do
     printf 'select count(*) from hits\n' > "$r/queries/$q.sql"; printf '99\n' > "$r/rows/$q.p1"
   done
 done
@@ -69,8 +69,8 @@ printf '1.5\n' > "$T/cb/raw/turborel/rows1000000/run1/rows/q03.p1"; printf '%s\n
 run clickbench "$T/cb.log" olap "$T/cb/raw" "$T/cb/plots" --systems "turborel clickhouse" --base clickhouse --desc "ClickBench, first 1M rows" \
     --expected "$ROOT/benchmarks/clickbench/expected.txt" --host "sample host" &&
   expect clickbench "$T/cb/plots" relative seconds over-time
-grep -q "q03 differs, as expected" "$T/cb/plots/agg/results-compared.txt" && ok "rows gate allows an expected difference" ||
-  bad "rows gate did not report q03 as expected"
+if grep -q "q03 differs, as expected" "$T/cb/plots/agg/results-compared.txt"; then ok "rows gate allows an expected difference"
+else bad "rows gate did not report q03 as expected"; fi
 printf '1\n' > "$T/cb/raw/turborel/rows1000000/run1/rows/q01.p1"; printf '2\n' > "$T/cb/raw/clickhouse/rows1000000/run1/rows/q01.p1"
 if "$PLOT" olap "$T/cb/raw" "$T/cb/bad" --systems "turborel clickhouse" --base clickhouse --desc ClickBench \
     --expected "$ROOT/benchmarks/clickbench/expected.txt" > "$T/cb-bad.log" 2>&1; then bad "rows gate passed an unexpected difference"
@@ -80,7 +80,7 @@ else cat "$T/cb-bad.log"; bad "rows gate failed for another reason"; fi
 # A baseline alone: its own plots, no relative ones.
 mkdir -p "$T/base/raw"; cp -r "$T/sb/raw/postgresql" "$T/base/raw/"
 run baseline "$T/base.log" sysbench "$T/base/raw" "$T/base/plots" --systems "turborel postgresql" --base postgresql --desc "20k rows x 2 tables" --step 1 &&
-  { [ ! -e "$T/base/plots/relative.png" ] && expect baseline "$T/base/plots" throughput || bad "baseline made a relative plot"; }
+  if [ -e "$T/base/plots/relative.png" ]; then bad "baseline made a relative plot"; else expect baseline "$T/base/plots" throughput; fi
 
 # Three systems. A copy of Turborel's results under another name, with its
 # own colour and shape, in a systems folder of the scratch tree.
@@ -104,4 +104,4 @@ if "$PLOT" sysbench "$T/nometa/raw" "$T/nometa/plots" --systems "ghost postgresq
   bad "a system without meta.toml was plotted"
 else ok "a system without meta.toml fails"; fi
 
-[ $fails = 0 ] && echo "all plot checks passed" || { echo "$fails plot checks failed"; exit 1; }
+if [ "$fails" = 0 ]; then echo "all plot checks passed"; else echo "$fails plot checks failed"; exit 1; fi

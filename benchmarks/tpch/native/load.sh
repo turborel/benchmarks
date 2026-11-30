@@ -7,7 +7,7 @@
 #   load.sh SF
 set -euo pipefail
 source "$(dirname "$0")/../../../lib/common.sh"
-SF=$1 DS=tpch$1 TBL=$WORK/tpch/sf$1
+DS=tpch$1 TBL=$WORK/tpch/sf$1
 need sys_create_db sys_exec_file sys_import sys_count sys_settle
 "$LIB/snap.sh" has "$DS" && { log "$SYSTEM $DS: snapshot kept"; exit 0; }
 [ -f "$TBL/done" ] || die "no generated data in $TBL; the gen unit makes it"

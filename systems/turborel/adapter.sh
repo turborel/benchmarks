@@ -1,3 +1,5 @@
+# shellcheck shell=bash disable=SC2034
+# Sourced by lib/common.sh, whose callers read the variables set here.
 # The Turborel adapter. Sourced by lib/common.sh when SYSTEM is turborel.
 # Every hook the shared scripts call is here, or in bench/BENCHMARK.sh.
 TURBOREL_BIN=${TURBOREL_BIN:-$(dirname "$(command -v turboreld 2>/dev/null || echo /usr/local/bin/turboreld)")}

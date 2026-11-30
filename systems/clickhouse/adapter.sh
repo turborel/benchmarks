@@ -1,3 +1,5 @@
+# shellcheck shell=bash disable=SC2034
+# Sourced by lib/common.sh, whose callers read the variables set here.
 # The ClickHouse adapter. Sourced by lib/common.sh when SYSTEM is
 # clickhouse. The server is the single static binary, run with the
 # suite's own config, and as its own clickhouse user when the suite runs

@@ -12,7 +12,11 @@ source "$(dirname "$0")/common.sh"
 OUT=$1; shift; [ "$1" = -- ] && shift
 CAP=${MON_CAP:-7200}
 [ -f "$RUN/$SYSTEM.state" ] || { echo "mon.sh: no $SYSTEM server is running" >&2; exit 1; }
-mkdir -p "$OUT"; source "$RUN/$SYSTEM.state"
+mkdir -p "$OUT"
+# The server's state, PID among it, as sys_start wrote it.
+# shellcheck source=/dev/null
+source "$RUN/$SYSTEM.state"
+# shellcheck disable=SC2153 # PID comes from the state file
 kill -0 "$PID" 2>/dev/null || { echo "mon.sh: the $SYSTEM server (pid $PID) is gone" >&2; exit 1; }
 {
   echo "system:      $SYSTEM"; echo "version:     $VERSION"
@@ -27,7 +31,7 @@ kill -0 "$PID" 2>/dev/null || { echo "mon.sh: the $SYSTEM server (pid $PID) is g
   echo "mem_gb:      $(free -g | awk '/Mem:/{print $2}')"
   echo "hugepages:   $(awk '/HugePages_Total/{t=$2} /HugePages_Free/{f=$2} END{print t" reserved, "t-f" in use"}' /proc/meminfo)"
   echo "fs:          $(findmnt -no FSTYPE,OPTIONS -T "$WORK")"
-  echo "disk:        $DISK $(cat /sys/block/$DISK/device/model 2>/dev/null | xargs)"
+  echo "disk:        $DISK $(xargs < "/sys/block/$DISK/device/model" 2>/dev/null)"
   echo "prewarm:     $(cat "$RUN/$SYSTEM.prewarm" 2>/dev/null || echo none)"
   sys_settings
   echo "command:     $*"

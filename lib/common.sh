@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # The suite's shared settings and helpers. Sourced by every script, never
 # run. It names no system. Each system's own work is in its adapter,
 # systems/$SYSTEM/adapter.sh, sourced here when SYSTEM is set, with the
@@ -20,6 +21,7 @@ if [ -z "${SERVER_CPUS:-}" ]; then
   else _n=$(wc -l <<<"$_online"); SERVER_CPUS=$(head -n $(( _n / 2 )) <<<"$_online" | cpu_join); fi
 fi
 [ -z "${CLIENT_CPUS:-}" ] && CLIENT_CPUS=$(comm -23 <(sort <<<"$_online") <(cpu_expand "$SERVER_CPUS" | sort) | cpu_join)
+# shellcheck disable=SC2034 # read by the scripts that source this
 SERVER_N=$(cpu_expand "$SERVER_CPUS" | wc -l)
 # Isolated cores are not balanced by the kernel, so spread.py pins the
 # server's threads over them. On cores the kernel balances it is not needed.
@@ -48,6 +50,7 @@ vkey() { tr -c 'A-Za-z0-9.\n' '_' <<<"$1"; }
 # The data directory of a dataset, by system and version.
 ddir() { echo "$WORK/data/$1-$(vkey "$2")-$3"; }
 # The run's raw results.
+# shellcheck disable=SC2034 # read by the scripts that source this
 RAW=${RUN_DIR:+$RUN_DIR/raw}
 # PostgreSQL and ClickHouse run as their own users when the suite runs as
 # root; an adapter names the user.
@@ -107,7 +110,7 @@ prewarm() {
   [ -n "$files" ] || die "the $SYSTEM adapter names no relation files in $d"
   bytes=$(xargs -d '\n' du -cb <<<"$files" | tail -1 | cut -f1)
   avail=$(awk '/MemAvailable/{print $2 * 1024}' /proc/meminfo)
-  if [ "$bytes" -gt $(( avail / 10 * 8 )) ]; then
+  if [ "$bytes" -gt $(( avail * 8 / 10 )) ]; then
     sync; echo 3 > /proc/sys/vm/drop_caches
     echo "dropped caches; data $((bytes >> 30)) GiB is larger than 0.8 of the $((avail >> 30)) GiB available" > "$RUN/$SYSTEM.prewarm"
   else
@@ -138,8 +141,10 @@ ckpt_into() {
 
 if [ -n "${SYSTEM:-}" ]; then
   [ -f "$BENCH_ROOT/systems/$SYSTEM/adapter.sh" ] || die "no adapter systems/$SYSTEM/adapter.sh"
+  # shellcheck source=/dev/null # the adapter of the system at hand
   source "$BENCH_ROOT/systems/$SYSTEM/adapter.sh"
   if [ -n "${BENCHMARK:-}" ] && [ -f "$BENCH_ROOT/systems/$SYSTEM/bench/$BENCHMARK.sh" ]; then
+    # shellcheck source=/dev/null # the system's hooks of the benchmark at hand
     source "$BENCH_ROOT/systems/$SYSTEM/bench/$BENCHMARK.sh"
   fi
 fi

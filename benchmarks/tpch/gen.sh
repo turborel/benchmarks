@@ -30,4 +30,4 @@ done; waitall "${J[@]}"
 cat region.sha256 nation.sha256 supplier.sha256 customer.sha256 part.sha256 partsupp.sha256 orders.sha256 lineitem.sha256 > SHA256SUMS
 rm -f ./*.sha256
 echo "sha256 $(sha256sum < SHA256SUMS | cut -d' ' -f1) sf $SF dbgen $(git -C "$K" rev-parse HEAD)" > SHA256
-touch done; du -sh "$OUT"
+touch ./done; du -sh "$OUT"

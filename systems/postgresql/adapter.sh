@@ -1,3 +1,5 @@
+# shellcheck shell=bash disable=SC2034
+# Sourced by lib/common.sh, whose callers read the variables set here.
 # The PostgreSQL adapter. Sourced by lib/common.sh when SYSTEM is
 # postgresql. The plan's version, such as 19.0, picks the major version's
 # programs.

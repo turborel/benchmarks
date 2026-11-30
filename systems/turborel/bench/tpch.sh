@@ -1,3 +1,5 @@
+# shellcheck shell=bash disable=SC2034
+# Sourced by lib/common.sh, whose callers read the variables set here.
 # Turborel's TPC-H hooks. The tables live in the schema of user TPCH, as
 # both drivers make them.
 DB=TPCH

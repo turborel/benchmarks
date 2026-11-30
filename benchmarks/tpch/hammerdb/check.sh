@@ -17,6 +17,8 @@ python3 -I "$BENCH_ROOT/benchmarks/tpch/hammerdb/hdbsql.py" check "${HAMMERDB_SR
 "$LIB/snap.sh" restore "$DS"
 "$LIB/srv.sh" start "$DS"
 on_clients "$LIB/rows.sh" "$OUT/queries" "$DB" "$OUT/rows" 3600 > "$OUT/client.log" 2>&1 || echo "the rows runner failed" >> "$OUT/client.log"
-[ "$(ls "$OUT/rows" | wc -l)" = 22 ] && ! grep -qiE "failed|error" "$OUT/client.log" || { echo "$SYSTEM sf$SF check: see $OUT/client.log" >&2; exit 1; }
+if [ "$(find "$OUT/rows" -maxdepth 1 -type f | wc -l)" != 22 ] || grep -qiE "failed|error" "$OUT/client.log"; then
+  echo "$SYSTEM sf$SF check: see $OUT/client.log" >&2; exit 1
+fi
 log "$SYSTEM sf$SF result check done"
 "$LIB/srv.sh" stop
