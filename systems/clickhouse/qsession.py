@@ -4,13 +4,18 @@ connection for the whole unit). Runs every query of QUERY_DIR PASSES+1
 times, pass 0 the warm-up, and prints one line each
     Q NAME pass P SECONDS START_EPOCH
 SECONDS is the runner's clock around the statement, from sending it to
-holding its last row. Pass 1's rows go to RESULT_DIR/NAME.p1 as CSV.
+the receipt of the last byte of its reply, before anything is parsed, the
+same rule as for every system (RULES.md). The server sends a reply only
+when the query has ended (wait_end_of_query), so an error that comes after
+the first rows still reaches the status. A reply that carries
+X-ClickHouse-Exception-Code, or DB::Exception in its body, is an error
+even with status 200. Pass 1's rows go to RESULT_DIR/NAME.p1 as CSV.
     qsession.py PORT DB QUERY_DIR PASSES RESULT_DIR TIMEOUT_SECONDS"""
 import glob, http.client, os, sys, time, urllib.parse
 port, db, qd, passes, res, to = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5], int(sys.argv[6])
 os.makedirs(res, exist_ok=True)
 conn = http.client.HTTPConnection('127.0.0.1', int(port), timeout=to + 30)
-path = '/?' + urllib.parse.urlencode({'database': db, 'default_format': 'CSV', 'max_execution_time': to})
+path = '/?' + urllib.parse.urlencode({'database': db, 'default_format': 'CSV', 'max_execution_time': to, 'wait_end_of_query': 1})
 qs = sorted(glob.glob(os.path.join(qd, 'q*.sql')))
 for p in range(passes + 1):
     for f in qs:
@@ -23,7 +28,7 @@ for p in range(passes + 1):
             r = conn.getresponse()
             body = r.read()
             t = '%.4f' % (time.perf_counter() - t0)
-            if r.status != 200:
+            if r.status != 200 or r.getheader('X-ClickHouse-Exception-Code') or b'DB::Exception' in body:
                 msg = body.decode(errors='replace')
                 t = 'TIMEOUT' if 'TIMEOUT_EXCEEDED' in msg else 'ERROR'
                 print('%s pass %d: %s' % (n, p, msg[:300]), file=sys.stderr)

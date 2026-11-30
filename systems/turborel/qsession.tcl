@@ -4,7 +4,10 @@
 # of QUERY_DIR PASSES+1 times, pass 0 the warm-up, and prints one line each
 #   Q NAME pass P SECONDS START_EPOCH
 # SECONDS is the runner's clock around the statement, from sending it to
-# holding its last row; the commit that ends its transaction comes after.
+# the receipt of its last reply, before any row is decoded. The replies are
+# kept as the server sent them and decoded after the clock stops, the same
+# rule as for every system (RULES.md). The commit that ends its
+# transaction comes after, and a commit that fails fails the query.
 # Pass 1's rows go to RESULT_DIR/NAME.p1 as CSV, for plot/compare.py. A
 # file of several statements runs them in order in the one transaction,
 # timed together, and its rows are those of its last query.
@@ -33,12 +36,48 @@ proc statements {sql} {
   if {[string trim $cur] ne {}} { lappend out [string trim $cur] }
   return $out
 }
-proc run {h sql} {
+# A query's replies as the server sent them, up to its Complete: the row
+# batches undecoded. A failure raises, as the client's own reader does.
+proc fetch {h sql} {
+  set turborel::conn($h,columns) {}
+  turborel::Query $h $sql 0
+  set batches {}
+  while 1 {
+    lassign [turborel::Frame $h] kind body
+    switch -- $kind {
+      B { lappend batches $body }
+      D { set o 0; set turborel::conn($h,columns) [turborel::Columns body o] }
+      K { set o 0; turborel::Complete $h body o; return $batches }
+      E { set o 0; turborel::Raise $h [turborel::Failure $h body o] }
+      N - T { }
+      default { turborel::Lost $h "the server sent a reply of kind $kind out of turn" }
+    }
+  }
+}
+# The rows of the batches fetch kept, decoded as the client decodes them.
+proc decode {h batches} {
+  set null $turborel::conn($h,null)
   set rows {}
-  foreach st [statements $sql] {
-    if {[regexp -nocase {^(select|with|values|table)\M} $st]} { set rows [turborel::select $h $st] } else { turborel::exec $h $st }
+  foreach body $batches {
+    binary scan $body iu n
+    set o 4
+    for {set r 0} {$r < $n} {incr r} {
+      binary scan $body @${o}iu m
+      incr o 4
+      set row {}
+      for {set c 0} {$c < $m} {incr c} { lappend row [turborel::Value body o $null] }
+      lappend rows $row
+    }
   }
   return $rows
+}
+# The statements of a file in order. The batches are those of its last query.
+proc run {h sql} {
+  set batches {}
+  foreach st [statements $sql] {
+    if {[regexp -nocase {^(select|with|values|table)\M} $st]} { set batches [fetch $h $st] } else { turborel::exec $h $st }
+  }
+  return $batches
 }
 set h [turborel::connect -host 127.0.0.1 -port $port -user $user]
 turborel::exec $h "SET STATEMENT.TIMEOUT_MS = [expr {$to * 1000}]"
@@ -50,13 +89,19 @@ for {set p 0} {$p <= $passes} {incr p} {
     set sql [string trimright [string trim [read $fd]] ";"]; close $fd
     set start [expr {[clock microseconds] / 1e6}]
     set t0 [clock microseconds]
-    if {[catch {set rows [run $h $sql]} msg]} {
+    set rows {}
+    if {[catch {set batches [run $h $sql]} msg]} {
       set t [expr {[string match -nocase *timeout* $msg] || [string match *57014* $msg] ? "TIMEOUT" : "ERROR"}]
-      puts stderr "$n pass $p: $msg"; set rows {}
+      puts stderr "$n pass $p: $msg"
       catch {turborel::rollback $h}
     } else {
       set t [format %.4f [expr {([clock microseconds] - $t0) / 1e6}]]
-      catch {turborel::commit $h}
+      if {[catch {turborel::commit $h} msg]} {
+        set t ERROR
+        puts stderr "$n pass $p: its commit failed: $msg"
+      } elseif {$p == 1} {
+        set rows [decode $h $batches]
+      }
     }
     puts "Q $n pass $p $t [format %.6f $start]"; flush stdout
     if {$p == 1} {

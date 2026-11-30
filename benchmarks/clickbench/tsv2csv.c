@@ -5,13 +5,15 @@
    are. stdin to stdout, or with N PREFIX the records dealt round robin to
    N files PREFIX00.. (records, not lines, so a quoted line break stays in
    its record). A \0 (a zero byte, which an SQL character string cannot
-   hold) or a line longer than the buffer stops it with an error naming the
-   record, so no value is changed or cut silently.
+   hold), a \N (NULL, which no column of the table takes), a line longer
+   than the input buffer or a record longer than the output buffer stops it
+   with an error naming the record, so no value is changed or cut silently.
    cc -O2 -o tsv2csv tsv2csv.c */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-static char out[1 << 22];
+/* Room for a whole input line with every byte a doubled quote. */
+static char out[(1 << 23) + (1 << 20)];
 int main(int argc, char **argv) {
   static char line[1 << 22];
   int nf = argc > 2 ? atoi(argv[1]) : 1; FILE *fs[64]; long rec = 0;
@@ -25,6 +27,9 @@ int main(int argc, char **argv) {
     char *p = line; int col = 1; size_t o = 0;
     for (;;) {
       char *e = strchr(p, '\t'); size_t len = e ? (size_t)(e - p) : strlen(p);
+      /* The field, quoted with every quote doubled, and its comma. */
+      if (o + 2 * len + 4 > sizeof out) { fprintf(stderr, "tsv2csv: record %ld is longer than %zu bytes as CSV\n", rec + 1, sizeof out - 1); return 2; }
+      if (len == 2 && p[0] == '\\' && p[1] == 'N') { fprintf(stderr, "tsv2csv: record %ld column %d is \\N, a NULL\n", rec + 1, col); return 2; }
       if (col > 1) out[o++] = ',';
       {
         char tmp[1 << 16]; char *t = tmp; size_t tl = 0; int q = 0;
@@ -50,6 +55,7 @@ int main(int argc, char **argv) {
       if (!e) break;
       p = e + 1; col++;
     }
+    if (o + 1 > sizeof out) { fprintf(stderr, "tsv2csv: record %ld is longer than %zu bytes as CSV\n", rec + 1, sizeof out - 1); return 2; }
     out[o++] = '\n';
     fwrite(out, 1, o, fs[rec++ % nf]);
   }
