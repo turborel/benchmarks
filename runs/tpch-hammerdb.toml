@@ -28,3 +28,13 @@ scale_factors = [10, 30]
 runs = 3
 # Set N of run R seeds with seed_base + 100 * R + N, the same on every system.
 seed_base = 1
+
+[caps]
+# Each run unit restores the data, starts the server, reads its files and
+# runs three sets, the warm-up, the timed set and its untimed rows pass,
+# and the check unit runs one. The caps are four times those, from one
+# PostgreSQL SF30 set measured on the plan's machine with Q17 and Q20
+# first, rounded up to whole minutes, so a set four times slower than that
+# one fails its unit rather than holding the machine.
+unit = 3600
+check = 1200

@@ -18,7 +18,8 @@ T=$D/$(basename "$URL")
 [ -f "$T" ] || curl -sSfo "$T" "$URL"
 echo "$SHA  $T" | sha256sum -c --quiet -
 [ ! -e "$R" ] || unshare -r rm -rf "$R"
-mkdir "$R"; unshare -r tar xzf "$T" -C "$R" --exclude='dev/*'
+# The one mapped user can own no other ids, so the files are all its own.
+mkdir "$R"; unshare -r tar xzf "$T" -C "$R" --no-same-owner --exclude='dev/*'
 gcc -O2 -shared -fPIC -o "$R/opt/shim.so" "$H/shim.c"
 echo /opt/shim.so > "$R/etc/ld.so.preload"
 echo 'APT::Sandbox::User "root";' > "$R/etc/apt/apt.conf.d/99sandbox"
