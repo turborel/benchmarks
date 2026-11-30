@@ -211,7 +211,9 @@ if io:
             if stamp is not None and stamp >= -1:
                 d = dict(zip(hdr, p))
                 rows.append(('%d' % round(stamp), d['r/s'], d['w/s'], d['rMB/s'], d['wMB/s'], d['r_await'], d['w_await'], d['%util']))
-    if not seen:
+    # iostat's first report comes a second after it starts, so a run of less
+    # than two seconds may end before it; any longer run without one fails.
+    if not seen and tend >= 2:
         die('iostat.log has no rows for %s, the disk the manifest names' % disk)
     write('iostat.tsv', 'sec r_s w_s rMB_s wMB_s r_await w_await util', rows)
 
