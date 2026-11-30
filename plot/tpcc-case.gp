@@ -38,8 +38,8 @@ unset multiplot
 load agg."/labels.gp"
 
 # 3. Response time. HammerDB's time profile gives each transaction's
-# percentiles over the whole run, from every call of every virtual user up
-# to its reservoir (lib/hdb-tcl.sh). It keeps the times of the calls but not
+# percentiles over the whole run, from a uniform sample of each virtual
+# user's calls, its reservoir (lib/hdb-tcl.sh). It keeps the times of the calls but not
 # when they were made, so it has no response time over time, and this plot
 # shows what it gives. The table has p95 median, min, max and p99 median,
 # min, max of system j in columns 6j - 3 to 6j + 2.

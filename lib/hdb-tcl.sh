@@ -25,10 +25,12 @@ tpcc-run) W=$1 V=$2 R=$3 M=$4 ALL=$5
   # Each virtual user's transaction limit, set alike for every system, so
   # the timed duration ends the run, not the count.
   echo "diset tpcc ${P}_total_iterations 2147483647"
-  # The time profile keeps every call's time up to its reservoir per virtual
-  # user and transaction, here HammerDB's largest, 10^6, so its percentiles
-  # come from all calls or a large sample.
-  echo "giset timeprofile xt_job_storage 1"; echo "giset timeprofile xt_reservoir 1000000"
+  # The time profile keeps a uniform sample of each virtual user's call
+  # times per transaction, its reservoir, at HammerDB's default of 10^4.
+  # Its summary feeds every kept time through the reservoir again in Tcl as
+  # the run ends, so a larger one outlasts the run's quit and leaves the
+  # summary unwritten.
+  echo "giset timeprofile xt_job_storage 1"
   echo loadscript; echo "vuset vu $V"; echo "vuset logtotemp 1"; echo "vuset unique 0"
   echo "tcset refreshrate 10"; echo "tcset logtotemp 1"; echo "tcset unique 0"; echo "tcset timestamps 1"
   echo tcstart; echo vurun; echo tcstop;;

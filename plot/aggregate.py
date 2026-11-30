@@ -541,8 +541,8 @@ def do_tpcc():
                     cells += [g(med(xs)), g(lo(xs)), g(hi(xs))]
             body.append([i, tn] + cells)
         table('lat-%s.tsv' % case, 'index transaction, then p95 and p99 ms (median min max) of each of %s; '
-              'HammerDB time profile at the end of each run, all calls of every virtual user up to its reservoir, '
-              'which keeps no call times, so no response time over time' % ', '.join(SYS), body)
+              'HammerDB time profile at the end of each run, from a uniform sample of each virtual user\'s calls, '
+              'which keeps no times of day, so no response time over time' % ', '.join(SYS), body)
     finish_checks()
     write_flags()
     labels((relaxis(rel) if rel else NORELAX) + system_lines(SYS, REL) + gparray('CASEK', cases) + gparray('CASEN', [cname[c] for c in cases]) +
