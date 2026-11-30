@@ -103,12 +103,12 @@ olap)
     for s in $HAVE; do
       [ "$s" != "$BASE" ] || continue
       a=$RESULTS/$s${CASE:+/$CASE} b=$RESULTS/$BASE${CASE:+/$CASE}
-      if [ -z "$(find "$a" -type d -name rows -print -quit)" ]; then
-        echo "no rows directories under $a, so no rows of $s were compared" | tee -a "$PLOTS/agg/results-compared.txt"
-        continue
-      fi
+      # A run that kept no rows cannot be checked, so it fails.
+      for d in "$a" "$b"; do
+        [ -n "$(find "$d" -type d -name rows -print -quit)" ] || die "no rows directories under $d, so the rows of $s and $BASE cannot be compared"
+      done
       set +e
-      python3 -I "$P/compare.py" "$a" "$b" --names "$s" "$BASE" ${EXPECTED:+--expected "$EXPECTED"} \
+      python3 -I "$P/compare.py" "$a" "$b" --names "$s" "$BASE" ${EXPECTED:+--expected "$EXPECTED"} ${CASE:+--case "$CASE"} \
         >> "$PLOTS/agg/results-compared.txt"
       rc=$?; set -e
       tail -1 "$PLOTS/agg/results-compared.txt" | sed "s/^/$s against $BASE, /"

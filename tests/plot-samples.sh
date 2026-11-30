@@ -52,6 +52,19 @@ for x in tpch:tpch-clickhouse/work/plots/tpch1:0:sf1 cb:clickbench-clickhouse/wo
   for s in "$T/$n/tmp"/*/; do mkdir -p "$T/$n/raw/$(basename "$s")/$case"; mv "$s/run1" "$T/$n/raw/$(basename "$s")/$case/"; done
   rm -rf "$T/$n/tmp"
 done
+# The samples kept no rows, and the rows gate fails a run without them, so
+# each query gets the same one-row result on every system.
+same_rows() {
+  local log r
+  find "$1" -name client.log | while read -r log; do
+    r=$(dirname "$log"); mkdir -p "$r/rows" "$r/queries"
+    # The suite's own runner logs Q NAME pass N, and HammerDB query N completed.
+    awk '$1 == "Q" && $4 == 1 {print $2} match($0, /query [0-9]+ completed/) {split(substr($0, RSTART, RLENGTH), w, " "); printf "q%02d\n", w[2]}' "$log" | sort -u | while read -r q; do
+      printf 'select count(*) from t\n' > "$r/queries/$q.sql"; printf '99\n' > "$r/rows/$q.p1"
+    done
+  done
+}
+same_rows "$T/tpch-hammerdb/raw"; same_rows "$T/tpch/raw"; same_rows "$T/cb/raw"
 run tpch-hammerdb "$T/tpch-hammerdb.log" olap "$T/tpch-hammerdb/raw" "$T/tpch-hammerdb/plots" --systems "turborel postgresql" --base postgresql --desc "TPC-H SF1, HammerDB TPROC-H driver" --case 1 &&
   expect tpch-hammerdb "$T/tpch-hammerdb/plots" relative seconds over-time
 run tpch "$T/tpch.log" olap "$T/tpch/raw" "$T/tpch/plots" --systems "turborel clickhouse" --base clickhouse --desc "TPC-H SF1" &&
@@ -59,13 +72,7 @@ run tpch "$T/tpch.log" olap "$T/tpch/raw" "$T/tpch/plots" --systems "turborel cl
 
 # The rows gate. Rows that match, and one difference the expected file
 # lists, pass; a difference it does not list fails the plots.
-for s in turborel clickhouse; do
-  r=$T/cb/raw/$s/rows1000000/run1; mkdir -p "$r/rows" "$r/queries"
-  awk '$1 == "Q" && $4 == 1 {print $2}' "$r/client.log" | while read -r q; do
-    printf 'select count(*) from hits\n' > "$r/queries/$q.sql"; printf '99\n' > "$r/rows/$q.p1"
-  done
-done
-printf '1.5\n' > "$T/cb/raw/turborel/rows1000000/run1/rows/q03.p1"; printf '%s\n' -2.5 > "$T/cb/raw/clickhouse/rows1000000/run1/rows/q03.p1"
+printf '1948194877894919561.61\n' > "$T/cb/raw/turborel/rows1000000/run1/rows/q03.p1"; printf '%s\n' -2657217693603.6587 > "$T/cb/raw/clickhouse/rows1000000/run1/rows/q03.p1"
 run clickbench "$T/cb.log" olap "$T/cb/raw" "$T/cb/plots" --systems "turborel clickhouse" --base clickhouse --desc "ClickBench, first 1M rows" \
     --expected "$ROOT/benchmarks/clickbench/expected.txt" --host "sample host" &&
   expect clickbench "$T/cb/plots" relative seconds over-time
