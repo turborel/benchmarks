@@ -40,7 +40,7 @@ if (BOTH) {
 # table has median, min and max of system j in columns 3j to 3j + 2.
 NAME = "throughput"; @OPEN
 ROWS = NW > 4 ? 2 : 1; COLS = (NW + ROWS - 1) / ROWS
-set multiplot layout ROWS, COLS margins 0.07, 0.99, 0.11, 0.84 spacing 0.06, 0.15 \
+set multiplot layout ROWS, COLS margins 0.07, 0.99, 0.15, 0.84 spacing 0.06, 0.15 \
     title "sysbench, ".desc.": queries per second by client threads, median of runs, min to max as error bars" font ",12"
 set key at screen 0.99, 0.925 right top horizontal
 set xrange [-0.3:NT - 0.7]

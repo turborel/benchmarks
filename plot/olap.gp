@@ -46,7 +46,7 @@ load agg."/labels.gp"
 # 3. The timed queries over time, one column for each system: each query's
 # seconds as a step, and server CPU busy and disk reads beneath.
 NAME = "over-time"; @OPEN
-set multiplot layout 2, NS columnsfirst margins 0.07, 0.93, 0.1, 0.84 spacing 0.1, 0.07 \
+set multiplot layout 2, NS columnsfirst margins 0.07, 0.93, 0.14, 0.84 spacing 0.1, 0.07 \
     title bench.": the timed queries over time, each query's seconds as a step, server CPU and disk reads beneath" font ",12"
 do for [j = 1:NS] { load "olap-time.gp" }
 unset multiplot

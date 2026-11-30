@@ -3,7 +3,7 @@
 FN(j) = agg."/tl-".TLW[w]."-".SK[j].".tsv"
 NAME = "over-time-".TLW[w]; @OPEN
 WN = TLW[w]; do for [i = 1:NW] { if (WLK[i] eq TLW[w]) { WN = WLN[i] } }
-set multiplot layout 2, 1 margins 0.08, 0.98, 0.1, 0.87 spacing 0, 0.07 \
+set multiplot layout 2, 1 margins 0.08, 0.98, 0.14, 0.87 spacing 0, 0.07 \
     title sprintf("sysbench %s, %s, %d client threads: queries per second and p95 latency every %d s, median of runs", WN, desc, TLT, STEP) font ",12"
 XE = 0; YMAX = 0; Y2 = 0
 do for [j = 1:NS] {

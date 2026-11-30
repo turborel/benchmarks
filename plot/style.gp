@@ -16,7 +16,10 @@ if (term eq "svg") {
 } else {
   TERM = sprintf('set terminal pngcairo size 1100,500 noenhanced font "%s,10" background "#ffffff"', FONT)
 }
-OPEN = 'eval TERM; set output out."/".NAME.".".term; set label 999 hostl at screen 0.006, 0.018 left font ",8" textcolor rgb "#666666" front; set label 998 verl at screen 0.994, 0.018 right font ",8" textcolor rgb "#666666" front'
+OPEN = 'eval TERM; set output out."/".NAME.".".term; set bmargin 5; set label 999 hostl at screen 0.006, 0.018 left font ",8" textcolor rgb "#666666" front; set label 998 verl at screen 0.994, 0.018 right font ",8" textcolor rgb "#666666" front'
+# The host and version labels sit in a strip below the x axis label, which
+# bmargin 5 keeps clear on a single plot; a multiplot's bottom margin of
+# 0.14 does the same.
 # A multiplot draws a label with each panel, so HOSTOFF removes the two
 # after the first panel.
 HOSTOFF = 'unset label 999; unset label 998'

@@ -4,7 +4,7 @@
 FN(j) = agg."/nopm-".CASEK[c]."-".SK[j].".tsv"
 FR(j) = agg."/res-".CASEK[c]."-".SK[j].".tsv"
 NAME = "over-time-".CASEK[c]; @OPEN
-set multiplot layout 2, 1 margins 0.1, 0.915, 0.1, 0.87 spacing 0, 0.06 \
+set multiplot layout 2, 1 margins 0.1, 0.915, 0.14, 0.87 spacing 0, 0.06 \
     title "TPC-C, ".CASEN[c].": new orders per minute every 10 s, server CPU and disk writes beneath" font ",12"
 set xrange [0:WLEN[c]]
 set xlabel ""; set format x ""
