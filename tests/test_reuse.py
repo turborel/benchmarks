@@ -1,6 +1,6 @@
 """A system is reused from an earlier run only when that run matches in
 every respect a result depends on, the data checksums, the tools'
-commits, the CPU sets and the suite commit among them."""
+commits, the CPU sets and the suite's measured files among them."""
 import importlib.machinery, json, os, sys, tempfile, unittest
 from unittest import mock
 
@@ -52,6 +52,54 @@ class Reuse(unittest.TestCase):
     def test_another_suite_commit(self):
         self.old(suite=dict(commit='d' * 40, dirty=False))
         self.assertIn('suite commit', self.problem())
+
+    def test_another_suite_commit_that_measures_alike(self):
+        # The commits differ, and neither is in this checkout, but the
+        # measured files' fingerprints agree.
+        self.old(suite=dict(commit='d' * 40, dirty=False, fingerprint=self.b.suite_fingerprint(self.plan)))
+        self.assertIsNone(self.problem())
+        f = self.b.suite_fingerprint(self.plan)
+        self.old(suite=dict(commit='d' * 40, dirty=False, fingerprint=dict(f, shared='0' * 64)))
+        self.assertIn('by their fingerprint', self.problem())
+
+    def test_a_run_with_suite_changes(self):
+        self.old(suite=dict(commit='c' * 40, dirty=True))
+        self.assertIn('reuse postgresql: run old ran suite commit cccccccccccc with changes', self.problem())
+        self.old()
+        self.suite = dict(commit='c' * 40, dirty=True)
+        self.assertIn('this run has changes beside its suite commit', self.problem())
+
+    def test_an_unfinished_run_or_a_comparison(self):
+        self.old(status='failed')
+        self.assertEqual(self.problem(), 'reuse postgresql: run old did not finish')
+        self.old(kind='compare')
+        self.assertIn('is a comparison of runs, not a run', self.problem())
+
+    def test_a_label_reuses_the_system_of_an_older_run(self):
+        # The older run keyed the system by its name, this plan by a label.
+        self.old(units=[dict(name='load postgresql sf10', system='postgresql', dataset='sf10', status='ok')])
+        self.plan['systems'] = {'pg-19': dict(self.plan['systems'][self.sys])}
+        self.plan['base'] = 'pg-19'
+        d = os.path.join(self.b.RESULTS, 'old')
+        for sub in ('raw/postgresql/sf10/run1', 'load/postgresql-sf10', 'load/postgresql-x-sf10'):
+            os.makedirs(os.path.join(d, sub))
+        self.sys = 'pg-19'
+        self.assertIsNone(self.problem())
+        self.plan['systems']['pg-19']['commit'] = 'f' * 40
+        self.assertIn('ran commit None, the plan ' + 'f' * 40, self.problem())
+        del self.plan['systems']['pg-19']['commit']
+        self.plan['reuse'] = {'pg-19': 'old'}
+        run = tempfile.mkdtemp()
+        m = dict(host_label='h', systems={})
+        with mock.patch.object(self.b, 'tool_versions', lambda plan: self.tools), \
+                mock.patch.object(self.b, 'cpu_sets', lambda plan: self.cpus), \
+                mock.patch.object(self.b, 'suite_state', lambda: self.suite), \
+                mock.patch.object(self.b, 'data_checksums', lambda: self.data):
+            self.b.copy_reused(self.plan, run, m)
+        self.assertTrue(os.path.isdir(os.path.join(run, 'raw', 'pg-19', 'sf10', 'run1')))
+        self.assertEqual(sorted(os.listdir(os.path.join(run, 'load'))), ['pg-19-sf10'])
+        self.assertEqual((m['systems']['pg-19']['reused_label'], m['systems']['pg-19']['system']), ('postgresql', 'postgresql'))
+        self.assertEqual(m['reused_units'][0]['system'], 'pg-19')
 
     def test_another_tool_commit(self):
         self.old(tools={'hammerdb': {'commit': 'e' * 40}, 'dbgen': {'commit': 'b' * 40}})

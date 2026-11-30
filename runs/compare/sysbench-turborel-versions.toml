@@ -1,0 +1,30 @@
+# Two versions of Turborel in one short sysbench run, the older the base.
+# Each label is a system and its version, and each takes its own programs,
+# from TURBOREL_BIN_TURBOREL_0_1_0 and TURBOREL_SRC_TURBOREL_0_1_0 for the
+# first and the same with TURBOREL_0_2_0 for the second, else from
+# TURBOREL_BIN and TURBOREL_SRC. A label may pin the commit its programs
+# were built from with commit = "...", a full hash.
+id = "compare-sysbench-turborel"
+benchmark = "sysbench"
+base = "turborel-0.1.0"
+
+[host]
+# Empty values are found on the machine. The server gets the isolated
+# cores, else half the cores, the clients the rest, and the data goes in
+# work/ of the checkout.
+server_cpus = ""
+client_cpus = ""
+disk = ""
+
+[systems]
+"turborel-0.1.0" = { system = "turborel", version = "0.1.0" }
+"turborel-0.2.0" = { system = "turborel", version = "0.2.0" }
+
+[params]
+tables = 2
+rows = 10000
+threads = [1, 4]
+seconds = 10
+warmup = 5
+runs = 1
+workloads = ["oltp_point_select", "oltp_update_index"]

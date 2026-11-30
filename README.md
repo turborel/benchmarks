@@ -46,7 +46,7 @@ none.
 
 | Path | What |
 |---|---|
-| `bench` | the runner, with `run`, `smoke`, `check`, `plot`, `settings`, `install` and `dep` |
+| `bench` | the runner, with `run`, `smoke`, `check`, `plot`, `compare`, `settings`, `install` and `dep` |
 | `systems/<name>/` | one adapter per system, its configs, install steps and the hooks of each benchmark it serves |
 | `benchmarks/<name>/` | one directory per benchmark, its shared steps, queries and settings notes, and a directory per driver |
 | `runs/` | the run plans, with `smoke/` for short tries and `baselines/` for one system alone |
@@ -64,7 +64,20 @@ when empty, and may give a `label` for the host label. It names no
 machine and no address. Each version is checked against what the running
 server reports, and a unit whose server runs another fails the run. A system may be
 reused from an earlier run of the same version, configuration,
-parameters and host instead of being measured again.
+parameters and host instead of being measured again, when the suite's
+files that decide what a run measures are unchanged since (RULES.md D11).
+
+`[systems]` keys each system by a label. `turborel = "0.1.0"` and
+`turborel = {version = "0.1.0", commit = "..."}` label the system by its
+own name, and `"turborel-0.2.0" = {system = "turborel", version = "0.2.0"}`
+names the system beside a label of its own, so one plan may measure two
+versions of one system. `base` and `[reuse]` name labels, and every result,
+legend and check of a system goes by its label. Each label of a system
+with another version or commit needs its own programs, which the
+system's variables below give for that label when they end in the label
+in capitals, its other characters as underscores, as
+TURBOREL_BIN_TURBOREL_0_2_0 for the label turborel-0.2.0.
+`runs/compare/sysbench-turborel-versions.toml` is such a plan.
 
 The runner reads these variables, each with a default. TURBOREL_BIN and
 TURBOREL_SRC give Turborel's programs and checkout, PG_BIN PostgreSQL's
@@ -99,6 +112,29 @@ runners, while HammerDB's drivers keep their own clocks (RULES.md D10).
 The TPC-C and TPC-H results derive from the TPC-C and TPC-H
 specifications. They are not audited and are not comparable with
 published TPC results. Each run's SETTINGS.md and manifest say so.
+
+## Comparing runs
+
+`./bench compare RUN_A RUN_B` puts two or more finished runs side by side
+in a results directory of their own, `--id` naming it, with the plots and
+tables a run makes and a manifest naming the run and label each system
+comes from. A system that one run reused from another shows once. A label
+that two runs share takes its version after it, or its run's id when the
+versions are the same too. `--base` names the base of the relative plots,
+a run for that run's own base or a label as the comparison shows it, and
+the first run's base by default. The rows check runs again over the
+comparison.
+
+Runs are compared only when they measured alike, by the check a reuse
+makes (RULES.md D11). Each must have finished, and all must have run the
+same benchmark with the same parameters, on the same host label and CPU
+sets, with the same tool commits and data checksums, from suites whose
+measured files are the same. Runs that differ are refused with the
+reason.
+
+```sh
+./bench compare sysbench-20261201T000000Z sysbench-20261215T000000Z --base turborel-0.1.0 --id sysbench-0.1-0.2
+```
 
 ## Adding a system
 

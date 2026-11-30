@@ -5,6 +5,8 @@
     ./bench smoke BENCHMARK [--dry-run]       runs runs/smoke/BENCHMARK.toml
     ./bench check PLAN                        tools present, versions match
     ./bench plot RUN_ID                       plots and tables of a run
+    ./bench compare RUN_A RUN_B... [--base RUN_OR_LABEL] [--id OUT_ID]
+                                              plots and tables of finished runs side by side
     ./bench settings RUN_ID                   SETTINGS.md of a run again
     ./bench install SYSTEM VERSION [--run]    the install steps of a system
     ./bench install DEP [--run]               the build steps of a pinned dependency
@@ -36,6 +38,7 @@ import tomllib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
+from lib import comparable, fingerprint  # noqa: E402
 RESULTS = os.environ.get('BENCH_RESULTS', os.path.join(ROOT, 'results'))
 WORK = os.environ.get('BENCH_WORK', os.path.join(ROOT, 'work'))
 PLAN_KEYS = {'id', 'benchmark', 'driver', 'base', 'systems', 'params', 'caps', 'reuse', 'drop_data', 'host', 'description'}
@@ -78,13 +81,34 @@ def meta(system):
     return toml(p)
 
 
-def system_spec(v):
-    """A plan's system entry, "VERSION" or {version = ..., commit = ...}."""
+# A label names a system's results, data and snapshots, and is a word of
+# the lists the units and plots take, so it holds no space, = or colon.
+LABEL_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
+ENTRY_KEYS = {'system', 'version', 'commit'}
+
+
+def system_spec(label, v):
+    """A plan's system entry under its label, "VERSION", {version = ...,
+    commit = ...}, or {system = ..., version = ..., commit = ...}. Without
+    system the label is the adapter's name. The entry returned always
+    holds system and version."""
     if isinstance(v, str):
-        return {'version': v}
-    if isinstance(v, dict) and isinstance(v.get('version'), str):
-        return dict(v)
-    die('a system in [systems] is "VERSION" or {version = "...", commit = "..."}, not %r' % (v,))
+        v = {'version': v}
+    if not isinstance(v, dict) or not isinstance(v.get('version'), str) or not isinstance(v.get('system', ''), str):
+        die('a system in [systems] is "VERSION" or {system = "...", version = "...", commit = "..."}, not %s = %r' % (label, v))
+    bad = set(v) - ENTRY_KEYS
+    if bad:
+        die('system %s in [systems] takes no %s' % (label, ', '.join(sorted(bad))))
+    if not LABEL_RE.match(label):
+        die('system label %r in [systems] is not letters, digits, dots, dashes and underscores' % label)
+    return dict(v, system=v.get('system') or label)
+
+
+def label_key(label):
+    """The suffix of the variables that give one label its own programs,
+    its letters in capitals and every other character an underscore, so a
+    variable X_BIN of the label sys-0.2.0 is X_BIN_SYS_0_2_0."""
+    return re.sub(r'[^A-Za-z0-9]', '_', label).upper()
 
 
 def load_plan(path):
@@ -113,13 +137,19 @@ def load_plan(path):
     if unknown:
         die('%s: %s takes no parameters %s' % (path, p['benchmark'], ', '.join(sorted(unknown))))
     params.update(p.get('params', {}))
-    systems = {s: system_spec(v) for s, v in p['systems'].items()}
-    for s in systems:
+    systems = {s: system_spec(s, v) for s, v in p['systems'].items()}
+    keys = {}
+    for lb, spec in systems.items():
+        s = spec['system']
         m = meta(s)
         if p['benchmark'] not in m.get('benchmarks', []):
             die('%s: system %s does not serve benchmark %s (systems/%s/meta.toml)' % (path, s, p['benchmark'], s))
         if drivers and params['driver'] not in m.get('drivers', {}).get(p['benchmark'], drivers):
             die('%s: system %s does not serve %s with driver %s (systems/%s/meta.toml)' % (path, s, p['benchmark'], params['driver'], s))
+        if label_key(lb) in keys:
+            die('%s: labels %s and %s differ only in case or punctuation, so their variables would be one'
+                % (path, keys[label_key(lb)], lb))
+        keys[label_key(lb)] = lb
     bad = set(p.get('host', {})) - HOST_KEYS
     if bad:
         die('%s: [host] takes no %s' % (path, ', '.join(sorted(bad))))
@@ -230,11 +260,26 @@ def unit_env(plan, u, run_dir):
     env.update(machine_env(plan))
     # The systems measured here and the sizes of those reused, for the run's
     # one prewarm choice per dataset (lib/common.sh prewarm).
-    env['BENCH_SYSTEMS'] = ' '.join('%s=%s' % (s, v['version']) for s, v in plan['systems'].items() if s not in plan['reuse'])
+    env['BENCH_SYSTEMS'] = ' '.join('%s:%s=%s' % (s, v['system'], v['version'])
+                                    for s, v in plan['systems'].items() if s not in plan['reuse'])
     env['BENCH_REUSED_BYTES'] = ' '.join('%s=%d' % kv for kv in sorted(reused_bytes(plan).items()))
     if u['system']:
-        env['SYSTEM'] = u['system']
-        env['SYSTEM_VERSION'] = plan['systems'][u['system']]['version']
+        env.update(label_env(plan, u['system']))
+    return env
+
+
+def label_env(plan, label):
+    """The environment of one label's hooks and units, a unit's system
+    being its label. The adapter is the label's system's, and each of that
+    system's path variables (path_vars in its meta.toml) is the label's own
+    when VAR_LABEL is set, LABEL as label_key writes it, so two labels of
+    one system run two installs."""
+    spec = plan['systems'][label]
+    env = dict(SYSTEM=spec['system'], SYSTEM_LABEL=label, SYSTEM_VERSION=spec['version'])
+    for v in meta(spec['system']).get('path_vars', []):
+        own = os.environ.get('%s_%s' % (v, label_key(label)))
+        if own:
+            env[v] = own
     return env
 
 
@@ -263,9 +308,11 @@ def reused_bytes(plan):
     from their runs' prewarm choices."""
     out = {}
     for s, rid in plan['reuse'].items():
+        mp = os.path.join(RESULTS, rid, 'manifest.json')
+        lb = reuse_source(json.load(open(mp)), s, plan['systems'][s]) if os.path.exists(mp) else None
         for ds, e in prewarm_choices(os.path.join(RESULTS, rid)).items():
-            if s in e['bytes']:
-                out[ds] = max(out.get(ds, 0), e['bytes'][s])
+            if (lb or s) in e['bytes']:
+                out[ds] = max(out.get(ds, 0), e['bytes'][lb or s])
     return out
 
 
@@ -336,14 +383,29 @@ def hook(system, version, bench, fn, *args, driver=None, env_extra=None, check=T
     return r.stdout.strip()
 
 
-def conf_files(plan, system):
-    out = hook(system, plan['systems'][system]['version'], plan['raw']['benchmark'], 'sys_conf_files', plan['raw']['benchmark'], driver=plan['params'].get('driver'))
+def lhook_run(plan, label, fn, *args):
+    """Run one adapter hook of a plan's label, its completed process."""
+    spec = plan['systems'][label]
+    return hook_run(spec['system'], spec['version'], plan['raw']['benchmark'], fn, *args,
+                    driver=plan['params'].get('driver'), env_extra=label_env(plan, label))
+
+
+def lhook(plan, label, fn, *args, check=True):
+    """Run one adapter hook of a plan's label and return its output."""
+    r = lhook_run(plan, label, fn, *args)
+    if check and r.returncode != 0:
+        die('%s %s failed: %s' % (label, fn, r.stderr.strip()[:500]))
+    return r.stdout.strip()
+
+
+def conf_files(plan, label):
+    out = lhook(plan, label, 'sys_conf_files', plan['raw']['benchmark'])
     return [l for l in out.splitlines() if l]
 
 
-def config_hash(plan, system):
+def config_hash(plan, label):
     h = hashlib.sha256()
-    for f in conf_files(plan, system):
+    for f in conf_files(plan, label):
         h.update(os.path.relpath(f, ROOT).encode() + b'\0')
         with open(f, 'rb') as fh:
             h.update(fh.read())
@@ -434,16 +496,16 @@ def check(plan, quiet=False):
     for s, spec in plan['systems'].items():
         if s in plan['reuse']:
             continue
-        miss = hook(s, spec['version'], bench, 'sys_tools', check=False, driver=plan['params'].get('driver'))
+        miss = lhook(plan, s, 'sys_tools', check=False)
         probs += ['%s: missing %s' % (s, m) for m in miss.splitlines() if m]
         if miss:
             continue
-        v = hook(s, spec['version'], bench, 'sys_version', check=False, driver=plan['params'].get('driver'))
+        v = lhook(plan, s, 'sys_version', check=False)
         if not re.search(r'(^|[^0-9.])' + re.escape(spec['version']) + r'($|[^0-9])', v):
             probs.append('%s: installed version is %r, the plan wants %s' % (s, v, spec['version']))
         # A system that cannot say which commit its binaries were built
         # from, or finds them older than that commit, fails here.
-        r = hook_run(s, spec['version'], bench, 'sys_commit', spec.get('commit', ''), driver=plan['params'].get('driver'))
+        r = lhook_run(plan, s, 'sys_commit', spec.get('commit', ''))
         c = r.stdout.strip()
         if r.returncode != 0:
             probs.append('%s: %s' % (s, r.stderr.strip()[:500] or 'its commit cannot be read'))
@@ -452,6 +514,7 @@ def check(plan, quiet=False):
                 probs.append('%s: the plan names commit %s, not a full 40-digit hash' % (s, spec['commit']))
             elif c != spec['commit']:
                 probs.append('%s: built from commit %s, the plan wants %s' % (s, c or 'unknown', spec['commit']))
+    probs += shared_install_problems(plan)
     for s, rid in plan['reuse'].items():
         why = reuse_problem(plan, s, rid, None)
         if why:
@@ -464,60 +527,117 @@ def check(plan, quiet=False):
     return probs
 
 
+def resolved_paths(plan, label):
+    """The values the adapter of a label takes for its path variables."""
+    vs = meta(plan['systems'][label]['system']).get('path_vars', [])
+    return lhook(plan, label, 'eval', 'for v in %s; do echo "$v=${!v:-}"; done' % ' '.join(vs), check=False) if vs else ''
+
+
+def shared_install_problems(plan):
+    """Two labels of one system with another version or commit that would
+    run the same programs. Each must have its own, or the second label
+    measures the first one's install again."""
+    probs, seen = [], {}
+    for lb, spec in plan['systems'].items():
+        if lb in plan['reuse']:
+            continue
+        key = (spec['system'], resolved_paths(plan, lb))
+        for other in seen.get(key, []):
+            o = plan['systems'][other]
+            if (o['version'], o.get('commit')) != (spec['version'], spec.get('commit')):
+                vs = meta(spec['system']).get('path_vars', [])
+                probs.append('%s and %s run other versions or commits of %s from the same %s; give %s its own, as %s' % (
+                    other, lb, spec['system'], ', '.join(vs), lb, ', '.join('%s_%s' % (v, label_key(lb)) for v in vs)))
+        seen.setdefault(key, []).append(lb)
+    return probs
+
+
 # --- reuse ----------------------------------------------------------------
 
-def reuse_problem(plan, system, rid, label):
-    d = os.path.join(RESULTS, rid)
-    mp = os.path.join(d, 'manifest.json')
-    if not os.path.exists(mp):
-        return 'reuse %s: no run %s' % (system, rid)
-    m = json.load(open(mp))
-    e = m.get('systems', {}).get(system)
-    if not e or e.get('reused_from'):
-        return 'reuse %s: run %s did not measure %s itself' % (system, rid, system)
-    if m.get('status') != 'done':
-        return 'reuse %s: run %s did not finish' % (system, rid)
-    want = plan['systems'][system]['version']
-    if e.get('version') != want:
-        return 'reuse %s: run %s has version %s, the plan %s' % (system, rid, e.get('version'), want)
-    if e.get('config_hash') != config_hash(plan, system):
-        return 'reuse %s: run %s ran another configuration (config hash differs)' % (system, rid)
-    if m.get('params_hash') != params_hash(plan) or m.get('benchmark') != plan['raw']['benchmark']:
-        return 'reuse %s: run %s ran other benchmark parameters' % (system, rid)
-    if label is not None and m.get('host_label') != label:
-        return 'reuse %s: run %s ran on another host (%s)' % (system, rid, m.get('host_label'))
-    if m.get('cpu_sets') != cpu_sets(plan):
-        return 'reuse %s: run %s ran on CPU sets %s, this run %s' % (system, rid, m.get('cpu_sets'), cpu_sets(plan))
-    if m.get('suite', {}).get('commit') != suite_state()['commit'] or m.get('suite', {}).get('dirty'):
-        return 'reuse %s: run %s ran suite commit %s%s, this is %s' % (system, rid, m.get('suite', {}).get('commit'),
-                                                                     ' with changes' if m.get('suite', {}).get('dirty') else '', suite_state()['commit'])
-    now = tool_versions(plan)
-    for t in ('sysbench', 'hammerdb', 'dbgen'):
-        if t in now and now[t].get('commit') != m.get('tools', {}).get(t, {}).get('commit'):
-            return 'reuse %s: run %s ran %s %s, this is %s' % (system, rid, t, m.get('tools', {}).get(t, {}).get('commit'), now[t].get('commit'))
+def reuse_source(m, label, spec):
+    """The label under which run m measured what a plan's label names. It
+    is the plan's label when m gave it to the same system at the same
+    version, else the one entry m measured itself of that system and
+    version, else the plan's label when m gave it to the same system, so
+    the version check names the difference, or None."""
+    sy = m.get('systems', {})
+    own = label in sy and comparable.system_of(label, sy[label]) == spec['system']
+    if own and sy[label].get('version') == spec['version']:
+        return label
+    hits = [lb for lb, e in sy.items() if comparable.system_of(lb, e) == spec['system'] and e.get('version') == spec['version']
+            and not e.get('reused_from')]
+    return hits[0] if len(hits) == 1 else (label if own else None)
+
+
+def dep_names(plan):
+    """The tables of deps.toml a plan's run uses, as dep_entries keys them."""
+    names = [{'SYSBENCH': 'sysbench', 'HAMMERDB': 'hammerdb'}[t] for t in tools(plan) if t in ('SYSBENCH', 'HAMMERDB')]
+    names += {'tpch': ['tpch-kit'], 'clickbench': ['clickbench-queries', 'clickbench-hits']}.get(plan['raw']['benchmark'], [])
+    return names
+
+
+def suite_fingerprint(plan):
+    """The fingerprint of the files that decide what the plan measures, as
+    they are in this checkout (lib/fingerprint.py)."""
+    return fingerprint.tree(ROOT, plan['raw']['benchmark'], plan['params'].get('driver'), getattr(plan['w'], 'DRIVERS', []),
+                            sorted({v['system'] for v in plan['systems'].values()}), dep_names(plan))
+
+
+def this_side(plan, host_label):
+    """The plan about to run, in a manifest's form, for the check that a
+    run measured as it will."""
+    t = json.loads(json.dumps(tool_versions(plan)))
     if plan['raw']['benchmark'] == 'tpch':
-        old = m.get('tools', {}).get('dbgen', {}).get('data_sha256', {})
-        for k, v in data_checksums().items():
-            if k in old and old[k] != v:
-                return 'reuse %s: run %s loaded other %s data (%s)' % (system, rid, k, old[k])
-    return None
+        t.setdefault('dbgen', {})['data_sha256'] = data_checksums()
+    return dict(benchmark=plan['raw']['benchmark'], params=plan['params'], params_hash=params_hash(plan), host_label=host_label,
+                cpu_sets=cpu_sets(plan), suite=dict(suite_state(), fingerprint=suite_fingerprint(plan)), tools=t,
+                deps={n: {} for n in dep_names(plan)})
+
+
+def reuse_problem(plan, label, rid, host_label):
+    """Why a plan's label cannot be reused from run rid, or None. The run
+    must have measured that system itself at the plan's version, commit and
+    configuration, and measured as this run will (lib/comparable.py)."""
+    mp = os.path.join(RESULTS, rid, 'manifest.json')
+    if not os.path.exists(mp):
+        return 'reuse %s: no run %s' % (label, rid)
+    m = json.load(open(mp))
+    if m.get('kind') == 'compare':
+        return 'reuse %s: %s is a comparison of runs, not a run' % (label, rid)
+    spec = plan['systems'][label]
+    src = reuse_source(m, label, spec)
+    e = m.get('systems', {}).get(src) if src else None
+    if not e or e.get('reused_from'):
+        return 'reuse %s: run %s did not measure %s itself' % (label, rid, label)
+    if e.get('version') != spec['version']:
+        return 'reuse %s: run %s has version %s, the plan %s' % (label, rid, e.get('version'), spec['version'])
+    if spec.get('commit') and e.get('commit') != spec['commit']:
+        return 'reuse %s: run %s ran commit %s, the plan %s' % (label, rid, e.get('commit'), spec['commit'])
+    if e.get('config_hash') != config_hash(plan, label):
+        return 'reuse %s: run %s ran another configuration (config hash differs)' % (label, rid)
+    why = comparable.measure_problem(ROOT, m, this_side(plan, host_label), 'this run', getattr(plan['w'], 'DRIVERS', []), [spec['system']])
+    return 'reuse %s: run %s %s' % (label, rid, why) if why else None
 
 
 def copy_reused(plan, run_dir, manifest):
+    """The results of each reused label, from its run's label for it."""
     for s, rid in plan['reuse'].items():
         why = reuse_problem(plan, s, rid, manifest['host_label'])
         if why:
             die(why)
         src = os.path.join(RESULTS, rid)
-        for sub in ('raw/' + s,) + tuple('load/' + x for x in os.listdir(os.path.join(src, 'load')) if x.startswith(s + '-')) \
-                if os.path.isdir(os.path.join(src, 'load')) else ('raw/' + s,):
-            a, b = os.path.join(src, sub), os.path.join(run_dir, sub)
+        old = json.load(open(os.path.join(src, 'manifest.json')))
+        lb = reuse_source(old, s, plan['systems'][s])
+        units = [u for u in old.get('units', []) if u.get('system') == lb]
+        datasets = sorted({u['dataset'] for u in units if u.get('dataset')})
+        subs = [('raw/' + lb, 'raw/' + s)] + [('load/%s-%s' % (lb, ds), 'load/%s-%s' % (s, ds)) for ds in datasets]
+        for a, b in subs:
+            a, b = os.path.join(src, a), os.path.join(run_dir, b)
             if os.path.isdir(a):
                 shutil.rmtree(b, ignore_errors=True)
                 shutil.copytree(a, b, symlinks=True)
-        old = json.load(open(os.path.join(src, 'manifest.json')))
-        manifest['systems'][s] = dict(old['systems'][s], reused_from=rid)
-        manifest['reused_units'] = manifest.get('reused_units', []) + [u for u in old.get('units', []) if u.get('system') == s]
+        manifest['systems'][s] = dict(old['systems'][lb], system=plan['systems'][s]['system'], reused_from=rid, reused_label=lb)
+        manifest['reused_units'] = manifest.get('reused_units', []) + [dict(u, system=s) for u in units]
 
 
 # --- the manifest -----------------------------------------------------------
@@ -528,13 +648,12 @@ def suite_state():
 
 def system_entries(plan):
     out = {}
-    bench = plan['raw']['benchmark']
     for s, spec in plan['systems'].items():
-        e = dict(display=meta(s)['display'], version=spec['version'], config_files=[os.path.relpath(f, ROOT) for f in conf_files(plan, s)],
-                 config_hash=config_hash(plan, s))
+        e = dict(system=spec['system'], display=meta(spec['system'])['display'], version=spec['version'],
+                 config_files=[os.path.relpath(f, ROOT) for f in conf_files(plan, s)], config_hash=config_hash(plan, s))
         if s not in plan['reuse']:
-            e['installed_version'] = hook(s, spec['version'], bench, 'sys_version', check=False, driver=plan['params'].get('driver'))
-            e['commit'] = hook(s, spec['version'], bench, 'sys_commit', check=False, driver=plan['params'].get('driver'))
+            e['installed_version'] = lhook(plan, s, 'sys_version', check=False)
+            e['commit'] = lhook(plan, s, 'sys_commit', check=False)
         out[s] = e
     return out
 
@@ -737,11 +856,15 @@ def collect_units(run_dir):
 PATH_VARS = ('HAMMERDB_SRC', 'HAMMERDB', 'SYSBENCH_SHARE', 'SYSBENCH', 'HITS_TSV', 'TCLSH')
 
 
-def path_vars():
+def path_vars(env=None):
+    """The path variables of the tools and of every system, and the ones
+    that give a label its own programs (label_env) that are set."""
+    env = os.environ if env is None else env
     out = list(PATH_VARS)
     for d in sorted(os.listdir(os.path.join(ROOT, 'systems'))):
         if os.path.exists(os.path.join(ROOT, 'systems', d, 'meta.toml')):
-            out += meta(d).get('path_vars', [])
+            own = meta(d).get('path_vars', [])
+            out += own + sorted(k for k in env for v in own if k.startswith(v + '_') and k not in own)
     return out
 
 
@@ -758,7 +881,7 @@ def public(v, env=None):
     if not isinstance(v, str):
         return v
     pairs = [(ROOT + '/', ''), (WORK, 'work'), (RESULTS, 'results')]
-    for k in path_vars():
+    for k in path_vars(env):
         p = env.get(k, '')
         if p.startswith('/') and len(p) > 1:
             pairs.append((os.path.realpath(p), k))
@@ -787,9 +910,8 @@ def write_settings(plan, run_dir, label, versions=''):
     bench = plan['raw']['benchmark']
     w = plan['w']
     ports = {}
-    for s, spec in plan['systems'].items():
-        out = hook(s, spec['version'], bench, 'sys_ports', check=False, driver=plan['params'].get('driver'))
-        ports[s] = out
+    for s in plan['systems']:
+        ports[s] = lhook(plan, s, 'sys_ports', check=False)
     common = dict(window=w.window_text(plan['params']) if hasattr(w, 'window_text') else '',
                   period=w.checkpoint_period(plan['params']) if hasattr(w, 'checkpoint_period') else '')
 
@@ -801,7 +923,8 @@ def write_settings(plan, run_dir, label, versions=''):
             v['major'] = spec['version'].split('.')[0]
             v['port'], _, v['http_port'] = ports[s].partition('|')
         return v
-    systems = [(s, meta(s)['display'], spec['version'], conf_files(plan, s)) for s, spec in plan['systems'].items()]
+    systems = [(s, spec['system'], meta(spec['system'])['display'], spec['version'], conf_files(plan, s))
+               for s, spec in plan['systems'].items()]
     settings_md.write(os.path.join(run_dir, 'SETTINGS.md'), ROOT, bench, w.KIND, systems, label, vals, versions,
                       driver=plan['params'].get('driver'), notice=getattr(w, 'NOTICE', ''), reused=plan['reuse'])
 
@@ -810,7 +933,8 @@ def write_settings(plan, run_dir, label, versions=''):
 
 def show(plan, units, run_dir):
     print('# %s: %s, systems %s, base %s' % (os.path.relpath(plan['path'], ROOT), plan['raw']['benchmark'],
-                                             ', '.join('%s %s%s' % (s, v['version'], ' (reused from %s)' % plan['reuse'][s] if s in plan['reuse'] else '')
+                                             ', '.join('%s%s %s%s' % (s, '' if v['system'] == s else ' (%s)' % v['system'], v['version'],
+                                                                     ' (reused from %s)' % plan['reuse'][s] if s in plan['reuse'] else '')
                                                        for s, v in plan['systems'].items()), plan['base']))
     for i, u in enumerate(units, 1):
         cmd = unit_command(plan, u, run_dir)
@@ -832,7 +956,7 @@ def public_log(path, run_dir):
     with open(path, errors='replace') as f:
         text = f.read()
     names = [(run_dir, 'results/%s' % os.path.basename(run_dir)), (WORK, 'work'), (ROOT, '.')]
-    names += [(os.environ[v], '$' + v) for v in ('TURBOREL_BIN', 'TURBOREL_SRC', 'HAMMERDB', 'HAMMERDB_SRC', 'HOME') if os.environ.get(v, '').strip('/')]
+    names += [(os.environ[v], '$' + v) for v in path_vars() + ['HOME'] if os.environ.get(v, '').strip('/')]
     for d, name in sorted(names, key=lambda x: -len(x[0].rstrip('/'))):
         d = d.rstrip('/')
         text = re.sub(re.escape(d) + r'(?![\w.-])', lambda _m: name, text)
@@ -870,7 +994,8 @@ def run(plan, run_id, resume):
         shutil.copy(plan['path'], os.path.join(run_dir, 'plan.toml'))
         m = dict(manifest_version=1, run_id=run_id, plan=os.path.relpath(plan['path'], ROOT), plan_sha256=sha(open(plan['path'], 'rb').read()),
                  benchmark=plan['raw']['benchmark'], params=plan['params'], params_hash=params_hash(plan), base=plan['base'],
-                 system_order=list(plan['systems']), suite=suite_state(), deps=dep_entries(plan), tools=tool_versions(plan), host=info, host_label=label,
+                 system_order=list(plan['systems']), suite=dict(suite_state(), fingerprint=suite_fingerprint(plan)),
+                 deps=dep_entries(plan), tools=tool_versions(plan), host=info, host_label=label,
                  machine=machine_env(plan), cpu_sets=cpu_sets(plan), notice=getattr(plan['w'], 'NOTICE', ''), started_utc=stamp(), status='running', units=[], systems=system_entries(plan))
         copy_reused(plan, run_dir, m)
         m['version_label'] = versions_label(m)
@@ -976,6 +1101,7 @@ def plot(run_id, fail=True):
         out = os.path.join(run_dir, 'plots', p['name'])
         cmd = [os.path.join(ROOT, 'plot', 'plot.sh'), p['kind'], os.path.join(run_dir, 'raw'), out,
                '--systems', ' '.join(m['system_order']), '--base', m['base'], '--host', m.get('host_label', ''),
+               '--adapters', ' '.join('%s=%s' % (lb, comparable.system_of(lb, m['systems'].get(lb, {}))) for lb in m['system_order']),
                '--versions', m.get('version_label', '')]
         if p.get('desc'):
             cmd += ['--desc', p['desc']]
@@ -992,6 +1118,85 @@ def plot(run_id, fail=True):
     return rc
 
 
+# --- compare -----------------------------------------------------------------------
+
+def compare_runs(ids):
+    """The manifests of the runs a comparison names, each a finished run."""
+    if len(ids) < 2:
+        die('usage: bench compare RUN_A RUN_B... [--base RUN_OR_LABEL] [--id OUT_ID]')
+    runs = []
+    for rid in ids:
+        mp = os.path.join(RESULTS, rid, 'manifest.json')
+        if rid in dict(runs):
+            die('compare: run %s is named twice' % rid)
+        if not os.path.exists(mp):
+            die('compare: no run %s' % rid)
+        m = json.load(open(mp))
+        if m.get('kind') == 'compare':
+            die('compare: %s is a comparison of runs, not a run; compare its runs' % rid)
+        if m.get('status') != 'done':
+            die('compare: run %s did not finish' % rid)
+        runs.append((rid, m))
+    return runs
+
+
+def compare_problem(runs):
+    """Why the runs cannot stand side by side, each pair checked as a reuse
+    is (lib/comparable.py), with the adapters of both runs' systems, or
+    None."""
+    drivers = getattr(workload(runs[0][1]['benchmark']), 'DRIVERS', [])
+    for i, (ra, a) in enumerate(runs):
+        for rb, b in runs[i + 1:]:
+            sa, sb = ({comparable.system_of(lb, e) for lb, e in m['systems'].items()} for m in (a, b))
+            why = comparable.measure_problem(ROOT, a, b, 'run ' + rb, drivers, sorted(sa & sb))
+            if why:
+                return 'compare: run %s %s' % (ra, why)
+    return None
+
+
+def compare(ids, want_base, out_id):
+    """The plots and tables of finished runs side by side, in a results
+    directory of its own whose manifest names the runs and the label each
+    of its systems comes from. Runs that did not measure alike are refused
+    with the reason."""
+    runs = compare_runs(ids)
+    why = compare_problem(runs)
+    if why:
+        die(why)
+    chosen, names = comparable.entries(runs)
+    base, why = comparable.base_of(runs, names, want_base)
+    if why:
+        die('compare: ' + why)
+    out_id = out_id or 'compare-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    out = os.path.join(RESULTS, out_id)
+    if os.path.exists(out):
+        die('results/%s exists; give another --id' % out_id)
+    for x in chosen:
+        if not os.path.isdir(os.path.join(RESULTS, x['run'], 'raw', x['label'])):
+            die('compare: run %s has no results/%s/raw/%s' % (x['run'], x['run'], x['label']))
+    m = comparable.manifest(out_id, runs, chosen, base, suite_state(), stamp())
+    for x in chosen:
+        src = os.path.join(RESULTS, x['run'])
+        shutil.copytree(os.path.join(src, 'raw', x['label']), os.path.join(out, 'raw', x['name']), symlinks=True)
+        v = os.path.join(src, 'versions', x['label'] + '.txt')
+        if os.path.exists(v):
+            os.makedirs(os.path.join(out, 'versions'), exist_ok=True)
+            shutil.copy(v, os.path.join(out, 'versions', x['name'] + '.txt'))
+        print('compare: %s is %s of run %s%s' % (x['name'], x['label'], x['run'], ', the base' if x['name'] == base else ''))
+    m['version_label'] = versions_label(m)
+    save_manifest(out, m)
+    rc = plot(out_id, fail=False)
+    m['rows_check'] = rows_check(out, rc, m['system_order'], base)
+    m['status'] = 'failed' if m['rows_check'] == 'failed' else 'done'
+    m['finished_utc'] = stamp()
+    save_manifest(out, m)
+    if m['status'] == 'failed':
+        die('comparison %s failed its rows check; see above and results/%s/plots/*/results-compared.txt' % (out_id, out_id))
+    if any(r for _, r in rc):
+        die('the plots of %s failed; see above' % out_id)
+    print('comparison %s done; results/%s' % (out_id, out_id))
+
+
 # --- the rest -----------------------------------------------------------------------
 
 def default_id(plan):
@@ -1006,7 +1211,7 @@ def main(a):
     flags = {x for x in rest if x in ('--dry-run', '--run')}
     rest = [x for x in rest if x not in flags]
     opt = {}
-    while len(rest) >= 2 and rest[-2] in ('--id', '--resume'):
+    while len(rest) >= 2 and rest[-2] in ('--id', '--resume', '--base'):
         opt[rest[-2]] = rest[-1]
         rest = rest[:-2]
     if cmd in ('run', 'smoke'):
@@ -1024,6 +1229,8 @@ def main(a):
         sys.exit(1 if check(load_plan(rest[0])) else 0)
     elif cmd == 'plot' and len(rest) == 1:
         plot(rest[0])
+    elif cmd == 'compare':
+        compare(rest, opt.get('--base'), opt.get('--id'))
     elif cmd == 'settings' and len(rest) == 1:
         run_dir = os.path.join(RESULTS, rest[0])
         m = json.load(open(os.path.join(run_dir, 'manifest.json')))

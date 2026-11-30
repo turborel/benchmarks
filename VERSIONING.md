@@ -29,8 +29,9 @@ change says in its commit message what an earlier plan, result or
 adapter must change to match.
 
 A result kept from an earlier run is reused only by a run whose system
-version and config hash match it (RULES.md D7), so a format change that
-alters what a run measures also changes the hash.
+version and config hash match it, and whose suite's measured files are
+the same (RULES.md D7, D11). A format change that alters what a run
+measures changes those files, and so ends the reuse.
 
 ## Pins
 

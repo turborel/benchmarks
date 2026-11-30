@@ -34,6 +34,7 @@ Each is told in full in [§6](#6-the-decisions).
 | D8 | Bash and Python's standard library alone |
 | D9 | Every system fully durable, every setting with its reason |
 | D10 | A query's time ends when its last row is received |
+| D11 | Runs stand together only when they measured alike |
 
 ---
 
@@ -143,7 +144,13 @@ system's own dialect may live in that directory too.
 
 #### D2. Versions are parameters of the plan
 
-A run plan names each system's version. The adapter maps a version to
+A run plan names each system's version. A plan keys each system by a
+label, the system's own name in the short forms, or any label with the
+system named in its entry, so one plan may measure two versions or two
+builds of one system. The label names the system's data, snapshots,
+results, legends and checks, and each label of a system with another
+version or commit runs its own install, which the adapter's path
+variables give for that label alone. The adapter maps a version to
 what it installs, a package pin, a release archive or a source tag, and
 `./bench check` refuses a plan whose installed versions differ, and a
 unit fails when its running server reports another version. A config
@@ -222,7 +229,8 @@ checkpoint counts, error counts and durability proof, and a one-line host
 label for reports. It never records a host name, an address or an id
 (R-SAFE). A run may reuse an earlier run's results for a system at the
 same version and configuration, matched by the config hash in its
-manifest.
+manifest, and finished runs may be compared side by side, both under the
+rule of D11.
 
 #### D8. Bash and Python's standard library alone
 
@@ -265,3 +273,43 @@ return any rows of that count, so its timed rows are checked only by
 their count, their status and their number of columns. Its answer is
 checked by the untimed pass that adds ORDER BY every output column
 (lib/sqlscan.py), whose rows must match exactly.
+
+#### D11. Runs stand together only when they measured alike
+
+A system reused from an earlier run, and the runs `./bench compare` puts
+side by side, stand together only when they measured alike. One check
+serves both (lib/comparable.py). The runs ran the same benchmark with the
+same parameters, on the same host label and CPU sets, with the same
+sysbench, HammerDB and dbgen commits and the same data checksums, and
+the run finished. A reused system also has the plan's version, commit and
+config hash.
+
+The suite's commit may differ, but its measured files may not. They are
+the files that decide what a unit does, and no others (lib/fingerprint.py).
+- `lib/`, every helper a unit runs, but for `settings_md.py`, which
+  writes SETTINGS.md, and `fingerprint.py` and `comparable.py`, which
+  make this check.
+- `benchmarks/<name>/` of the benchmark, its workload, steps, queries,
+  texts and checks, but for `settings.toml`, the sources, the rows
+  check's `expected.txt`, which each comparison reads again, and the
+  directories of its other drivers.
+- `systems/<name>/` of each system checked, its adapter, configs,
+  install steps, clients and its hooks and texts of the benchmark, but
+  for `meta.toml`, `settings.toml` and `sources.md`, which only the plots
+  and SETTINGS.md read, and its hooks and texts of other benchmarks and
+  drivers. The configs of every benchmark count, as the suite cannot tell
+  which a hook reads without running it.
+- the tables of `deps.toml` the benchmark uses.
+
+The runner, the plots, the host collector, the documents, the plans and
+the tests are not among them, so a change to those leaves earlier runs
+reusable and comparable. The runner's share of a unit is its argument
+list and caps, which the workload gives, and the checks it makes again
+for each reuse and comparison. Each run records a fingerprint of its
+measured files in its manifest, one hash for the shared files and one
+for each system. Two fingerprints made by the same rule are compared by
+their hashes. A manifest from before fingerprints is checked by the
+measured files git finds changed between the two commits, and refused
+when this checkout lacks either commit. A run whose suite had changes
+beside its commit is never reused or compared, and no system is reused
+while this checkout has changes, as no commit says what was measured.
