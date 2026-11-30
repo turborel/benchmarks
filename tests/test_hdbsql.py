@@ -71,6 +71,20 @@ class Hdbsql(unittest.TestCase):
             r = run('columns', os.path.join(ROOT, 'systems', s, 'bench', 'tpch', 'hammerdb', 'schema.sql'), 'orders')
             self.assertEqual(r.stdout.strip(), '$5,$1,$2,$6,$8,$7,$3,$4,$9', s)
 
+    def test_lineitem_row(self):
+        # A dbgen lineitem row, put in each schema's column order, lands each
+        # value in its own column, so a CHAR(10) never gets a longer value.
+        row = '1|155190|7706|1|17|21168.23|0.04|0.02|N|O|1996-03-13|1996-02-12|1996-03-22|DELIVER IN PERSON|TRUCK|egular courts above the'.split('|')
+        named = dict(zip(hdbsql.TBL['lineitem'].split(), row))
+        self.assertEqual((named['l_shipinstruct'], named['l_shipmode']), ('DELIVER IN PERSON', 'TRUCK'))
+        for s in ('postgresql', 'turborel'):
+            schema = os.path.join(ROOT, 'systems', s, 'bench', 'tpch', 'hammerdb', 'schema.sql')
+            order = run('columns', schema, 'lineitem').stdout.strip().split(',')
+            out = [row[int(c[1:]) - 1] for c in order]
+            text = open(schema).read().lower()
+            cols = [c.split()[0] for c in text[text.index('create table lineitem'):].split('(', 1)[1].split(',') if c.split()[0].startswith('l_')]
+            self.assertEqual(dict(zip(cols, out))['l_shipmode'], 'TRUCK', s)
+
 
 if __name__ == '__main__':
     unittest.main()
