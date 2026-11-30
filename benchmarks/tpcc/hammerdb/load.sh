@@ -1,9 +1,9 @@
 #!/bin/bash
-# Build the TPROC-C schema in one system with HammerDB, settle it, keep it.
-# A snapshot already kept is used as it is.
+# Build the TPC-C schema in one system with HammerDB's TPROC-C driver,
+# settle it, keep it. A snapshot already kept is used as it is.
 #   load.sh WAREHOUSES
 set -euo pipefail
-source "$(dirname "$0")/../../lib/common.sh"
+source "$(dirname "$0")/../../../lib/common.sh"
 W=$1 DS=tpcc$1
 need sys_settle
 "$LIB/snap.sh" has "$DS" && { log "$SYSTEM $DS: snapshot kept"; exit 0; }

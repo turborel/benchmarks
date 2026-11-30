@@ -1,4 +1,4 @@
-# Analytic plots (TPROC-H, TPC-H, ClickBench), from aggregate.py olap. Run
+# Analytic plots (TPC-H by either driver, ClickBench), from aggregate.py olap. Run
 # from this directory.
 #   gnuplot -e "agg='AGG'; out='PLOTS'; term='png'; bench='TPC-H SF10'" olap.gp
 load "style.gp"

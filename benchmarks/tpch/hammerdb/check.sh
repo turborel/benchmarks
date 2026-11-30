@@ -7,13 +7,13 @@
 # it does not warm them.
 #   check.sh SF
 set -euo pipefail
-source "$(dirname "$0")/../../lib/common.sh"
+source "$(dirname "$0")/../../../lib/common.sh"
 SF=$1 DS=hdbh$1
 need hdb_driver
 guard
 OUT=$RAW/$SYSTEM/sf$SF/check
 rm -rf "$OUT"; mkdir -p "$OUT/rows"
-python3 -I "$BENCH_ROOT/benchmarks/tproch/hdbsql.py" check "${HAMMERDB_SRC:-$HAMMERDB}/$(hdb_driver)" "$SF" "$OUT/queries"
+python3 -I "$BENCH_ROOT/benchmarks/tpch/hammerdb/hdbsql.py" check "${HAMMERDB_SRC:-$HAMMERDB}/$(hdb_driver)" "$SF" "$OUT/queries"
 "$LIB/snap.sh" restore "$DS"
 "$LIB/srv.sh" start "$DS"
 on_clients "$LIB/rows.sh" "$OUT/queries" "$DB" "$OUT/rows" 3600 > "$OUT/client.log" 2>&1 || echo "the rows runner failed" >> "$OUT/client.log"

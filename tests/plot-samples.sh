@@ -44,16 +44,16 @@ run tpcc "$T/tpcc.log" tpcc "$T/tpcc/raw" "$T/tpcc/plots" --systems "turborel po
 
 # The analytic samples, rebuilt in the raw layout, each under its case.
 K=$SRC/data/kit-smoke PREP=$SRC/samples/prep
-python3 -I "$PREP/olap.py" hammerdb "$K/tpch-postgres/work/plots/tpch-hdb-sf1" "$T/tproch/raw" 1 > /dev/null
-rename_pg "$T/tproch/raw"
+python3 -I "$PREP/olap.py" hammerdb "$K/tpch-postgres/work/plots/tpch-hdb-sf1" "$T/tpch-hammerdb/raw" 1 > /dev/null
+rename_pg "$T/tpch-hammerdb/raw"
 for x in tpch:tpch-clickhouse/work/plots/tpch1:0:sf1 cb:clickbench-clickhouse/work/plots/cb1000000:-1:rows1000000; do
   IFS=: read -r n p shift case <<<"$x"
   python3 -I "$PREP/olap.py" passes "$K/$p" "$T/$n/tmp" "$shift" > /dev/null
   for s in "$T/$n/tmp"/*/; do mkdir -p "$T/$n/raw/$(basename "$s")/$case"; mv "$s/run1" "$T/$n/raw/$(basename "$s")/$case/"; done
   rm -rf "$T/$n/tmp"
 done
-run tproch "$T/tproch.log" olap "$T/tproch/raw" "$T/tproch/plots" --systems "turborel postgresql" --base postgresql --desc "TPROC-H SF1" --case 1 &&
-  expect tproch "$T/tproch/plots" relative seconds over-time
+run tpch-hammerdb "$T/tpch-hammerdb.log" olap "$T/tpch-hammerdb/raw" "$T/tpch-hammerdb/plots" --systems "turborel postgresql" --base postgresql --desc "TPC-H SF1, HammerDB TPROC-H driver" --case 1 &&
+  expect tpch-hammerdb "$T/tpch-hammerdb/plots" relative seconds over-time
 run tpch "$T/tpch.log" olap "$T/tpch/raw" "$T/tpch/plots" --systems "turborel clickhouse" --base clickhouse --desc "TPC-H SF1" &&
   expect tpch "$T/tpch/plots" relative seconds over-time
 

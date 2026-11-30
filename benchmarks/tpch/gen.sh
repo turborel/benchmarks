@@ -1,11 +1,11 @@
 #!/bin/bash
 # Build dbgen (the TPC's generator, from the tpch-kit pin in deps.toml) and
 # generate scale factor SF into work/tpch/sfSF, in one chunk per client
-# core. SF 1 is about 1.1 GB of .tbl files, SF 100 about 107 GB. The
-# data's checksum goes to SHA256 beside the files, for the manifest. It is
-# the SHA-256 of each table's SHA-256, the table's chunks read in order, so
-# it does not depend on how many chunks made it. TPROC-H loads the same
-# files.
+# core. SF 1 is about 1.1 GB of .tbl files, SF 100 about 107 GB. The data's
+# checksum goes to SHA256 beside the files, for the manifest. It is the
+# SHA-256 of each table's SHA-256, the table's chunks read in order, so it
+# does not depend on how many chunks made it. The hammerdb driver loads the
+# same files.
 #   gen.sh SF
 set -euo pipefail
 source "$(dirname "$0")/../../lib/common.sh"

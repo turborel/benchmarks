@@ -1,7 +1,17 @@
 # A short TPC-H plan to try the suite, SF1 and one run.
 id = "smoke-tpch"
 benchmark = "tpch"
+driver = "native"
 base = "clickhouse"
+
+[host]
+# Empty values are found on the machine. The server gets the isolated
+# cores, else half the cores, the clients the rest, and the data goes in
+# work/ of the checkout. A label = "..." here would replace the detected
+# host label.
+server_cpus = ""
+client_cpus = ""
+disk = ""
 
 [systems]
 turborel = "0.1.0"

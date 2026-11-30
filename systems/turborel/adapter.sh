@@ -22,8 +22,11 @@ sys_tools() {
 sys_version() { "$TURBOREL_BIN/turboreld" --version; }
 sys_commit() { git -C "$TURBOREL_SRC" rev-parse HEAD 2>/dev/null; }
 # The config of a benchmark. TPC-H and ClickBench share one.
+# The config of a benchmark, by its driver where it has several
+# (BENCH_DRIVER). The native analytic runs share one config.
 sys_conf() {
-  case "$1" in tpch|clickbench) echo "$BENCH_ROOT/systems/turborel/conf/analytic.toml";;
+  case "$1-${BENCH_DRIVER:-}" in tpch-native|clickbench-*) echo "$BENCH_ROOT/systems/turborel/conf/analytic.toml";;
+  tpch-hammerdb) echo "$BENCH_ROOT/systems/turborel/conf/tpch-hammerdb.toml";;
   *) echo "$BENCH_ROOT/systems/turborel/conf/$1.toml";; esac
 }
 

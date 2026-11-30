@@ -4,4 +4,7 @@ colour = "#31648D"
 light = "#8fb1cc"
 shape = "square"
 point_size = 0.6
-benchmarks = ["sysbench", "tpcc", "tproch"]
+benchmarks = ["sysbench", "tpcc", "tpch"]
+# The drivers it serves, for a benchmark with several. The native TPC-H
+# runner has no PostgreSQL rows runner yet.
+drivers = { tpcc = ["hammerdb"], tpch = ["hammerdb"] }

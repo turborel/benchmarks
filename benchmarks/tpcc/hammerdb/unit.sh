@@ -1,14 +1,15 @@
 #!/bin/bash
-# One measured TPROC-C unit. Restore the schema, start the server, bring
-# its files into the cache (or drop the caches when the data is larger than
-# memory), then HammerDB's timed driver under the monitors, with its time
-# profile, the NOPM sampler (nopm.sh) and a checkpoint every half timed
-# window (lib/ckpt.sh). After the run the checkpoints that began in the
-# timed window are counted, the virtual users' errors are counted, and the
-# TPC-C consistency conditions are checked. A failed condition fails the unit.
+# One measured TPC-C unit through HammerDB's TPROC-C driver. Restore the
+# schema, start the server, bring its files into the cache (or drop the
+# caches when the data is larger than memory), then HammerDB's timed driver
+# under the monitors, with its time profile, the NOPM sampler (nopm.sh) and
+# a checkpoint every half timed window (lib/ckpt.sh). After the run the
+# checkpoints that began in the timed window are counted, the virtual users'
+# errors are counted, and the TPC-C consistency conditions are checked. A
+# failed condition fails the unit.
 #   unit.sh WAREHOUSES VUS RAMPUP_MIN DURATION_MIN RUN ALLWAREHOUSE
 set -euo pipefail
-source "$(dirname "$0")/../../lib/common.sh"
+source "$(dirname "$0")/../../../lib/common.sh"
 W=$1 V=$2 R=$3 M=$4 RUNN=$5 ALL=$6 DS=tpcc$1 B=$BENCH_ROOT/benchmarks/tpcc
 export MON_CAP=$(( (R + M) * 60 + 900 ))
 need sys_rows_file
@@ -20,7 +21,7 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 "$LIB/srv.sh" start "$DS"
 prewarm "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")"
 "$LIB/hdb-tcl.sh" tpcc run "$W" "$V" "$R" "$M" "$ALL" > "$OUT/run.tcl"
-side "$B/nopm.sh" > "$OUT/nopm.log" 2>&1 & NP=$!
+side "$B/hammerdb/nopm.sh" > "$OUT/nopm.log" 2>&1 & NP=$!
 side "$LIB/ckpt.sh" pace $(( M * 60 / 2 )) & CK=$!
 cd "$HAMMERDB"
 # hammerdbcli auto exits 1 even after a good run, so success is its result line.

@@ -1,4 +1,5 @@
-# PostgreSQL's TPROC-H hooks. HammerDB's build makes user tpch and its
+# PostgreSQL's TPC-H hooks, for the hammerdb driver through HammerDB's
+# TPROC-H driver. HammerDB's build makes user tpch and its
 # database tpch, and so does hdb_prepare. Each session runs with up to
 # SERVER_CPUS less one parallel workers.
 DB=tpch

@@ -1,12 +1,12 @@
 #!/bin/bash
-# Load TPROC-H scale factor SF into one system, settle it, keep it. Every
-# system gets the same rows, the TPC's dbgen files that benchmarks/tpch's
-# gen.sh made once, so the check pass can compare their results. HammerDB's
-# own build is not used, as it draws its rows with Tcl's unseeded random
-# numbers, other rows on each build.
+# Load TPC-H scale factor SF for the hammerdb driver into one system, settle
+# it, keep it. Every system gets the same rows, the TPC's dbgen files that
+# benchmarks/tpch's gen.sh made once, so the check pass can compare their
+# results. HammerDB's own build is not used, as it draws its rows with Tcl's
+# unseeded random numbers, other rows on each build.
 #
 # The steps are those of HammerDB's build, with its statements, kept in the
-# system's own files (systems/SYSTEM/bench/tproch/sql). Its user and schema
+# system's own files (systems/SYSTEM/bench/tpch/hammerdb). Its user and schema
 # are made by the adapter's hdb_prepare, then its tables (schema.sql), the
 # rows of each table in the column order its CREATE TABLE gives, a row
 # count that must match the files, its keys and indexes (indexes.sql), its
@@ -15,13 +15,13 @@
 # kept is used as it is.
 #   load.sh SF
 set -euo pipefail
-source "$(dirname "$0")/../../lib/common.sh"
+source "$(dirname "$0")/../../../lib/common.sh"
 SF=$1 DS=hdbh$1 TBL=$WORK/tpch/sf$1
 need hdb_prepare sys_exec_file sys_import sys_count sys_settle
 "$LIB/snap.sh" has "$DS" && { log "$SYSTEM $DS: snapshot kept"; exit 0; }
 [ -f "$TBL/done" ] || die "no generated data in $TBL; the gen unit makes it"
-SCHEMA=$(bench_file sql/schema.sql) INDEXES=$(bench_file sql/indexes.sql)
-STATS=$(bench_file sql/stats.sql 2>/dev/null || true)
+SCHEMA=$(bench_file hammerdb/schema.sql) INDEXES=$(bench_file hammerdb/indexes.sql)
+STATS=$(bench_file hammerdb/stats.sql 2>/dev/null || true)
 guard
 rm -rf "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")"
 OUT=$RUN_DIR/load/$SYSTEM-$DS; mkdir -p "$OUT"
@@ -31,7 +31,7 @@ t0=$(ts)
 {
   hdb_prepare; sys_exec_file "$DB" "$SCHEMA"
   for t in region nation supplier customer part partsupp orders lineitem; do t1=$(ts); J=()
-    F=$(python3 -I "$BENCH_ROOT/benchmarks/tproch/hdbsql.py" columns "$SCHEMA" "$t")
+    F=$(python3 -I "$BENCH_ROOT/benchmarks/tpch/hammerdb/hdbsql.py" columns "$SCHEMA" "$t")
     for f in "$TBL/$t".tbl*; do
       sed 's/|$//' "$f" | awk -F'|' -v OFS='|' "{print $F}" | on_clients "$LIB/import.sh" "$DB" "$t" '|' 100000 & J+=($!)
     done; waitall "${J[@]}"

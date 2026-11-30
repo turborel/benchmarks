@@ -1,4 +1,5 @@
-# PostgreSQL's TPROC-C hooks. HammerDB makes database tpcc and runs its
+# PostgreSQL's TPC-C hooks, for the hammerdb driver through HammerDB's
+# TPROC-C driver. HammerDB makes database tpcc and runs its
 # stored procedures there.
 DB=tpcc
 HDB_PREFIX=pg

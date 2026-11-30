@@ -8,7 +8,7 @@ NC = |CASEK|
 # A system alone, or one without the base, has none.
 if (BOTH) {
   NAME = "relative"; @OPEN
-  set title "TPC-C (HammerDB TPROC-C): relative new orders per minute, ".BASEN." = 1.00, higher is better for ".RELFOR
+  set title "TPC-C (HammerDB TPROC-C driver): relative new orders per minute, ".BASEN." = 1.00, higher is better for ".RELFOR
   @RELAXIS
   @BARLO
   set ylabel (NR == 1 ? SN[RI[1]]." NOPM / ".BASEN." NOPM" : "NOPM / ".BASEN." NOPM")

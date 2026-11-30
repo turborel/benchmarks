@@ -87,7 +87,7 @@ here = "sbtest, sbtest and sbtest"
 why = "The adapter's sb_conn. Its sb_init makes the role and database before the load"
 
 [[client]]
-benchmarks = ["tpcc", "tproch"]
+benchmarks = ["tpcc", "tpch/hammerdb"]
 client = "HammerDB"
 setting = "pg_host and pg_port"
 default = "localhost and the default port"
@@ -103,7 +103,7 @@ here = "true"
 why = "The adapter's hdb_extra. PostgreSQL runs HammerDB's stored procedures [hammerdb-tprocc]"
 
 [[client]]
-benchmarks = ["tproch"]
+benchmarks = ["tpch/hammerdb"]
 client = "HammerDB"
 setting = "pg_degree_of_parallel"
 default = "2"

@@ -1,4 +1,4 @@
-"""The TPROC-H text reader: validation texts, the parameters read back
+"""The reader of HammerDB's TPROC-H driver texts: validation texts, the parameters read back
 from a set's log, the cross-system check and the column map."""
 import json
 import os
@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-H = os.path.join(ROOT, 'benchmarks', 'tproch', 'hdbsql.py')
+H = os.path.join(ROOT, 'benchmarks', 'tpch', 'hammerdb', 'hdbsql.py')
 sys.path.insert(0, os.path.dirname(H))
 import hdbsql  # noqa: E402
 
@@ -68,7 +68,7 @@ class Hdbsql(unittest.TestCase):
 
     def test_columns(self):
         for s in ('postgresql', 'turborel'):
-            r = run('columns', os.path.join(ROOT, 'systems', s, 'bench', 'tproch', 'sql', 'schema.sql'), 'orders')
+            r = run('columns', os.path.join(ROOT, 'systems', s, 'bench', 'tpch', 'hammerdb', 'schema.sql'), 'orders')
             self.assertEqual(r.stdout.strip(), '$5,$1,$2,$6,$8,$7,$3,$4,$9', s)
 
 

@@ -8,8 +8,9 @@ benchmark's paragraph first and each system's after it, then the table of
 connection and session settings, then the sources each system names.
 
 The data is in systems/SYSTEM/settings.toml and benchmarks/NAME/settings.toml.
-A row or note may name the benchmarks it is for. Each may add a
-sources.md. Text may hold {port}, {http_port}, {period}, {window}, {major}
+A row or note may name the benchmarks it is for, a benchmark, a kind
+(oltp, olap) or a benchmark's driver (tpch/hammerdb). Each may add a
+sources.md, and a benchmark's driver directory one of its own. Text may hold {port}, {http_port}, {period}, {window}, {major}
 and {version}, filled in per run.
 """
 import os
@@ -130,16 +131,16 @@ def load(path):
         return tomllib.load(f)
 
 
-def applies(item, bench, kind):
+def applies(item, bench, kind, driver=None):
     b = item.get('benchmarks')
-    return b is None or bench in b or kind in b
+    return b is None or bench in b or kind in b or (driver and '%s/%s' % (bench, driver) in b)
 
 
 def fill(s, vals):
     return re.sub(r'\{(\w+)\}', lambda m: str(vals.get(m.group(1), m.group(0))), s)
 
 
-def write(out, root, bench, kind, systems, host_label, vals_of, versions=''):
+def write(out, root, bench, kind, systems, host_label, vals_of, versions='', driver=None, notice=''):
     """systems is [(name, display, version, [config files])]; vals_of(name)
     gives the placeholders of a system."""
     bdata = load(os.path.join(root, 'benchmarks', bench, 'settings.toml'))
@@ -154,37 +155,39 @@ def write(out, root, bench, kind, systems, host_label, vals_of, versions=''):
         md += ['The run\'s host is %s.' % host_label, '']
     if versions:
         md += ['The versions run are %s.' % versions, '']
+    if notice:
+        md += [notice, '']
     notes = {t: [] for t in TOPICS}
     conn = []
     sources = []
     for t in TOPICS:
         for n in bdata.get('notes', []):
-            if n['topic'] == t and applies(n, bench, kind):
+            if n['topic'] == t and applies(n, bench, kind, driver):
                 notes[t].append(fill(n['text'].strip(), vals_of(None)))
     for name, display, version, files in systems:
         sdata = load(os.path.join(root, 'systems', name, 'settings.toml'))
         vals = vals_of(name)
         rows = [(r['setting'], r['default'], r['here'], fill(r['why'], vals), r.get('source', ''))
-                for r in sdata.get('extra', []) if applies(r, bench, kind)]
+                for r in sdata.get('extra', []) if applies(r, bench, kind, driver)]
         for f in files:
             rows += file_rows(f)
         md.append(table('%s %s (%s)' % (display, version, ', '.join(os.path.relpath(f, root) for f in files)), rows))
         for n in sdata.get('after_table', []):
-            if applies(n, bench, kind):
+            if applies(n, bench, kind, driver):
                 md.append(fill(n['text'].strip(), vals) + '\n')
         for t in TOPICS:
             for n in sdata.get('notes', []):
-                if n['topic'] == t and applies(n, bench, kind):
+                if n['topic'] == t and applies(n, bench, kind, driver):
                     notes[t].append(fill(n['text'].strip(), vals))
         conn += [(display, r['setting'], r['default'], fill(r['here'], vals), fill(r['why'], vals))
-                 for r in sdata.get('connection', []) if applies(r, bench, kind)]
+                 for r in sdata.get('connection', []) if applies(r, bench, kind, driver)]
         conn += [(r['client'], r['setting'], r['default'], fill(r['here'], vals), fill(r['why'], vals))
-                 for r in sdata.get('client', []) if applies(r, bench, kind)]
+                 for r in sdata.get('client', []) if applies(r, bench, kind, driver)]
         sp = os.path.join(root, 'systems', name, 'sources.md')
         if os.path.exists(sp):
             sources.append(fill(open(sp).read().strip(), vals))
     conn += [(r['client'], r['setting'], r['default'], fill(r['here'], vals_of(None)), fill(r['why'], vals_of(None)))
-             for r in bdata.get('client', []) if applies(r, bench, kind)]
+             for r in bdata.get('client', []) if applies(r, bench, kind, driver)]
     for t in TOPICS:
         if notes[t]:
             md.append('## %s\n\n%s\n' % (TITLES[t], '\n\n'.join(notes[t])))
@@ -194,9 +197,10 @@ def write(out, root, bench, kind, systems, host_label, vals_of, versions=''):
            'server\'s command line, from the variables in the README.', '',
            '| System or client | Setting | Default | Here | Why |', '|---|---|---|---|---|']
     md += ['| %s | %s | %s | %s | %s |' % r for r in conn]
-    bp = os.path.join(root, 'benchmarks', bench, 'sources.md')
-    if os.path.exists(bp):
-        sources.append(fill(open(bp).read().strip(), vals_of(None)))
+    bdir = os.path.join(root, 'benchmarks', bench)
+    for bp in [os.path.join(bdir, 'sources.md')] + ([os.path.join(bdir, driver, 'sources.md')] if driver else []):
+        if os.path.exists(bp):
+            sources.append(fill(open(bp).read().strip(), vals_of(None)))
     md += ['', '## Sources', ''] + ['\n\n'.join(sources), '']
     with open(out, 'w') as f:
         f.write('\n'.join(md))

@@ -4,8 +4,8 @@
 # benchmark's hooks of that system, systems/$SYSTEM/bench/$BENCHMARK.sh.
 #
 # The runner (./bench) sets SYSTEM, SYSTEM_VERSION, BENCHMARK and RUN_DIR
-# for each unit. SERVER_CPUS, CLIENT_CPUS, DISK and BENCH_WORK may be set
-# by the plan or the environment, and are found here otherwise.
+# for each unit. SERVER_CPUS, CLIENT_CPUS, BENCH_DISK, DISK and BENCH_WORK may be set
+# by the plan's [host] or the environment, and are found here otherwise.
 BENCH_ROOT=${BENCH_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 LIB=$BENCH_ROOT/lib
 
@@ -32,7 +32,9 @@ export SERVER_CPUS CLIENT_CPUS SPREAD
 WORK=${BENCH_WORK:-$BENCH_ROOT/work}
 RUN=$WORK/run
 mkdir -p "$WORK/data" "$WORK/snap" "$WORK/logs" "$RUN"
-DEV=$(basename "$(readlink -f "$(findmnt -no SOURCE -T "$WORK")")")
+# The data disk, the plan's [host] disk (BENCH_DISK) or else the work
+# directory's, is the device iostat watches.
+DEV=$(basename "$(readlink -f "$(findmnt -no SOURCE -T "${BENCH_DISK:-$WORK}")")")
 DISK=${DISK:-$( [ -e "/sys/class/block/$DEV/partition" ] && basename "$(readlink -f "/sys/class/block/$DEV/..")" || echo "$DEV")}
 HAMMERDB=${HAMMERDB:-$HOME/HammerDB}
 SYSBENCH=${SYSBENCH:-$(command -v sysbench 2>/dev/null || echo sysbench)}

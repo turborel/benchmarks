@@ -1,7 +1,18 @@
 # TPC-H's 22 queries at SF100, Turborel against ClickHouse, three runs.
 id = "tpch"
 benchmark = "tpch"
+driver = "native"
 base = "clickhouse"
+
+[host]
+# The machine the plan was sized for, 8 server cores as the configs are,
+# the clients on cores apart from them, and the mount of the data disk,
+# which holds the data and snapshots (bench-work there). Set them to the
+# machine at hand. A label = "..." here would replace the detected host
+# label.
+server_cpus = "0-7"
+client_cpus = "8-15"
+disk = "/data"
 
 [systems]
 turborel = "0.1.0"

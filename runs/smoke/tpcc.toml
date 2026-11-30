@@ -1,7 +1,17 @@
-# A short TPROC-C plan to try the suite.
+# A short TPC-C plan through HammerDB's TPROC-C driver to try the suite.
 id = "smoke-tpcc"
 benchmark = "tpcc"
+driver = "hammerdb"
 base = "postgresql"
+
+[host]
+# Empty values are found on the machine. The server gets the isolated
+# cores, else half the cores, the clients the rest, and the data goes in
+# work/ of the checkout. A label = "..." here would replace the detected
+# host label.
+server_cpus = ""
+client_cpus = ""
+disk = ""
 
 [systems]
 turborel = "0.1.0"

@@ -33,7 +33,7 @@ SERVER.WORKERS lets run at once, twice over."""
 
 [[notes]]
 topic = "caches"
-benchmarks = ["tpch", "clickbench"]
+benchmarks = ["tpch/native", "clickbench"]
 text = """
 Turborel reads every page through its buffer pool, STORAGE.POOL_BYTES, with
 the OS cache beside it for what the pool does not hold. The pool is the
@@ -64,21 +64,21 @@ here = "work/logs/turborel.log"
 why = "The adapter passes --log. The checkpoint_taken diagnostics are read from it"
 
 [[connection]]
-benchmarks = ["sysbench", "tpcc", "tproch"]
+benchmarks = ["sysbench", "tpcc", "tpch/hammerdb"]
 setting = "STATEMENT.TIMEOUT_MS, LOCKS.TIMEOUT_MS, SERVER.IDLE_IN_TRANSACTION_TIMEOUT_MS"
 default = "0, 0 and 0"
 here = "kept"
 why = "No limit [tr-settings]"
 
 [[connection]]
-benchmarks = ["tpch", "clickbench"]
+benchmarks = ["tpch/native", "clickbench"]
 setting = "STATEMENT.TIMEOUT_MS"
 default = "0"
 here = "600000"
 why = "Set in the session by systems/turborel/qsession.tcl. A query over 600 s fails the unit [tr-settings]"
 
 [[connection]]
-benchmarks = ["tpch", "clickbench"]
+benchmarks = ["tpch/native", "clickbench"]
 setting = "session"
 default = "none"
 here = "one connection for the unit"
@@ -93,7 +93,7 @@ here = "turborel at 127.0.0.1 and TR_PORT"
 why = "The adapter's sb_conn. Over TCP on the loopback address"
 
 [[client]]
-benchmarks = ["tpcc", "tproch"]
+benchmarks = ["tpcc", "tpch/hammerdb"]
 client = "HammerDB"
 setting = "trel_host and trel_port"
 default = "localhost and the default port"

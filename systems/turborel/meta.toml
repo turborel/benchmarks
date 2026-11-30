@@ -7,4 +7,6 @@ light = "#a87478"
 tints = ["#dcbfc1", "#b07f83", "#7a4448", "#45191D"]
 shape = "circle"
 point_size = 0.6
-benchmarks = ["sysbench", "tpcc", "tproch", "tpch", "clickbench"]
+benchmarks = ["sysbench", "tpcc", "tpch", "clickbench"]
+# The drivers it serves, for a benchmark with several.
+drivers = { tpcc = ["hammerdb"], tpch = ["native", "hammerdb"] }

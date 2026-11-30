@@ -6,10 +6,10 @@
 </p>
 
 The benchmark suite of [Turborel](https://github.com/turborel/turborel),
-the relational database written in Rust. It runs sysbench, HammerDB's
-TPROC-C and TPROC-H, TPC-H's queries and ClickBench against Turborel and
-the systems it is measured against, from one run plan, one system and
-one measured unit at a time. Every system runs fully durable, and each
+the relational database written in Rust. It runs four benchmarks,
+sysbench, TPC-C, TPC-H and ClickBench, against Turborel and the systems
+it is measured against, from one run plan, one system and one measured
+unit at a time. Every system runs fully durable, and each
 setting changed from its defaults is listed with its reason and source.
 
 Each run writes its raw data, a manifest of every version, commit,
@@ -42,7 +42,7 @@ none.
 |---|---|
 | `bench` | the runner, with `run`, `smoke`, `check`, `plot`, `settings`, `install` and `dep` |
 | `systems/<name>/` | one adapter per system, its configs, install steps and the hooks of each benchmark it serves |
-| `benchmarks/<name>/` | one directory per benchmark, its units, queries, result check and settings notes |
+| `benchmarks/<name>/` | one directory per benchmark, its shared steps, queries and settings notes, and a directory per driver |
 | `runs/` | the run plans, with `smoke/` for short tries and `baselines/` for one system alone |
 | `lib/` | the shared steps, monitors, clean check, snapshots and checkpoint pacer, naming no system |
 | `plot/` | extraction, aggregates, the rows comparison and the plots, for any number of systems |
@@ -50,8 +50,13 @@ none.
 | `deps.toml` | the pinned benchmark tools and datasets |
 | `results/` | each run's results, ignored by git |
 
-A plan names the benchmark, each system and its version, the base system
-of the relative plots, and the benchmark's parameters. A system may be
+A plan names the benchmark and its driver, each system and its version,
+the base system of the relative plots, the machine in `[host]`, and the
+benchmark's parameters. `[host]` gives the server's CPU set, the
+clients' CPU set and the data disk's mount, each found on the machine
+when empty, and may give a `label` for the host label. It names no
+machine and no address. Each version is checked against what the running
+server reports, and a unit whose server runs another fails the run. A system may be
 reused from an earlier run of the same version, configuration,
 parameters and host instead of being measured again.
 
@@ -66,10 +71,19 @@ CH_HTTP_PORT move the servers' ports. When BENCH_UNIT_WRAP is set, each
 unit runs under that command, and BENCH_UNIT_NAME and BENCH_UNIT_CAP tell
 it which unit and for how long.
 
-In TPROC-H every system loads the same dbgen rows, and each set's
+TPC-C runs through HammerDB's TPROC-C driver, `driver = "hammerdb"`, the
+only one so far. TPC-H has two drivers. With `driver = "native"` the
+suite's own runner takes the standard texts in one persistent session.
+With `driver = "hammerdb"` HammerDB's TPROC-H driver runs its own texts
+on HammerDB's schema. Both load the same dbgen rows, made once per scale
+factor with their checksum. With the hammerdb driver each set's
 parameters come from the plan's `seed_base`, so every system runs the
-same parameters set by set and a check unit proves it. Both drivers
-return every row of each query, as neither carries TPC-H's row limits.
+same parameters set by set and a check unit proves it, and neither
+system's driver carries TPC-H's row limits, so both return every row.
+
+The TPC-C and TPC-H results derive from the TPC-C and TPC-H
+specifications. They are not audited and are not comparable with
+published TPC results. Each run's SETTINGS.md and manifest say so.
 
 ## Adding a system
 

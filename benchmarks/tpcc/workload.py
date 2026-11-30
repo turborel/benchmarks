@@ -1,4 +1,5 @@
-"""HammerDB's TPROC-C: its parameters, units and plots.
+"""TPC-C, driven by HammerDB's TPROC-C driver, the one driver so far
+(benchmarks/tpcc/hammerdb). Its parameters, units and plots.
 
 Parameters (the plan's [params])
   cases     a list of tables, warehouses and vus, with allwarehouse = true
@@ -11,10 +12,15 @@ next, run by run, case by case, system by system, so with drop_data the
 data of one size is gone before the next is built.
 """
 
-DEFAULTS = dict(cases=[dict(warehouses=500, vus=64), dict(warehouses=500, vus=128),
+DRIVERS = ['hammerdb']
+DEFAULTS = dict(driver='hammerdb', cases=[dict(warehouses=500, vus=64), dict(warehouses=500, vus=128),
                        dict(warehouses=2000, vus=128, allwarehouse=True)], rampup_min=3, duration_min=20, runs=3)
 TOOLS = ['HAMMERDB']
 KIND = 'oltp'
+
+# Every report of this benchmark says what its results are (fair use).
+NOTICE = ('The results derive from the TPC-C specification. They are not audited and are not comparable '
+          'with published TPC-C results.')
 
 
 def checkpoint_period(p):
@@ -26,7 +32,7 @@ def window_text(p):
 
 
 def units(p, systems, caps):
-    b = 'benchmarks/tpcc/'
+    b = 'benchmarks/tpcc/' + p['driver'] + '/'
     out, seen = [], []
     for c in p['cases']:
         if c['warehouses'] not in seen:

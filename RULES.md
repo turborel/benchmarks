@@ -42,7 +42,7 @@ Each is told in full in [§6](#6-the-decisions).
 |---|---|
 | `bench` | the entry point, a Python program (D8) |
 | `systems/<name>/` | one adapter per system (D1) |
-| `benchmarks/<name>/` | one directory per benchmark, its workload, queries, check and extract step |
+| `benchmarks/<name>/` | one directory per benchmark, its workload, queries, check and extract step, and a directory per driver |
 | `runs/` | the run plans, one TOML file each |
 | `lib/` | the shared helpers the units use, which name no system |
 | `plot/` | extraction, aggregates and plots (D6) |
@@ -144,7 +144,8 @@ system's own dialect may live in that directory too.
 
 A run plan names each system's version. The adapter maps a version to
 what it installs, a package pin, a release archive or a source tag, and
-`./bench check` refuses a plan whose installed versions differ. A config
+`./bench check` refuses a plan whose installed versions differ, and a
+unit fails when its running server reports another version. A config
 written for one release says so in its own comments, never in a script.
 
 #### D3. Every failure fails its unit loudly
@@ -192,7 +193,12 @@ of the runs, with the spread from min to max.
 
 #### D7. Results stay on the machine, and name no machine
 
-A run's results go to `results/<run-id>/`, which git ignores. Its
+A run's results go to `results/<run-id>/`, which git ignores. The plan's
+`[host]` gives CPU sets, the data disk and at most a label, never a
+machine's name or address. The TPC-C and TPC-H results are said to
+derive from the TPC's specifications, not audited and not comparable with
+published TPC results, in the README and in every run's SETTINGS.md and
+manifest. HammerDB's TPROC-C and TPROC-H names describe its drivers only. Its
 manifest records the versions, commits, hardware, effective settings,
 checkpoint counts, error counts and durability proof, and a one-line host
 label for reports. It never records a host name, an address or an id

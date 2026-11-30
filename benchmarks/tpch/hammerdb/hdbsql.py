@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The TPROC-H query texts of a HammerDB driver, read from the pinned fork.
+"""The query texts of a HammerDB TPROC-H driver, read from the pinned fork.
 
 Each driver keeps its 22 texts in its set_query proc, one "set sql(N)"
 line each, with placeholders :1, :2 and so on that its sub_query fills

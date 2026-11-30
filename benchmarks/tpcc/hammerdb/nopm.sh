@@ -5,7 +5,7 @@
 # same count HammerDB takes at the start and the end of its timed window.
 #   nopm.sh      (runs until killed)
 set -uo pipefail
-source "$(dirname "$0")/../../lib/common.sh"
+source "$(dirname "$0")/../../../lib/common.sh"
 q="SELECT SUM(D_NEXT_O_ID) FROM DISTRICT"
 next=$(date +%s)
 while :; do

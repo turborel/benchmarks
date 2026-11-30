@@ -1,4 +1,4 @@
-# The TPROC-C part of each run's SETTINGS.md.
+# The TPC-C part of each run's SETTINGS.md, for HammerDB's TPROC-C driver.
 
 [[notes]]
 topic = "checkpoints"

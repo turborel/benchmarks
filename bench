@@ -37,7 +37,12 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 RESULTS = os.environ.get('BENCH_RESULTS', os.path.join(ROOT, 'results'))
 WORK = os.environ.get('BENCH_WORK', os.path.join(ROOT, 'work'))
-PLAN_KEYS = {'id', 'benchmark', 'base', 'systems', 'params', 'machine', 'caps', 'reuse', 'drop_data', 'host', 'description'}
+PLAN_KEYS = {'id', 'benchmark', 'driver', 'base', 'systems', 'params', 'caps', 'reuse', 'drop_data', 'host', 'description'}
+# The plan's [host]. The server's and the clients' CPU sets and the data
+# disk's mount, each found on the machine when empty, a label that wins
+# over the detected one, and provider, model and region that win over the
+# collector's. Never a machine's name or address.
+HOST_KEYS = {'server_cpus', 'client_cpus', 'disk', 'label', 'provider', 'model', 'region'}
 
 
 def die(msg):
@@ -92,8 +97,18 @@ def load_plan(path):
         if k not in p:
             die('%s has no %s' % (path, k))
     w = workload(p['benchmark'])
+    # A benchmark with drivers takes one from the plan, its default else,
+    # and the driver may bring parameters of its own.
+    drivers = getattr(w, 'DRIVERS', [])
+    if 'driver' in p and p['driver'] not in drivers:
+        die('%s: %s has no driver %s%s' % (path, p['benchmark'], p['driver'], ' (it has %s)' % ', '.join(drivers) if drivers else ''))
     params = dict(w.DEFAULTS)
-    unknown = set(p.get('params', {})) - set(w.DEFAULTS)
+    if drivers:
+        params['driver'] = p.get('driver', params['driver'])
+        params.update(getattr(w, 'DRIVER_DEFAULTS', {}).get(params['driver'], {}))
+    if 'driver' in p.get('params', {}):
+        die('%s: the driver is set at the top of the plan, not in [params]' % path)
+    unknown = set(p.get('params', {})) - set(params)
     if unknown:
         die('%s: %s takes no parameters %s' % (path, p['benchmark'], ', '.join(sorted(unknown))))
     params.update(p.get('params', {}))
@@ -102,6 +117,11 @@ def load_plan(path):
         m = meta(s)
         if p['benchmark'] not in m.get('benchmarks', []):
             die('%s: system %s does not serve benchmark %s (systems/%s/meta.toml)' % (path, s, p['benchmark'], s))
+        if drivers and params['driver'] not in m.get('drivers', {}).get(p['benchmark'], drivers):
+            die('%s: system %s does not serve %s with driver %s (systems/%s/meta.toml)' % (path, s, p['benchmark'], params['driver'], s))
+    bad = set(p.get('host', {})) - HOST_KEYS
+    if bad:
+        die('%s: [host] takes no %s' % (path, ', '.join(sorted(bad))))
     base = p.get('base', list(systems)[-1])
     if base not in systems:
         die('%s: base %s is not among the systems' % (path, base))
@@ -109,7 +129,7 @@ def load_plan(path):
         if s not in systems:
             die('%s: reuse names %s, which is not among the systems' % (path, s))
     return dict(path=os.path.abspath(path), raw=p, w=w, params=params, systems=systems, base=base,
-                reuse=p.get('reuse', {}), caps=p.get('caps', {}), machine=p.get('machine', {}), host=p.get('host', {}),
+                reuse=p.get('reuse', {}), caps=p.get('caps', {}), host=p.get('host', {}),
                 drop=bool(p.get('drop_data', False)))
 
 
@@ -133,16 +153,68 @@ def unit_list(plan):
 
 
 def machine_env(plan):
-    m = plan['machine']
+    m = plan['host']
     env = {}
-    for k, e in (('server_cpus', 'SERVER_CPUS'), ('client_cpus', 'CLIENT_CPUS'), ('disk', 'DISK')):
+    for k, e in (('server_cpus', 'SERVER_CPUS'), ('client_cpus', 'CLIENT_CPUS'), ('disk', 'BENCH_DISK')):
         if m.get(k):
             env[e] = str(m[k])
     return env
 
 
+def set_work(plan):
+    """The data and snapshots go on the plan's data disk, in bench-work
+    there, unless BENCH_WORK names a place."""
+    global WORK
+    if not os.environ.get('BENCH_WORK') and plan['host'].get('disk'):
+        WORK = os.path.join(plan['host']['disk'], 'bench-work')
+
+
+def cpus(text):
+    out = set()
+    for part in text.split(','):
+        if part.strip():
+            a, _, b = part.strip().partition('-')
+            out.update(range(int(a), int(b or a) + 1))
+    return out
+
+
+def host_problems(plan):
+    h, probs = plan['host'], []
+    online = cpus(open('/sys/devices/system/cpu/online').read())
+    sets = {}
+    for k in ('server_cpus', 'client_cpus'):
+        if h.get(k):
+            try:
+                sets[k] = cpus(str(h[k]))
+            except ValueError:
+                probs.append('[host] %s = %r is not a CPU list' % (k, h[k]))
+                continue
+            if not sets[k] <= online:
+                probs.append('[host] %s = %s names CPUs this machine lacks (online %s)' % (k, h[k], open('/sys/devices/system/cpu/online').read().strip()))
+    if len(sets) == 2 and sets['server_cpus'] & sets['client_cpus']:
+        probs.append('[host] server_cpus and client_cpus overlap')
+    d = h.get('disk')
+    if d:
+        if not os.path.isdir(d):
+            probs.append('[host] disk %s is not a directory' % d)
+        else:
+            w = WORK
+            while not os.path.exists(w):
+                w = os.path.dirname(w)
+            if os.stat(w).st_dev != os.stat(d).st_dev:
+                probs.append('the work directory %s is not on [host] disk %s' % (WORK, d))
+    return probs
+
+
+def tools(plan):
+    w = plan['w']
+    return w.tools(plan['params']) if hasattr(w, 'tools') else w.TOOLS
+
+
 def unit_env(plan, u, run_dir):
     env = dict(BENCH_ROOT=ROOT, BENCH_WORK=WORK, BENCHMARK=plan['raw']['benchmark'], RUN_DIR=run_dir)
+    if plan['params'].get('driver'):
+        env['BENCH_DRIVER'] = plan['params']['driver']
     env.update(machine_env(plan))
     if u['system']:
         env['SYSTEM'] = u['system']
@@ -159,9 +231,9 @@ def unit_command(plan, u, run_dir):
 
 # --- adapters from Python -------------------------------------------------
 
-def hook(system, version, bench, fn, *args, env_extra=None, check=True):
+def hook(system, version, bench, fn, *args, driver=None, env_extra=None, check=True):
     """Run one adapter hook in bash and return its output."""
-    env = dict(os.environ, BENCH_ROOT=ROOT, BENCH_WORK=WORK, SYSTEM=system, SYSTEM_VERSION=version, BENCHMARK=bench)
+    env = dict(os.environ, BENCH_ROOT=ROOT, BENCH_WORK=WORK, SYSTEM=system, SYSTEM_VERSION=version, BENCHMARK=bench, BENCH_DRIVER=driver or '')
     env.update(env_extra or {})
     r = subprocess.run(['bash', '-c', 'source "$BENCH_ROOT/lib/common.sh" >/dev/null; "$@"', '_', fn] + list(args),
                        env=env, capture_output=True, text=True)
@@ -171,7 +243,7 @@ def hook(system, version, bench, fn, *args, env_extra=None, check=True):
 
 
 def conf_files(plan, system):
-    out = hook(system, plan['systems'][system]['version'], plan['raw']['benchmark'], 'sys_conf_files', plan['raw']['benchmark'])
+    out = hook(system, plan['systems'][system]['version'], plan['raw']['benchmark'], 'sys_conf_files', plan['raw']['benchmark'], driver=plan['params'].get('driver'))
     return [l for l in out.splitlines() if l]
 
 
@@ -195,8 +267,9 @@ def git(*args, cwd=ROOT):
 
 def host_info(plan):
     from hosts import collect
-    info = collect.collect(override=plan['host'] or None, path=WORK)
-    return info, collect.label(info)
+    over = {k: v for k, v in plan['host'].items() if k in ('provider', 'model', 'region')}
+    info = collect.collect(override=over or None, path=WORK)
+    return info, plan['host'].get('label') or collect.label(info)
 
 
 # --- check ----------------------------------------------------------------
@@ -210,13 +283,14 @@ def dep_commit(name, path):
 
 
 def check(plan, quiet=False):
-    probs = []
+    set_work(plan)
+    probs = host_problems(plan)
     deps = toml(os.path.join(ROOT, 'deps.toml'))
     for t in ('pidstat', 'iostat', 'mpstat', 'vmstat', 'gnuplot', 'python3', 'bc', 'setpriv', 'taskset', 'setsid', 'ss', 'findmnt', 'timeout'):
         if not shutil.which(t):
             probs.append('missing %s' % t)
     bench = plan['raw']['benchmark']
-    for t in plan['w'].TOOLS:
+    for t in tools(plan):
         if t == 'SYSBENCH':
             sb = os.environ.get('SYSBENCH') or shutil.which('sysbench') or 'sysbench'
             if not shutil.which(sb):
@@ -241,15 +315,15 @@ def check(plan, quiet=False):
     for s, spec in plan['systems'].items():
         if s in plan['reuse']:
             continue
-        miss = hook(s, spec['version'], bench, 'sys_tools', check=False)
+        miss = hook(s, spec['version'], bench, 'sys_tools', check=False, driver=plan['params'].get('driver'))
         probs += ['%s: missing %s' % (s, m) for m in miss.splitlines() if m]
         if miss:
             continue
-        v = hook(s, spec['version'], bench, 'sys_version', check=False)
+        v = hook(s, spec['version'], bench, 'sys_version', check=False, driver=plan['params'].get('driver'))
         if not re.search(r'(^|[^0-9.])' + re.escape(spec['version']) + r'($|[^0-9])', v):
             probs.append('%s: installed version is %r, the plan wants %s' % (s, v, spec['version']))
         if spec.get('commit'):
-            c = hook(s, spec['version'], bench, 'sys_commit', check=False)
+            c = hook(s, spec['version'], bench, 'sys_commit', check=False, driver=plan['params'].get('driver'))
             if not c.startswith(spec['commit']):
                 probs.append('%s: built from commit %s, the plan wants %s' % (s, c or 'unknown', spec['commit']))
     for s, rid in plan['reuse'].items():
@@ -318,8 +392,8 @@ def system_entries(plan):
         e = dict(display=meta(s)['display'], version=spec['version'], config_files=[os.path.relpath(f, ROOT) for f in conf_files(plan, s)],
                  config_hash=config_hash(plan, s))
         if s not in plan['reuse']:
-            e['installed_version'] = hook(s, spec['version'], bench, 'sys_version', check=False)
-            e['commit'] = hook(s, spec['version'], bench, 'sys_commit', check=False)
+            e['installed_version'] = hook(s, spec['version'], bench, 'sys_version', check=False, driver=plan['params'].get('driver'))
+            e['commit'] = hook(s, spec['version'], bench, 'sys_commit', check=False, driver=plan['params'].get('driver'))
         out[s] = e
     return out
 
@@ -327,7 +401,7 @@ def system_entries(plan):
 def dep_entries(plan):
     deps = toml(os.path.join(ROOT, 'deps.toml'))
     out = {}
-    for t in plan['w'].TOOLS:
+    for t in tools(plan):
         if t == 'SYSBENCH':
             sb = shutil.which(os.environ.get('SYSBENCH', 'sysbench')) or ''
             out['sysbench'] = dict(pin=deps['sysbench']['commit'], installed=dep_commit('sysbench', sb) if sb else '')
@@ -373,7 +447,7 @@ def tool_versions(plan):
     deps = toml(os.path.join(ROOT, 'deps.toml'))
     bench = plan['raw']['benchmark']
     out = {}
-    for t in plan['w'].TOOLS:
+    for t in tools(plan):
         if t == 'SYSBENCH':
             sb = shutil.which(os.environ.get('SYSBENCH', 'sysbench')) or ''
             c = dep_commit('sysbench', sb) if sb else ''
@@ -408,7 +482,7 @@ def tool_versions(plan):
                                    label='HammerDB %s%s' % (m.group(1) if m else '?', ' (%s)' % c[:7] if c else ''))
         elif t == 'TCLSH':
             out['tclsh'] = dict(version=run_out([os.environ.get('TCLSH', 'tclsh')], input='puts [info patchlevel]\n'))
-    if bench in ('tpch', 'tproch'):
+    if bench == 'tpch':
         k = os.path.join(WORK, 'tpch-kit')
         c = git('rev-parse', 'HEAD', cwd=k) if os.path.isdir(k) else ''
         out['dbgen'] = dict(pin=deps['tpch-kit']['commit'], commit=c, label='dbgen (%s)' % (c or deps['tpch-kit']['commit'])[:7])
@@ -513,7 +587,7 @@ def write_settings(plan, run_dir, label, versions=''):
     w = plan['w']
     ports = {}
     for s, spec in plan['systems'].items():
-        out = hook(s, spec['version'], bench, 'sys_ports', check=False)
+        out = hook(s, spec['version'], bench, 'sys_ports', check=False, driver=plan['params'].get('driver'))
         ports[s] = out
     common = dict(window=w.window_text(plan['params']) if hasattr(w, 'window_text') else '',
                   period=w.checkpoint_period(plan['params']) if hasattr(w, 'checkpoint_period') else '')
@@ -527,7 +601,8 @@ def write_settings(plan, run_dir, label, versions=''):
             v['port'], _, v['http_port'] = ports[s].partition('|')
         return v
     systems = [(s, meta(s)['display'], spec['version'], conf_files(plan, s)) for s, spec in plan['systems'].items()]
-    settings_md.write(os.path.join(run_dir, 'SETTINGS.md'), ROOT, bench, w.KIND, systems, label, vals, versions)
+    settings_md.write(os.path.join(run_dir, 'SETTINGS.md'), ROOT, bench, w.KIND, systems, label, vals, versions,
+                      driver=plan['params'].get('driver'), notice=getattr(w, 'NOTICE', ''))
 
 
 # --- run ----------------------------------------------------------------------
@@ -557,6 +632,7 @@ def stamp():
 
 
 def run(plan, run_id, resume):
+    set_work(plan)
     units = unit_list(plan)
     run_dir = os.path.join(RESULTS, run_id)
     if os.path.exists(run_dir) and not resume:
@@ -576,7 +652,7 @@ def run(plan, run_id, resume):
         m = dict(manifest_version=1, run_id=run_id, plan=os.path.relpath(plan['path'], ROOT), plan_sha256=sha(open(plan['path'], 'rb').read()),
                  benchmark=plan['raw']['benchmark'], params=plan['params'], params_hash=params_hash(plan), base=plan['base'],
                  system_order=list(plan['systems']), suite=suite_state(), deps=dep_entries(plan), tools=tool_versions(plan), host=info, host_label=label,
-                 machine=machine_env(plan), started_utc=stamp(), status='running', units=[], systems=system_entries(plan))
+                 machine=machine_env(plan), notice=getattr(plan['w'], 'NOTICE', ''), started_utc=stamp(), status='running', units=[], systems=system_entries(plan))
         copy_reused(plan, run_dir, m)
         m['version_label'] = versions_label(m)
         save_manifest(run_dir, m)
@@ -621,7 +697,7 @@ def run(plan, run_id, resume):
     for s in m['systems']:
         if not m['systems'][s].get('reused_from'):
             m['systems'][s]['versions'] = read_versions(run_dir, s)
-    if m['benchmark'] in ('tpch', 'tproch'):
+    if m['benchmark'] == 'tpch':
         m['tools'].setdefault('dbgen', {})['data_sha256'] = data_checksums()
     m['version_label'] = versions_label(m)
     write_settings(plan, run_dir, m['host_label'], m['version_label'])
@@ -685,6 +761,7 @@ def main(a):
         plan = load_plan(path)
         rid = opt.get('--resume') or opt.get('--id') or default_id(plan)
         if '--dry-run' in flags:
+            set_work(plan)
             show(plan, unit_list(plan), os.path.join(RESULTS, rid))
         else:
             run(plan, rid, '--resume' in opt)

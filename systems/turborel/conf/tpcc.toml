@@ -1,5 +1,6 @@
-# Turborel for HammerDB TPROC-C. Fully durable. Each setting gives the default, then why,
-# by the same rule as the PostgreSQL config of this benchmark.
+# Turborel for TPC-C through HammerDB's TPROC-C driver. Fully durable. Each
+# setting gives the default, then why, by the same rule as the PostgreSQL
+# config of this benchmark.
 
 [SERVER]
 # Default 100. The same as the other system's max_connections.

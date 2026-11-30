@@ -11,7 +11,8 @@ pgq() { as_user postgres "$PG_BIN/psql" -h "$RUN/pg" -p "$PG_PORT" -U postgres -
 sys_tools() { local c; for c in "$PG_BIN/postgres" "$PG_BIN/psql" "$PG_BIN/pg_ctl" "$PG_BIN/initdb"; do command -v "$c" >/dev/null || echo "$c"; done; }
 sys_version() { "$PG_BIN/postgres" --version | awk '{print $3}'; }
 sys_commit() { :; }
-sys_conf() { echo "$BENCH_ROOT/systems/postgresql/conf/$1.conf"; }
+# The config of a benchmark, by its driver where it has several.
+sys_conf() { case "$1" in tpch) echo "$BENCH_ROOT/systems/postgresql/conf/tpch-${BENCH_DRIVER:-hammerdb}.conf";; *) echo "$BENCH_ROOT/systems/postgresql/conf/$1.conf";; esac; }
 
 # PostgreSQL's shared memory in huge pages. The server says how many pages
 # it needs for its configuration (shared_buffers and about 3 percent more),

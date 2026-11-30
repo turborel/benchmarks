@@ -1,0 +1,26 @@
+# The PostgreSQL baseline of runs/tpch-hammerdb.toml, measured once for this version and
+# configuration. A plan with Turborel names this run under [reuse].
+id = "tpch-hammerdb-postgresql"
+benchmark = "tpch"
+driver = "hammerdb"
+base = "postgresql"
+drop_data = true
+
+[host]
+# The machine the plan was sized for, 8 server cores as the configs are,
+# the clients on cores apart from them, and the mount of the data disk,
+# which holds the data and snapshots (bench-work there). Set them to the
+# machine at hand. A label = "..." here would replace the detected host
+# label.
+server_cpus = "0-7"
+client_cpus = "8-15"
+disk = "/data"
+
+[systems]
+postgresql = "19.0"
+
+[params]
+scale_factors = [10, 30]
+runs = 3
+# Set N of run R seeds with seed_base + 100 * R + N, the same on every system.
+seed_base = 1

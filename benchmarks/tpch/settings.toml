@@ -1,9 +1,10 @@
-# This benchmark's part of each run's SETTINGS.md.
+# This benchmark's part of each run's SETTINGS.md. A note or row may name
+# the driver it is for, as tpch/native or tpch/hammerdb.
 
 [[notes]]
 topic = "checkpoints"
 text = """
-The queries write nothing, so no checkpoint falls in a timed pass and the
+The queries write nothing, so no checkpoint falls in a timed pass or set and the
 checkpoint settings do not matter there. They only keep checkpoints far apart
 during the load."""
 
@@ -14,3 +15,43 @@ Each load writes the size of its data directory to load/SYSTEM-DATASET/size.txt
 in the run's results. Set each system's size against its cache, the buffer pool
 or the page cache vmstat shows after the warm-up. Where a dataset is larger than
 a system's cache, the rest was read from the OS cache or the drive."""
+
+[[client]]
+benchmarks = ["tpch/hammerdb"]
+client = "HammerDB"
+setting = "total_querysets"
+default = "1"
+here = "kept"
+why = "lib/hdb-tcl.sh. Each set is its own HammerDB run under the monitors"
+
+[[client]]
+benchmarks = ["tpch/hammerdb"]
+client = "HammerDB"
+setting = "raise_query_error"
+default = "false"
+here = "true"
+why = "lib/hdb-tcl.sh. A query error ends the run instead of being timed"
+
+[[client]]
+benchmarks = ["tpch/hammerdb"]
+client = "HammerDB"
+setting = "verbose"
+default = "false"
+here = "kept"
+why = "lib/hdb-tcl.sh. Its output prints every result row inside the query's timer. Each set's texts are logged after its clock instead (HAMMERDB_QUERY_LOG)"
+
+[[client]]
+benchmarks = ["tpch/hammerdb"]
+client = "HammerDB"
+setting = "HAMMERDB_SET_SEED"
+default = "unseeded"
+here = "seed_base + 100 x run (+ 50 for the warm-up)"
+why = "benchmarks/tpch/hammerdb/unit.sh. Set N seeds with it plus N, so every system draws the same parameters set by set"
+
+[[client]]
+benchmarks = ["tpch/hammerdb"]
+client = "HammerDB"
+setting = "timeouts"
+default = "none"
+here = "none"
+why = "HammerDB sets no statement or session timeout on any system"

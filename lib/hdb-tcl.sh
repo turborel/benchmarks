@@ -33,7 +33,7 @@ tpch-run) SF=$1 QS=$2
   # prints every result row inside its timer with it, which made one
   # PostgreSQL SF1 set take 393 s instead of about 7, and one Turborel SF1
   # set 158 s instead of 1. Each set's parameters are logged outside the
-  # timed region instead (HAMMERDB_QUERY_LOG, benchmarks/tproch/unit.sh).
+  # timed region instead (HAMMERDB_QUERY_LOG, benchmarks/tpch/hammerdb/unit.sh).
   echo "diset tpch ${P}_raise_query_error true"; echo "diset tpch ${P}_verbose false"
   hdb_extra run
   echo loadscript; echo "vuset vu 1"; echo "vuset logtotemp 1"; echo "vuset unique 0"; echo vurun;;
