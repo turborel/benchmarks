@@ -10,7 +10,8 @@ base = "clickhouse"
 # clients on the rest; give lists such as "0-7" and "8-15" to choose. disk is
 # the mount of the data disk, which holds the data and snapshots
 # (bench-work there). A label = "..." here would replace the detected host
-# label.
+# label. model = "..." names what the machine cannot tell, such as the
+# product line a provider sells a dedicated server under.
 server_cpus = ""
 client_cpus = ""
 disk = "/data"

@@ -6,12 +6,16 @@ on.
     python3 hosts/collect.py [--label] [--path DIR]
 
 prints the record as JSON, or with --label the one line the reports show,
-such as "Hetzner AX162, AMD EPYC 9454P 48c, 256 GB, 2x NVMe RAID1".
+such as "Hetzner dedicated, ASUS W680/MB DC board, Intel Core i9-13900
+24c, 126 GB, 2x NVMe" or "AWS m7i.4xlarge, Intel Xeon Platinum 8488C 8c,
+64 GB, NVMe".
 
 The provider comes from each cloud's metadata service, asked in parallel
 with a timeout of about one second each, and else from the firmware's
-system vendor and product. Only a short list of fields is taken from a
-metadata answer, and the answer itself is never kept. Nothing that names
+system vendor and product, and on a dedicated server from the files its
+provider's installer left. Only a short list of fields is taken from a
+metadata answer, and the answer itself is never kept. Of a marker file
+only whether it exists or names the provider's mirror is read. Nothing that names
 or locates the machine is recorded. No host name, address, MAC, serial,
 UUID, machine id, instance id, account or project id. Every value passes
 through scrub() before it is returned, as a second guard. The plan may
@@ -256,23 +260,69 @@ def virt():
     return v or 'none'
 
 
+# Firmware vendors as people name them.
+VENDORS = {'asustek computer inc.': 'ASUS', 'asustek computer inc': 'ASUS', 'micro-star international co., ltd.': 'MSI',
+           'gigabyte technology co., ltd.': 'Gigabyte', 'giga computing': 'Gigabyte', 'supermicro': 'Supermicro',
+           'dell inc.': 'Dell', 'hpe': 'HPE', 'hewlett packard enterprise': 'HPE', 'lenovo': 'Lenovo',
+           'asrock': 'ASRock', 'asrockrack': 'ASRock Rack', 'fujitsu': 'Fujitsu', 'intel corporation': 'Intel'}
+
+# Files that a provider's installer leaves on its dedicated servers. Only
+# whether each exists, or whether it names the provider's mirror, is read.
+# Hetzner's installimage writes /installimage.conf and its images
+# /etc/hetzner-build, and they set its package mirror.
+DEDICATED = (('Hetzner', ('/etc/hetzner-build', '/installimage.conf'),
+              ('/etc/apt/sources.list', '/etc/apt/sources.list.d'), 'mirror.hetzner.com'),)
+
+
+def vendor_name(v):
+    return VENDORS.get(v.lower(), v) if v else v
+
+
+def names(path, word):
+    """Whether a file, or any file of a directory, holds word."""
+    files = [os.path.join(path, f) for f in sorted(os.listdir(path))] if os.path.isdir(path) else [path]
+    return any(word in (read(f) or '') for f in files)
+
+
+def dedicated():
+    """The provider of a dedicated server, by what its installer left."""
+    for name, marks, sources, mirror in DEDICATED:
+        if any(os.path.exists(m) for m in marks) or any(os.path.exists(x) and names(x, mirror) for x in sources):
+            return name
+    return None
+
+
+def model():
+    """The server model the firmware gives, or its board when the system
+    product is left blank, as on servers built from a board."""
+    vendor, product = dmi('sys_vendor', 'system-manufacturer'), dmi('product_name', 'system-product-name')
+    if product:
+        return vendor, ' '.join(x for x in (vendor_name(vendor), product) if x)
+    bv, board = dmi('board_vendor', 'baseboard-manufacturer'), dmi('board_name', 'baseboard-product-name')
+    if board:
+        return vendor or bv, '%s board' % ' '.join(x for x in (vendor_name(bv), board) if x)
+    return vendor, None
+
+
 def collect(override=None, path=None):
     """The host record. override may set provider, model (or
-    instance_type) and region, which then win over what was found."""
+    instance_type) and region, which then win over what was found. Each is
+    needed only where nothing on the machine says it, such as the product
+    line a provider sells a dedicated server under."""
     info = {}
     c = cloud()
-    vendor, product = dmi('sys_vendor', 'system-manufacturer'), dmi('product_name', 'system-product-name')
+    vendor, server = model()
     v = virt()
+    d = None if c else dedicated()
     if c:
         info.update({k: x for k, x in c.items() if x})
+    elif d:
+        info['provider'] = '%s dedicated' % d if v == 'none' else d
     elif vendor and 'hetzner' in vendor.lower():
         info['provider'] = 'Hetzner'
     else:
         info['provider'] = 'bare metal' if v == 'none' else 'unknown'
-    info['system_vendor'], info['server_model'] = vendor, product
-    if info.get('provider') == 'Hetzner':
-        # Hetzner's dedicated servers name their model in the board's product.
-        info['server_model'] = product or dmi('board_name', 'baseboard-product-name')
+    info['system_vendor'], info['server_model'] = vendor, server
     info['cpu'] = cpu()
     info['memory'] = memory()
     info['disks'] = disks()
@@ -301,8 +351,10 @@ def short_cpu(m):
 def label(info):
     """One line for plots and SETTINGS.md."""
     parts = []
-    where = ' '.join(x for x in (info.get('provider') if info.get('provider') not in ('bare metal', 'unknown') else None,
-                                 info.get('instance_type') or info.get('server_model')) if x)
+    prov = info.get('provider') if info.get('provider') not in ('bare metal', 'unknown') else None
+    mod = info.get('instance_type') or info.get('server_model')
+    # A board is a part, not the provider's product, so it stands apart.
+    where = (', ' if mod and mod.endswith(' board') else ' ').join(x for x in (prov, mod) if x)
     if where:
         parts.append(where)
     c = info.get('cpu') or {}

@@ -1,0 +1,61 @@
+"""The provider and model the host collector finds, on a made-up machine.
+The firmware, the marker files and the services are replaced, so this
+runs the same anywhere."""
+import os, sys, tempfile, unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from hosts import collect  # noqa: E402
+
+BOARD = {'sys_vendor': 'ASUSTeK COMPUTER INC.', 'product_name': 'System Product Name',
+         'board_vendor': 'ASUSTeK COMPUTER INC.', 'board_name': 'W680/MB DC'}
+
+
+def fake(firmware, files=(), virt='none'):
+    """Patch the firmware fields, the files present and the virtualization."""
+    real = os.path.exists
+    return [mock.patch.object(collect, 'dmi', lambda k, _: collect.meaningful(firmware.get(k))),
+            mock.patch.object(collect, 'cloud', lambda: None),
+            mock.patch.object(collect, 'virt', lambda: virt),
+            mock.patch.object(collect.os.path, 'exists', lambda p: p in files or (p.startswith(tempfile.gettempdir()) and real(p)))]
+
+
+class Detect(unittest.TestCase):
+    def collect(self, firmware, files=(), virt='none', override=None):
+        ps = fake(firmware, files, virt)
+        for p in ps:
+            p.start()
+        try:
+            return collect.collect(override=override)
+        finally:
+            for p in reversed(ps):
+                p.stop()
+
+    def test_hetzner_dedicated_by_marker(self):
+        info = self.collect(BOARD, files=('/etc/hetzner-build',))
+        self.assertEqual(info['provider'], 'Hetzner dedicated')
+        self.assertEqual(info['server_model'], 'ASUS W680/MB DC board')
+        self.assertTrue(collect.label(info).startswith('Hetzner dedicated, ASUS W680/MB DC board, '))
+
+    def test_hetzner_by_mirror(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, 'hetzner.sources')
+            with open(src, 'w') as f:
+                f.write('URIs: http://mirror.hetzner.com/ubuntu/packages\n')
+            with mock.patch.object(collect, 'DEDICATED', (('Hetzner', (), (d,), 'mirror.hetzner.com'),)):
+                info = self.collect(BOARD)
+        self.assertEqual(info['provider'], 'Hetzner dedicated')
+
+    def test_plain_machine(self):
+        info = self.collect({'sys_vendor': 'Dell Inc.', 'product_name': 'PowerEdge R650'})
+        self.assertEqual(info['provider'], 'bare metal')
+        self.assertEqual(info['server_model'], 'Dell PowerEdge R650')
+        self.assertTrue(collect.label(info).startswith('Dell PowerEdge R650, '))
+
+    def test_override_names_the_product_line(self):
+        info = self.collect(BOARD, files=('/installimage.conf',), override={'model': 'EX101'})
+        self.assertTrue(collect.label(info).startswith('Hetzner dedicated EX101, '))
+
+
+if __name__ == '__main__':
+    unittest.main()
