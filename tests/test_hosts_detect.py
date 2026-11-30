@@ -7,8 +7,10 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hosts import collect  # noqa: E402
 
-BOARD = {'sys_vendor': 'ASUSTeK COMPUTER INC.', 'product_name': 'System Product Name',
-         'board_vendor': 'ASUSTeK COMPUTER INC.', 'board_name': 'W680/MB DC'}
+# A board whose firmware names no product, of a vendor whose name is
+# shortened, as many dedicated servers are.
+BOARD = {'sys_vendor': 'Micro-Star International Co., Ltd.', 'product_name': 'System Product Name',
+         'board_vendor': 'Micro-Star International Co., Ltd.', 'board_name': 'BOARD-1'}
 
 
 def fake(firmware, files=(), virt='none'):
@@ -34,8 +36,8 @@ class Detect(unittest.TestCase):
     def test_hetzner_dedicated_by_marker(self):
         info = self.collect(BOARD, files=('/etc/hetzner-build',))
         self.assertEqual(info['provider'], 'Hetzner dedicated')
-        self.assertEqual(info['server_model'], 'ASUS W680/MB DC board')
-        self.assertTrue(collect.label(info).startswith('Hetzner dedicated, ASUS W680/MB DC board, '))
+        self.assertEqual(info['server_model'], 'MSI BOARD-1 board')
+        self.assertTrue(collect.label(info).startswith('Hetzner dedicated, MSI BOARD-1 board, '))
 
     def test_hetzner_by_mirror(self):
         with tempfile.TemporaryDirectory() as d:
@@ -47,14 +49,14 @@ class Detect(unittest.TestCase):
         self.assertEqual(info['provider'], 'Hetzner dedicated')
 
     def test_plain_machine(self):
-        info = self.collect({'sys_vendor': 'Dell Inc.', 'product_name': 'PowerEdge R650'})
+        info = self.collect({'sys_vendor': 'Example Inc.', 'product_name': 'Server 1'})
         self.assertEqual(info['provider'], 'bare metal')
-        self.assertEqual(info['server_model'], 'Dell PowerEdge R650')
-        self.assertTrue(collect.label(info).startswith('Dell PowerEdge R650, '))
+        self.assertEqual(info['server_model'], 'Example Inc. Server 1')
+        self.assertTrue(collect.label(info).startswith('Example Inc. Server 1, '))
 
     def test_override_names_the_product_line(self):
-        info = self.collect(BOARD, files=('/installimage.conf',), override={'model': 'EX101'})
-        self.assertTrue(collect.label(info).startswith('Hetzner dedicated EX101, '))
+        info = self.collect(BOARD, files=('/installimage.conf',), override={'model': 'MODEL-1'})
+        self.assertTrue(collect.label(info).startswith('Hetzner dedicated MODEL-1, '))
 
 
 if __name__ == '__main__':

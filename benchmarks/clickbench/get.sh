@@ -3,9 +3,11 @@
 # from the URL in deps.toml, the one ClickBench's own scripts use.
 #   get.sh ROWS     0 for the full table, or only the first ROWS rows
 # HITS_TSV=FILE uses a copy of the full table already on the machine, or its
-# first ROWS rows. The data is pinned. The full table must have the row
-# count and SHA-256 of deps.toml, and the first N rows must be N rows, whose
-# SHA-256 goes beside them for the manifest.
+# first ROWS rows. The full table is pinned, and must have the row count
+# and SHA-256 of deps.toml. The first N rows, which only the smoke plans
+# take, are not pinned. They must be N rows, and their SHA-256 goes beside
+# them for the manifest, so two runs can be told apart, but no pin says
+# which SHA-256 is right.
 set -euo pipefail
 source "$(dirname "$0")/../../lib/common.sh"
 ROWS=$1

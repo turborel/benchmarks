@@ -34,7 +34,9 @@ CI runs shellcheck and `bash -n` on every script, compiles every Python
 file, runs the tests, the host collector's redaction test among them,
 and dry-runs every plan. No server runs in CI, so a change to a unit, an
 adapter or a benchmark is also run through its smoke plan on a machine
-of your own (R-TEST-3).
+of your own (R-TEST-3). A change to an install step is proved from a bare
+Ubuntu by `tests/install/prove.sh DIR`, which needs neither root nor a
+container runtime.
 
 ## Making a change
 

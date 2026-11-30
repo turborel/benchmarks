@@ -42,12 +42,12 @@ tasks are re-packed over the cores (longest first) when the busiest core
 carries more than --skew times the mean.
 
 Every --crowd seconds it also looks for a crowded core: two tasks each busy
-on one core while another core is nearly idle. The skew test cannot see that
-(two threads sharing a core load it to 1.0, no more than a core with one
-busy thread), and it cost a statement's thread a core in half the runs of a
-5 s query (2026-11-27: the thread that runs a statement shared a core with
-a worker while the core of the worker that sat out stayed idle). A crowded
-core is re-packed at once, by the loads of that short window.
+on one core while another core is nearly idle. The skew test cannot see that,
+as two threads sharing a core load it to 1.0, no more than a core with one
+busy thread. So the thread that runs a statement can share a core with a
+worker while the core of a worker that sits out stays idle, and the
+statement runs at half speed. A crowded core is re-packed at once, by the
+loads of that short window.
 """
 import argparse, fcntl, os, signal, subprocess, sys, time
 
