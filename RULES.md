@@ -1,0 +1,216 @@
+# Benchmark suite rules
+
+How the suite is designed, written and verified. Every change follows
+these rules. CI checks those a tool can check, and review checks the
+rest.
+
+Rules (R-…) say how code and tests are written. **shall** is mandatory,
+and a departure needs a decision recorded here (§6). **should** is
+expected, and a reviewer may accept a reasoned exception.
+
+Decisions (D1…) record how the suite is built and why. Change one only by
+changing this file in a reviewed commit. Cite both by ID in code, tests,
+reviews and commit messages, as in `RULES.md D1` or `R-ERR-1`.
+
+[1 Decisions](#1-decisions) · [2 Layout](#2-project-layout) ·
+[3 Code](#3-code-rules) · [4 Tests](#4-test-rules) ·
+[5 Process](#5-process-and-tools) · [6 The decisions](#6-the-decisions)
+
+---
+
+## 1. Decisions
+
+Each is told in full in [§6](#6-the-decisions).
+
+| # | Decision |
+|---|---|
+| D1 | One adapter per system, and shared code names no system |
+| D2 | Versions are parameters of the plan |
+| D3 | Every failure fails its unit loudly |
+| D4 | One system and one unit at a time, strictly in sequence |
+| D5 | Benchmark tools and datasets pinned in deps.toml |
+| D6 | One plot spec, generic over systems |
+| D7 | Results stay on the machine, and name no machine |
+| D8 | Bash and Python's standard library alone |
+| D9 | Every system fully durable, every setting with its reason |
+
+---
+
+## 2. Project layout
+
+| Path | What |
+|---|---|
+| `bench` | the entry point, a Python program (D8) |
+| `systems/<name>/` | one adapter per system (D1) |
+| `benchmarks/<name>/` | one directory per benchmark, its workload, queries, check and extract step |
+| `runs/` | the run plans, one TOML file each |
+| `lib/` | the shared helpers the units use, which name no system |
+| `plot/` | extraction, aggregates and plots (D6) |
+| `hosts/` | the host collector, which writes where a run ran into its manifest (D7) |
+| `deps.toml` | the pinned benchmark tools and datasets (D5) |
+| `tests/` | the suite's own tests |
+| `.github/` | CI, issue forms, the pull request template, labels, Dependabot |
+| `.githooks/` | the hooks, installed by `git config core.hooksPath .githooks` |
+
+---
+
+## 3. Code rules
+
+### R-STYLE: formatting and idiom
+
+| ID | Rule | Checked by |
+|---|---|---|
+| R-STYLE-1 | A bash script **shall** pass `bash -n` and shellcheck, and begin `set -euo pipefail` unless it says why not. | CI |
+| R-STYLE-2 | Python **shall** run on 3.11 or later with the standard library alone, and compile cleanly. | CI |
+| R-STYLE-3 | A script **shall** say how it is called in its opening comment, and print that when called wrongly. | review |
+
+### R-SIZE: short functions and files
+
+| ID | Rule | Checked by |
+|---|---|---|
+| R-SIZE-1 | A function **should** have at most 50 lines, a file at most 600, and a line at most 140 characters. | review |
+
+### R-DOC: comments and documentation
+
+| ID | Rule | Checked by |
+|---|---|---|
+| R-DOC-1 | Comments **shall** say why, the behaviour kept, the source of a setting, the failure guarded against. | review |
+| R-DOC-2 | Prose in comments, documents and generated tables **shall** be plain, with no colon or em dash in running prose and no bold lead-in. Turborel is written capitalized in prose, and lowercase only for code, programs and paths. | review |
+| R-DOC-3 | Text **shall** speak of the suite and its runs. It names no machine, host or address, and gives no measured number. | review |
+| R-DOC-4 | No version of a system is written into a script or a document. The plan gives it, and the adapter maps it (D2). | review |
+
+### R-ERR: failures
+
+| ID | Rule | Checked by |
+|---|---|---|
+| R-ERR-1 | Every failure, error, timeout, partial run or run-count mismatch **shall** fail its unit, and the aggregate, with a message naming its cause (D3). | tests; review |
+| R-ERR-2 | Nothing **shall** be silently skipped, counted, set to NaN or reordered. | review |
+| R-ERR-3 | A unit **shall** leave the machine as it found it, every server and side client stopped, however it ends. | the clean check; review |
+
+### R-SAFE: what a result holds
+
+| ID | Rule | Checked by |
+|---|---|---|
+| R-SAFE-1 | No result, manifest, log kept with a run, plot or table **shall** hold a host name, an IP or MAC address, a machine or instance id, an account or project id, a serial number, a UUID or a secret. | the redaction test; review |
+| R-SAFE-2 | The kernel command line **shall** be recorded without its root, boot image or any UUID. | the redaction test |
+| R-SAFE-3 | A downloaded dataset **shall** be checked by its pinned row count and checksum before it is loaded. | review |
+
+---
+
+## 4. Test rules
+
+| ID | Rule | Checked by |
+|---|---|---|
+| R-TEST-1 | The suite's own logic, plans, unit sequences, extraction, aggregates and the host collector, **shall** be tested without a server, in `tests/`. | CI |
+| R-TEST-2 | Every plan in `runs/` **shall** pass `./bench run --dry-run`. | CI |
+| R-TEST-3 | A change to a unit, an adapter or a benchmark **shall** be run through its smoke plan on a machine with the systems installed, and the pull request **shall** say so. | review |
+| R-TEST-4 | A fixed defect **shall** get a test that fails without the fix, where it can be tested without a server. | review |
+
+---
+
+## 5. Process and tools
+
+| ID | Rule | Checked by |
+|---|---|---|
+| R-PROC-1 | CI's checks **shall** pass before a change is merged. The pre-commit hook runs the quick ones. | pre-commit hook; CI |
+| R-PROC-2 | Commits **should** be small and single-purpose, in CONTRIBUTING.md's form. | review |
+| R-PROC-3 | CI's actions **shall** be pinned by their full commit SHA, with the version in a comment. | review |
+| R-PROC-4 | No commit **shall** carry AI or agent attribution, and none **shall** hold a measured number, a machine's name or an address. | commit-msg and pre-push hooks; review |
+
+The review checklist
+
+- shared code names no system, and versions stay parameters (D1, D2);
+- every failure fails its unit loudly (R-ERR);
+- no host data or secret can reach a result (R-SAFE);
+- comments say why, in plain prose (R-DOC);
+- README.md, RULES.md and VERSIONING.md updated where they change.
+
+---
+
+## 6. The decisions
+
+#### D1. One adapter per system, and shared code names no system
+
+Each system is one directory, `systems/<name>/`. It holds the system's
+install steps, its config files, start, stop and health, which of its
+files a prewarm reads, its durability proof query, and its client hooks
+for each benchmark it serves, with its display name, colour and point
+shape for the plots. The runner, the helpers, the benchmarks and the
+plots reach a system only through its adapter. So adding a system means
+adding its directory and nothing else, and a benchmark's query text in a
+system's own dialect may live in that directory too.
+
+#### D2. Versions are parameters of the plan
+
+A run plan names each system's version. The adapter maps a version to
+what it installs, a package pin, a release archive or a source tag, and
+`./bench check` refuses a plan whose installed versions differ. A config
+written for one release says so in its own comments, never in a script.
+
+#### D3. Every failure fails its unit loudly
+
+A unit judges itself by its own output, its result line, its query
+count, its consistency check, and fails with the cause named. The
+aggregate fails on a failed unit or unequal run counts. A run stops at
+its first failed unit. Error rates and checkpoint counts are recorded,
+never hidden.
+
+#### D4. One system and one unit at a time, strictly in sequence
+
+A unit is one measured step with its own server start. Each runs in its
+own session with `setsid`, with the clean check before and after it, so
+nothing a unit leaves can skew the next. When `BENCH_UNIT_WRAP` is set,
+each unit runs under that command, so a machine's own tooling can wrap a
+unit without the suite naming it.
+
+#### D5. Benchmark tools and datasets pinned in deps.toml
+
+The sysbench and HammerDB forks are pinned by full commit, and the
+datasets by their row counts and checksums. A run records the commit of
+each tool it ran. A pin is raised in a commit of its own.
+
+The forks add Turborel drivers only and never change the other systems'
+drivers, so a result measured with the upstream tool stands. The single
+exception is the seed and log hook in HammerDB's PostgreSQL TPROC-H
+driver (HAMMERDB_SET_SEED and HAMMERDB_QUERY_LOG). It sits outside the
+timed region and changes no SQL and no timing, so that every system gets
+the same parameters in the same set.
+
+Every version a run records is read from the running thing, never taken
+from the plan. Each adapter's `sys_versions` gives its server's, and a
+server that runs another version than the plan names fails its unit.
+Each plot and report carries a one-line version label beside the host
+label.
+
+#### D6. One plot spec, generic over systems
+
+Every plot follows the plot spec, in one gnuplot style. Plots and
+aggregates take any number of systems. A relative plot divides by the
+base system the plan names, drawn as the dashed grey line at 1.00, and
+higher is better for the other systems. Every bar or point is the median
+of the runs, with the spread from min to max.
+
+#### D7. Results stay on the machine, and name no machine
+
+A run's results go to `results/<run-id>/`, which git ignores. Its
+manifest records the versions, commits, hardware, effective settings,
+checkpoint counts, error counts and durability proof, and a one-line host
+label for reports. It never records a host name, an address or an id
+(R-SAFE). A run may reuse an earlier run's results for a system at the
+same version and configuration, matched by the config hash in its
+manifest.
+
+#### D8. Bash and Python's standard library alone
+
+Units and helpers are bash, close to the tools they drive. The runner,
+extraction, aggregates and the host collector are Python 3.11 or later,
+with its standard library and `tomllib` alone. Plots are gnuplot. The
+suite installs nothing into a system it measures.
+
+#### D9. Every system fully durable, every setting with its reason
+
+Every system syncs each commit, insert or merge before acknowledging it.
+Each setting changed from a system's default gives the default, the
+reason and its source beside it, in the adapter's config. A run writes
+`SETTINGS.md` from the configs it ran, with the connection and session
+settings beside them.

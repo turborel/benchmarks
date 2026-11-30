@@ -1,0 +1,4 @@
+# Text files are checked out ending lines with LF on every platform, as
+# bash and the plot scripts read their inputs by their lines.
+* text=auto eol=lf
+*.png binary

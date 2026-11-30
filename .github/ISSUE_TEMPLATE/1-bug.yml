@@ -1,0 +1,56 @@
+name: Bug
+description: The suite fails, hangs, or leaves the machine unclean.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Try the latest `main` first, and search the issues, adding to one that matches.
+        A vulnerability is never reported here, see SECURITY.md.
+        A failure of a database system itself goes to that system's project.
+        Name no machine and give no address, serial or secret in the report.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happens
+      description: The impact first, in a short paragraph.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The plan run (a smoke plan if it shows it) and the command, as `./bench run runs/smoke/sysbench.toml`.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: The unit that failed and its error, from the run's units log.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: "`git rev-parse --short=12 HEAD`"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: The distribution and its version, and the architecture, e.g. "Ubuntu 24.04, x86_64".
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Systems
+      description: Each system and the version the plan names, and what `./bench check` printed.
+      render: text
+    validations:
+      required: true

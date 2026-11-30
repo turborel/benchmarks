@@ -1,0 +1,16 @@
+name: Feature
+description: A system, a benchmark or something else the suite should do.
+labels: ["feature"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What
+      description: What the suite should do, and who needs it.
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: How
+      description: For a new system, the adapter's hooks it needs and the benchmarks it serves. For a new benchmark, its workload, its result check and its plots.

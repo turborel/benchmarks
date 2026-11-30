@@ -1,0 +1,31 @@
+name: Measurement
+description: A number the suite reports is wrong, or the systems are not measured alike.
+labels: ["measurement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A measurement issue says which number, from which table or plot of a run, and why it is wrong or unfair.
+        Name no machine and give no address, serial or secret in the report.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What is wrong
+      description: The number, the table or plot it is in, and what it should be.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: The raw files of the run that show it, as the unit's manifest.txt and client.log lines, and the source that says how the system should be set or measured.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: "The suite's commit the run recorded in its manifest"
+    validations:
+      required: true

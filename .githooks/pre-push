@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuses a push whose new commits carry an attribution trailer.
+z=0000000000000000000000000000000000000000
+while read lref lsha rref rsha; do
+  [ "$lsha" = "$z" ] && continue
+  if [ "$rsha" = "$z" ]; then range="$lsha --not --remotes"; else range="$rsha..$lsha"; fi
+  bad=$(git log --format='%h %B' $range | grep -iE '^(co-authored-by:|.*generated with \[?claude)' | head -3)
+  if [ -n "$bad" ]; then echo "pre-push: attribution line in pushed commits, refused" >&2; echo "$bad" >&2; exit 1; fi
+done

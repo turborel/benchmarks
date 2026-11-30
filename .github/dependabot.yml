@@ -1,0 +1,13 @@
+# Dependabot keeps the workflows' actions up to date. The suite's code is
+# bash and Python's standard library alone, so it has no requirement to
+# watch. The sysbench and HammerDB forks are pinned in deps.toml by commit
+# and raised by hand (RULES.md D5).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: ["dependencies"]
+    commit-message:
+      prefix: ci

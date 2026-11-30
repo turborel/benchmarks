@@ -1,0 +1,51 @@
+# Every check a change must pass (RULES.md R-PROC-1). The suite runs on
+# Linux alone, so CI checks it there. No server runs in CI, so the checks
+# are of the suite's own code, its plans and its host collector. Every
+# action is pinned by its full commit SHA, its version in a comment.
+name: verify
+
+# A pull request is checked once, through pull_request, and main again once
+# it is merged.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to a pull request replaces its checks still running.
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Every shell script, by its .sh name or its bash shebang, and the
+      # hooks, which are sh.
+      - name: Shell scripts
+        run: |
+          mapfile -t f < <({ git ls-files '*.sh'; git grep -lE '^#!(/bin/bash|/usr/bin/env bash)' -- ':!*.sh'; git ls-files '.githooks/*'; } | sort -u)
+          for x in "${f[@]}"; do bash -n "$x"; done
+          shellcheck -x "${f[@]}"
+      # The Python files, and the bench entry point, which has no extension.
+      - name: Python compiles
+        run: |
+          mapfile -t f < <({ git ls-files '*.py'; echo bench; } | sort -u)
+          python3 -m py_compile "${f[@]}"
+      # The unit tests, the host collector's redaction test among them. It
+      # runs the collector on the runner and fails if the runner's host
+      # name, addresses, MACs, machine id or serials appear in its output.
+      - name: Python tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      # Every plan parses, and its units come out in order, without running
+      # any.
+      - name: Plans
+        run: |
+          mapfile -t p < <(find runs -name '*.toml' | sort)
+          for x in "${p[@]}"; do echo "== $x"; ./bench run --dry-run "$x"; done

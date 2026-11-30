@@ -1,0 +1,38 @@
+# Each area is a directory, so these globs label a pull request by the
+# areas it touches.
+
+area/runner:
+  - changed-files:
+      - any-glob-to-any-file: ["bench", "runs/**", "deps.toml"]
+
+area/systems:
+  - changed-files:
+      - any-glob-to-any-file: ["systems/**"]
+
+area/benchmarks:
+  - changed-files:
+      - any-glob-to-any-file: ["benchmarks/**"]
+
+area/lib:
+  - changed-files:
+      - any-glob-to-any-file: ["lib/**"]
+
+area/plot:
+  - changed-files:
+      - any-glob-to-any-file: ["plot/**"]
+
+area/hosts:
+  - changed-files:
+      - any-glob-to-any-file: ["hosts/**"]
+
+area/doc:
+  - changed-files:
+      - any-glob-to-any-file: ["README.md", "RULES.md", "AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "SECURITY.md", "TRADEMARK.md", "VERSIONING.md", "CLA.md"]
+
+area/ci:
+  - changed-files:
+      - any-glob-to-any-file: [".github/**", ".githooks/**"]
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ["deps.toml", ".github/workflows/**", ".github/dependabot.yml"]

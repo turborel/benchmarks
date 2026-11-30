@@ -1,0 +1,6 @@
+#!/bin/sh
+# Refuses any commit message carrying an attribution trailer.
+if grep -qiE '^(co-authored-by:|.*generated with \[?claude)' "$1"; then
+  echo "commit-msg: attribution line refused (no Co-Authored-By, no Generated-with)" >&2
+  exit 1
+fi

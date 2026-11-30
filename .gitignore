@@ -1,0 +1,10 @@
+# What a run makes. Results, data, snapshots and logs stay on the machine
+# that ran them, and nothing measured is ever committed.
+results/
+work/
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+.DS_Store
+.claude/
