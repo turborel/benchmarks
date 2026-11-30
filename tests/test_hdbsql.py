@@ -1,0 +1,76 @@
+"""The TPROC-H text reader: validation texts, the parameters read back
+from a set's log, the cross-system check and the column map."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+H = os.path.join(ROOT, 'benchmarks', 'tproch', 'hdbsql.py')
+sys.path.insert(0, os.path.dirname(H))
+import hdbsql  # noqa: E402
+
+
+def driver(d):
+    """A driver of 22 texts, one placeholder per value the query takes."""
+    lines = ['proc set_query { myposition } {', '    global sql']
+    for n, vals in hdbsql.VALIDATION.items():
+        body = ' and '.join("c%d = ':%d'" % (i, i) for i in range(1, len(vals) + 1))
+        if n == 15:
+            body = "create view revenue$myposition as select 1 from t where %s; select * from revenue$myposition order by 1; drop view revenue$myposition" % body
+        else:
+            body = 'select x from t where %s order by x' % body
+        lines.append('    set sql(%d) "%s"' % (n, body))
+    lines.append('}')
+    p = os.path.join(d, 'olap.tcl')
+    open(p, 'w').write('\n'.join(lines) + '\n')
+    return p
+
+
+def run(*a):
+    return subprocess.run([sys.executable, '-I', H] + list(a), capture_output=True, text=True)
+
+
+class Hdbsql(unittest.TestCase):
+    def test_check_and_params(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = driver(d)
+            self.assertEqual(run('check', src, '10', os.path.join(d, 'q')).returncode, 0)
+            q16 = open(os.path.join(d, 'q', 'q16.sql')).read()
+            self.assertIn("c10 = '9'", q16)
+            self.assertIn("c1 = 'Brand#45'", q16)
+            self.assertIn('0.0000100000', open(os.path.join(d, 'q', 'q11.sql')).read())
+            self.assertIn('revenue1', open(os.path.join(d, 'q', 'q15.sql')).read())
+            log = os.path.join(d, 'set1-vu1.sql')
+            with open(log, 'w') as f:
+                f.write('-- seed 101\n')
+                for n in range(1, 23):
+                    f.write('-- q%d\n%s;\n' % (n, open(os.path.join(d, 'q', 'q%02d.sql' % n)).read()))
+            r = run('params', src, log, os.path.join(d, 'p.json'))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            p = json.load(open(os.path.join(d, 'p.json')))
+            self.assertEqual(p['seed'], '101')
+            self.assertEqual(p['params']['q22'], hdbsql.VALIDATION[22])
+            with open(log, 'a') as f:
+                f.write('-- q3\nselect y from u;\n')
+            self.assertNotEqual(run('params', src, log, os.path.join(d, 'p.json')).returncode, 0)
+
+    def test_same(self):
+        with tempfile.TemporaryDirectory() as d:
+            for s, v in (('a', '1'), ('b', '1')):
+                os.makedirs(os.path.join(d, s, 'sf1', 'run1', 'set1'))
+                json.dump(dict(seed='1', params={'q01': [v]}), open(os.path.join(d, s, 'sf1', 'run1', 'set1', 'params.json'), 'w'))
+            self.assertEqual(run('same', d, '1').returncode, 0)
+            json.dump(dict(seed='2', params={'q01': ['2']}), open(os.path.join(d, 'b', 'sf1', 'run1', 'set1', 'params.json'), 'w'))
+            self.assertNotEqual(run('same', d, '1').returncode, 0)
+
+    def test_columns(self):
+        for s in ('postgresql', 'turborel'):
+            r = run('columns', os.path.join(ROOT, 'systems', s, 'bench', 'tproch', 'sql', 'schema.sql'), 'orders')
+            self.assertEqual(r.stdout.strip(), '$5,$1,$2,$6,$8,$7,$3,$4,$9', s)
+
+
+if __name__ == '__main__':
+    unittest.main()
