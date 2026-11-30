@@ -1,0 +1,715 @@
+#!/usr/bin/env python3
+"""The suite's runner.
+
+    ./bench run PLAN [--dry-run] [--id RUN_ID] [--resume RUN_ID]
+    ./bench smoke BENCHMARK [--dry-run]       runs runs/smoke/BENCHMARK.toml
+    ./bench check PLAN                        tools present, versions match
+    ./bench plot RUN_ID                       plots and tables of a run
+    ./bench settings RUN_ID                   SETTINGS.md of a run again
+    ./bench install SYSTEM VERSION [--run]    the install steps of a system
+    ./bench install DEP [--run]               the build steps of a pinned dependency
+    ./bench dep NAME                          a pin of deps.toml, for the scripts
+
+A plan runs one system and one unit at a time, strictly in sequence, and
+stops at the first unit that fails. Each unit runs in its own session
+(setsid), under BENCH_UNIT_WRAP when it is set, a command line that is put
+before the unit's own (for example a tool of the machine that freezes
+other work while a unit runs). The wrapper sees BENCH_UNIT_NAME and
+BENCH_UNIT_CAP, the unit's name and its time limit in seconds, in its
+environment. Results go to results/RUN_ID (BENCH_RESULTS), the work data to
+work/ (BENCH_WORK).
+"""
+import datetime
+import glob
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+import tomllib
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+RESULTS = os.environ.get('BENCH_RESULTS', os.path.join(ROOT, 'results'))
+WORK = os.environ.get('BENCH_WORK', os.path.join(ROOT, 'work'))
+PLAN_KEYS = {'id', 'benchmark', 'base', 'systems', 'params', 'machine', 'caps', 'reuse', 'drop_data', 'host', 'description'}
+
+
+def die(msg):
+    sys.exit('bench: ' + msg)
+
+
+def toml(path):
+    with open(path, 'rb') as f:
+        return tomllib.load(f)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+# --- plans --------------------------------------------------------------
+
+def workload(name):
+    p = os.path.join(ROOT, 'benchmarks', name, 'workload.py')
+    if not os.path.exists(p):
+        die('no benchmark %s (benchmarks/%s/workload.py)' % (name, name))
+    spec = importlib.util.spec_from_file_location('workload_' + name, p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def meta(system):
+    p = os.path.join(ROOT, 'systems', system, 'meta.toml')
+    if not os.path.exists(p):
+        die('no system %s (systems/%s/meta.toml)' % (system, system))
+    return toml(p)
+
+
+def system_spec(v):
+    """A plan's system entry, "VERSION" or {version = ..., commit = ...}."""
+    if isinstance(v, str):
+        return {'version': v}
+    if isinstance(v, dict) and isinstance(v.get('version'), str):
+        return dict(v)
+    die('a system in [systems] is "VERSION" or {version = "...", commit = "..."}, not %r' % (v,))
+
+
+def load_plan(path):
+    if not os.path.exists(path):
+        die('no plan %s' % path)
+    p = toml(path)
+    bad = set(p) - PLAN_KEYS
+    if bad:
+        die('%s: unknown keys %s' % (path, ', '.join(sorted(bad))))
+    for k in ('id', 'benchmark', 'systems'):
+        if k not in p:
+            die('%s has no %s' % (path, k))
+    w = workload(p['benchmark'])
+    params = dict(w.DEFAULTS)
+    unknown = set(p.get('params', {})) - set(w.DEFAULTS)
+    if unknown:
+        die('%s: %s takes no parameters %s' % (path, p['benchmark'], ', '.join(sorted(unknown))))
+    params.update(p.get('params', {}))
+    systems = {s: system_spec(v) for s, v in p['systems'].items()}
+    for s in systems:
+        m = meta(s)
+        if p['benchmark'] not in m.get('benchmarks', []):
+            die('%s: system %s does not serve benchmark %s (systems/%s/meta.toml)' % (path, s, p['benchmark'], s))
+    base = p.get('base', list(systems)[-1])
+    if base not in systems:
+        die('%s: base %s is not among the systems' % (path, base))
+    for s in p.get('reuse', {}):
+        if s not in systems:
+            die('%s: reuse names %s, which is not among the systems' % (path, s))
+    return dict(path=os.path.abspath(path), raw=p, w=w, params=params, systems=systems, base=base,
+                reuse=p.get('reuse', {}), caps=p.get('caps', {}), machine=p.get('machine', {}), host=p.get('host', {}),
+                drop=bool(p.get('drop_data', False)))
+
+
+def unit_list(plan):
+    measured = [s for s in plan['systems'] if s not in plan['reuse']]
+    us = plan['w'].units(plan['params'], measured, plan['caps'])
+    if plan['drop']:
+        last = {}
+        for i, u in enumerate(us):
+            if u['system']:
+                last[(u['system'], u['dataset'])] = i
+        out = []
+        for i, u in enumerate(us):
+            out.append(u)
+            for (s, ds), j in last.items():
+                if j == i:
+                    out.append(dict(name='drop %s %s' % (s, ds), system=s, kind='drop', dataset=ds, cap=3600,
+                                    argv=['lib/snap.sh', 'drop', ds]))
+        us = out
+    return us
+
+
+def machine_env(plan):
+    m = plan['machine']
+    env = {}
+    for k, e in (('server_cpus', 'SERVER_CPUS'), ('client_cpus', 'CLIENT_CPUS'), ('disk', 'DISK')):
+        if m.get(k):
+            env[e] = str(m[k])
+    return env
+
+
+def unit_env(plan, u, run_dir):
+    env = dict(BENCH_ROOT=ROOT, BENCH_WORK=WORK, BENCHMARK=plan['raw']['benchmark'], RUN_DIR=run_dir)
+    env.update(machine_env(plan))
+    if u['system']:
+        env['SYSTEM'] = u['system']
+        env['SYSTEM_VERSION'] = plan['systems'][u['system']]['version']
+    return env
+
+
+def unit_command(plan, u, run_dir):
+    wrap = shlex.split(os.environ.get('BENCH_UNIT_WRAP', ''))
+    env = unit_env(plan, u, run_dir)
+    return ['setsid', '--wait'] + wrap + ['timeout', '--kill-after=60', str(u['cap']), 'env'] + \
+        ['%s=%s' % kv for kv in sorted(env.items())] + ['bash', os.path.join(ROOT, u['argv'][0])] + u['argv'][1:]
+
+
+# --- adapters from Python -------------------------------------------------
+
+def hook(system, version, bench, fn, *args, env_extra=None, check=True):
+    """Run one adapter hook in bash and return its output."""
+    env = dict(os.environ, BENCH_ROOT=ROOT, BENCH_WORK=WORK, SYSTEM=system, SYSTEM_VERSION=version, BENCHMARK=bench)
+    env.update(env_extra or {})
+    r = subprocess.run(['bash', '-c', 'source "$BENCH_ROOT/lib/common.sh" >/dev/null; "$@"', '_', fn] + list(args),
+                       env=env, capture_output=True, text=True)
+    if check and r.returncode != 0:
+        die('%s %s failed: %s' % (system, fn, r.stderr.strip()[:500]))
+    return r.stdout.strip()
+
+
+def conf_files(plan, system):
+    out = hook(system, plan['systems'][system]['version'], plan['raw']['benchmark'], 'sys_conf_files', plan['raw']['benchmark'])
+    return [l for l in out.splitlines() if l]
+
+
+def config_hash(plan, system):
+    h = hashlib.sha256()
+    for f in conf_files(plan, system):
+        h.update(os.path.relpath(f, ROOT).encode() + b'\0')
+        with open(f, 'rb') as fh:
+            h.update(fh.read())
+    return h.hexdigest()
+
+
+def params_hash(plan):
+    return sha(json.dumps({'benchmark': plan['raw']['benchmark'], 'params': plan['params']}, sort_keys=True).encode())
+
+
+def git(*args, cwd=ROOT):
+    r = subprocess.run(['git', '-C', cwd] + list(args), capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ''
+
+
+def host_info(plan):
+    from hosts import collect
+    info = collect.collect(override=plan['host'] or None, path=WORK)
+    return info, collect.label(info)
+
+
+# --- check ----------------------------------------------------------------
+
+def dep_commit(name, path):
+    d = path if os.path.isdir(path) else os.path.dirname(os.path.dirname(os.path.realpath(path)))
+    st = os.path.join(d, '.bench-dep-commit')
+    if os.path.exists(st):
+        return open(st).read().strip()
+    return git('rev-parse', 'HEAD', cwd=d) if os.path.isdir(os.path.join(d, '.git')) else ''
+
+
+def check(plan, quiet=False):
+    probs = []
+    deps = toml(os.path.join(ROOT, 'deps.toml'))
+    for t in ('pidstat', 'iostat', 'mpstat', 'vmstat', 'gnuplot', 'python3', 'bc', 'setpriv', 'taskset', 'setsid', 'ss', 'findmnt', 'timeout'):
+        if not shutil.which(t):
+            probs.append('missing %s' % t)
+    bench = plan['raw']['benchmark']
+    for t in plan['w'].TOOLS:
+        if t == 'SYSBENCH':
+            sb = os.environ.get('SYSBENCH') or shutil.which('sysbench') or 'sysbench'
+            if not shutil.which(sb):
+                probs.append('missing sysbench (SYSBENCH)')
+                continue
+            h = subprocess.run([sb, '--help'], capture_output=True, text=True)
+            if deps['sysbench']['driver_check'] not in h.stdout + h.stderr:
+                probs.append('%s is not the pinned fork, its help has no %r; ./bench install sysbench' % (sb, deps['sysbench']['driver_check']))
+            c = dep_commit('sysbench', shutil.which(sb))
+            if not c.startswith(deps['sysbench']['commit'][:len(c) or 1]) or not c:
+                probs.append('sysbench is at %s, the pin is %s' % (c or 'an unknown commit', deps['sysbench']['commit']))
+        elif t == 'HAMMERDB':
+            hd = os.environ.get('HAMMERDB', os.path.expanduser('~/HammerDB'))
+            if not os.path.exists(os.path.join(hd, 'hammerdbcli')):
+                probs.append('no hammerdbcli in %s (HAMMERDB)' % hd)
+            c = dep_commit('hammerdb', hd)
+            if c != deps['hammerdb']['commit']:
+                probs.append('HammerDB is at %s, the pin is %s' % (c or 'an unknown commit', deps['hammerdb']['commit']))
+        elif t == 'TCLSH':
+            if not shutil.which(os.environ.get('TCLSH', 'tclsh')):
+                probs.append('missing tclsh (TCLSH)')
+    for s, spec in plan['systems'].items():
+        if s in plan['reuse']:
+            continue
+        miss = hook(s, spec['version'], bench, 'sys_tools', check=False)
+        probs += ['%s: missing %s' % (s, m) for m in miss.splitlines() if m]
+        if miss:
+            continue
+        v = hook(s, spec['version'], bench, 'sys_version', check=False)
+        if not re.search(r'(^|[^0-9.])' + re.escape(spec['version']) + r'($|[^0-9])', v):
+            probs.append('%s: installed version is %r, the plan wants %s' % (s, v, spec['version']))
+        if spec.get('commit'):
+            c = hook(s, spec['version'], bench, 'sys_commit', check=False)
+            if not c.startswith(spec['commit']):
+                probs.append('%s: built from commit %s, the plan wants %s' % (s, c or 'unknown', spec['commit']))
+    for s, rid in plan['reuse'].items():
+        why = reuse_problem(plan, s, rid, None)
+        if why:
+            probs.append(why)
+    if not quiet:
+        for p in probs:
+            print('problem: ' + p)
+        print('%s: %s' % (os.path.relpath(plan['path'], ROOT), 'ready' if not probs else '%d problems' % len(probs)))
+    return probs
+
+
+# --- reuse ----------------------------------------------------------------
+
+def reuse_problem(plan, system, rid, label):
+    d = os.path.join(RESULTS, rid)
+    mp = os.path.join(d, 'manifest.json')
+    if not os.path.exists(mp):
+        return 'reuse %s: no run %s' % (system, rid)
+    m = json.load(open(mp))
+    e = m.get('systems', {}).get(system)
+    if not e or e.get('reused_from'):
+        return 'reuse %s: run %s did not measure %s itself' % (system, rid, system)
+    if m.get('status') != 'done':
+        return 'reuse %s: run %s did not finish' % (system, rid)
+    want = plan['systems'][system]['version']
+    if e.get('version') != want:
+        return 'reuse %s: run %s has version %s, the plan %s' % (system, rid, e.get('version'), want)
+    if e.get('config_hash') != config_hash(plan, system):
+        return 'reuse %s: run %s ran another configuration (config hash differs)' % (system, rid)
+    if m.get('params_hash') != params_hash(plan) or m.get('benchmark') != plan['raw']['benchmark']:
+        return 'reuse %s: run %s ran other benchmark parameters' % (system, rid)
+    if label is not None and m.get('host_label') != label:
+        return 'reuse %s: run %s ran on another host (%s)' % (system, rid, m.get('host_label'))
+    return None
+
+
+def copy_reused(plan, run_dir, manifest):
+    for s, rid in plan['reuse'].items():
+        why = reuse_problem(plan, s, rid, manifest['host_label'])
+        if why:
+            die(why)
+        src = os.path.join(RESULTS, rid)
+        for sub in ('raw/' + s,) + tuple('load/' + x for x in os.listdir(os.path.join(src, 'load')) if x.startswith(s + '-')) \
+                if os.path.isdir(os.path.join(src, 'load')) else ('raw/' + s,):
+            a, b = os.path.join(src, sub), os.path.join(run_dir, sub)
+            if os.path.isdir(a):
+                shutil.rmtree(b, ignore_errors=True)
+                shutil.copytree(a, b, symlinks=True)
+        old = json.load(open(os.path.join(src, 'manifest.json')))
+        manifest['systems'][s] = dict(old['systems'][s], reused_from=rid)
+        manifest['reused_units'] = manifest.get('reused_units', []) + [u for u in old.get('units', []) if u.get('system') == s]
+
+
+# --- the manifest -----------------------------------------------------------
+
+def suite_state():
+    return dict(commit=git('rev-parse', 'HEAD'), dirty=bool(git('status', '--porcelain')))
+
+
+def system_entries(plan):
+    out = {}
+    bench = plan['raw']['benchmark']
+    for s, spec in plan['systems'].items():
+        e = dict(display=meta(s)['display'], version=spec['version'], config_files=[os.path.relpath(f, ROOT) for f in conf_files(plan, s)],
+                 config_hash=config_hash(plan, s))
+        if s not in plan['reuse']:
+            e['installed_version'] = hook(s, spec['version'], bench, 'sys_version', check=False)
+            e['commit'] = hook(s, spec['version'], bench, 'sys_commit', check=False)
+        out[s] = e
+    return out
+
+
+def dep_entries(plan):
+    deps = toml(os.path.join(ROOT, 'deps.toml'))
+    out = {}
+    for t in plan['w'].TOOLS:
+        if t == 'SYSBENCH':
+            sb = shutil.which(os.environ.get('SYSBENCH', 'sysbench')) or ''
+            out['sysbench'] = dict(pin=deps['sysbench']['commit'], installed=dep_commit('sysbench', sb) if sb else '')
+        if t == 'HAMMERDB':
+            hd = os.environ.get('HAMMERDB', os.path.expanduser('~/HammerDB'))
+            out['hammerdb'] = dict(pin=deps['hammerdb']['commit'], installed=dep_commit('hammerdb', hd))
+    if plan['raw']['benchmark'] == 'tpch':
+        out['tpch-kit'] = dict(pin=deps['tpch-kit']['commit'])
+    if plan['raw']['benchmark'] == 'clickbench':
+        out['clickbench-hits'] = dict(rows=deps['clickbench-hits']['rows'], sha256=os.environ.get('HITS_SHA256', deps['clickbench-hits']['sha256']))
+    return out
+
+
+def run_out(cmd, **kw):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, **kw)
+    except OSError:
+        return ''
+    return (r.stdout + r.stderr).strip()
+
+
+def blob(path):
+    """The git blob hash of a file, or the git tree hash of a directory."""
+    if os.path.isdir(path):
+        ents = []
+        for n in sorted(os.listdir(path)):
+            p = os.path.join(path, n)
+            if os.path.isfile(p):
+                ents.append(b'100644 ' + n.encode() + b'\0' + bytes.fromhex(blob(p)))
+        body = b''.join(ents)
+        return hashlib.sha1(b'tree %d\0' % len(body) + body).hexdigest()
+    data = open(path, 'rb').read()
+    return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
+
+
+def hammerdb_src():
+    return os.environ.get('HAMMERDB_SRC') or os.environ.get('HAMMERDB', os.path.expanduser('~/HammerDB'))
+
+
+def tool_versions(plan):
+    """The versions of the benchmark's own tools, as they are installed, each
+    with its short label for the plots."""
+    deps = toml(os.path.join(ROOT, 'deps.toml'))
+    bench = plan['raw']['benchmark']
+    out = {}
+    for t in plan['w'].TOOLS:
+        if t == 'SYSBENCH':
+            sb = shutil.which(os.environ.get('SYSBENCH', 'sysbench')) or ''
+            c = dep_commit('sysbench', sb) if sb else ''
+            v = run_out([sb, '--version']) if sb else ''
+            share = os.environ.get('SYSBENCH_SHARE') or os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(sb or '/x/x'))), 'share', 'sysbench')
+            lua = {os.path.relpath(p, share): blob(p) for p in sorted(glob.glob(os.path.join(share, '*.lua')))}
+            lua.update({os.path.relpath(p, ROOT): blob(p) for p in sorted(glob.glob(os.path.join(ROOT, 'benchmarks', 'sysbench', '*.lua')))})
+            out['sysbench'] = dict(pin=deps['sysbench']['commit'], commit=c, version=v, lua_blobs=lua,
+                                   label='sysbench %s%s' % (v.split()[-1] if v else '?', ' (%s)' % c[:7] if c else ''))
+        elif t == 'HAMMERDB':
+            hd = os.environ.get('HAMMERDB', os.path.expanduser('~/HammerDB'))
+            src = hammerdb_src()
+            c = git('rev-parse', 'HEAD', cwd=src) or dep_commit('hammerdb', hd)
+            m = re.search(r'set hdb_version "v?([^"]+)"', open(os.path.join(hd, 'hammerdbcli')).read()) if os.path.exists(os.path.join(hd, 'hammerdbcli')) else None
+            # The driver files HammerDB runs must be the fork's tree at that
+            # commit, its blob hashes against the installed files.
+            differ = []
+            tree = run_out(['git', '-C', src, 'ls-tree', '-r', 'HEAD', 'src', 'modules']) if os.path.isdir(os.path.join(src, '.git')) else ''
+            for l in tree.splitlines():
+                meta_, rel = l.split('\t', 1)
+                inst = os.path.join(hd, rel)
+                if not os.path.isfile(inst) or blob(inst) != meta_.split()[2]:
+                    differ.append(rel)
+            if not tree:
+                differ.append('no git tree in HAMMERDB_SRC (%s) to check against' % src)
+            tcl = os.path.join(hd, 'bin', 'tclsh9.0')
+            tcl = tcl if os.path.exists(tcl) else (shutil.which(os.environ.get('TCLSH', 'tclsh')) or 'tclsh')
+            tclv = run_out([tcl], input='puts [info patchlevel]\n', cwd=hd)
+            pgtcl = run_out([tcl], input='lappend auto_path [file join [pwd] lib]\nputs [package require Pgtcl]\n', cwd=hd)
+            out['hammerdb'] = dict(pin=deps['hammerdb']['commit'], commit=c, version=m.group(1) if m else '', source=src,
+                                   driver_files_differ=differ, tcl=tclv, pgtcl=pgtcl,
+                                   label='HammerDB %s%s' % (m.group(1) if m else '?', ' (%s)' % c[:7] if c else ''))
+        elif t == 'TCLSH':
+            out['tclsh'] = dict(version=run_out([os.environ.get('TCLSH', 'tclsh')], input='puts [info patchlevel]\n'))
+    if bench in ('tpch', 'tproch'):
+        k = os.path.join(WORK, 'tpch-kit')
+        c = git('rev-parse', 'HEAD', cwd=k) if os.path.isdir(k) else ''
+        out['dbgen'] = dict(pin=deps['tpch-kit']['commit'], commit=c, label='dbgen (%s)' % (c or deps['tpch-kit']['commit'])[:7])
+    if bench == 'tpch':
+        q = os.path.join(ROOT, 'benchmarks', 'tpch', 'queries')
+        out['tpch-queries'] = {d: blob(os.path.join(q, d)) for d in sorted(os.listdir(q))}
+    if bench == 'clickbench':
+        q = os.path.join(ROOT, 'benchmarks', 'clickbench', 'queries')
+        out['clickbench'] = dict(queries={d: blob(os.path.join(q, d)) for d in sorted(os.listdir(q))},
+                                 rows=deps['clickbench-hits']['rows'], sha256=os.environ.get('HITS_SHA256', deps['clickbench-hits']['sha256']))
+    return out
+
+
+def data_checksums():
+    """Each generated TPC-H scale factor's checksum, from gen.sh."""
+    out = {}
+    for p in sorted(glob.glob(os.path.join(WORK, 'tpch', 'sf*', 'SHA256'))):
+        out[os.path.basename(os.path.dirname(p))] = open(p).read().strip()
+    return out
+
+
+def read_versions(run_dir, s):
+    p = os.path.join(run_dir, 'versions', s + '.txt')
+    if not os.path.exists(p):
+        return {}
+    out = {}
+    for l in open(p, errors='replace'):
+        k, sep, v = l.partition(':')
+        if sep:
+            out[k.strip()] = v.strip()
+    return out
+
+
+def versions_label(m):
+    parts = []
+    for s in m['system_order']:
+        e = m['systems'].get(s, {})
+        parts.append(e.get('versions', {}).get('label') or '%s %s' % (e.get('display', s), e.get('version', '')))
+    for t in ('sysbench', 'hammerdb', 'dbgen'):
+        if m.get('tools', {}).get(t, {}).get('label'):
+            parts.append(m['tools'][t]['label'])
+    return ', '.join(parts)
+
+
+KEEP = ('system', 'version', 'commit', 'seed', 'hammerdb_set_seed', 'query_log', 'data_sha256', 'prewarm', 'checkpoints', 'vu_errors', 'exit_code', 'epoch_start', 'epoch_end', 'rampup_min', 'duration_min')
+
+
+def collect_units(run_dir):
+    """Every measured window's manifest.txt, reduced to what the run's manifest keeps."""
+    out = []
+    raw = os.path.join(run_dir, 'raw')
+    for root, _, files in os.walk(raw):
+        if 'manifest.txt' not in files:
+            continue
+        e = dict(path=os.path.relpath(root, run_dir), settings={})
+        for l in open(os.path.join(root, 'manifest.txt'), errors='replace'):
+            k, sep, v = l.partition(':')
+            k = k.strip()
+            if not sep:
+                continue
+            if k.startswith('setting '):
+                e['settings'][k[8:].strip()] = v.strip()
+            elif k in KEEP:
+                e[k] = v.strip()
+        cl = os.path.join(root, 'client.log')
+        if os.path.exists(cl):
+            for l in open(cl, errors='replace'):
+                m = re.match(r'\s*(ignored errors|reconnects):\s+(\d+)', l)
+                if m:
+                    e[m.group(1).replace(' ', '_')] = int(m.group(2))
+            q = [l.split() for l in open(cl, errors='replace') if l.startswith('Q ')]
+            if q:
+                e['failed_queries'] = sum(1 for r in q if len(r) == 6 and not re.match(r'^[0-9.]+$', r[4]))
+        c = os.path.join(root, 'consistency.txt')
+        if os.path.exists(c):
+            e['consistency'] = open(c).read().strip()
+        out.append(e)
+    out.sort(key=lambda x: x['path'])
+    loads = []
+    for d in sorted(os.listdir(os.path.join(run_dir, 'load'))) if os.path.isdir(os.path.join(run_dir, 'load')) else []:
+        e = dict(dataset=d)
+        for f in ('size.txt', 'settled.txt.freeze'):
+            p = os.path.join(run_dir, 'load', d, f)
+            if os.path.exists(p):
+                e[f.split('.')[0] if f == 'size.txt' else 'freeze'] = open(p).read().strip()
+        loads.append(e)
+    return out, loads
+
+
+def save_manifest(run_dir, m):
+    tmp = os.path.join(run_dir, 'manifest.json.tmp')
+    with open(tmp, 'w') as f:
+        json.dump(m, f, indent=1, sort_keys=True)
+    os.replace(tmp, os.path.join(run_dir, 'manifest.json'))
+
+
+# --- SETTINGS.md -------------------------------------------------------------
+
+def write_settings(plan, run_dir, label, versions=''):
+    from lib import settings_md
+    bench = plan['raw']['benchmark']
+    w = plan['w']
+    ports = {}
+    for s, spec in plan['systems'].items():
+        out = hook(s, spec['version'], bench, 'sys_ports', check=False)
+        ports[s] = out
+    common = dict(window=w.window_text(plan['params']) if hasattr(w, 'window_text') else '',
+                  period=w.checkpoint_period(plan['params']) if hasattr(w, 'checkpoint_period') else '')
+
+    def vals(s):
+        v = dict(common)
+        if s:
+            spec = plan['systems'][s]
+            v['version'] = spec['version']
+            v['major'] = spec['version'].split('.')[0]
+            v['port'], _, v['http_port'] = ports[s].partition('|')
+        return v
+    systems = [(s, meta(s)['display'], spec['version'], conf_files(plan, s)) for s, spec in plan['systems'].items()]
+    settings_md.write(os.path.join(run_dir, 'SETTINGS.md'), ROOT, bench, w.KIND, systems, label, vals, versions)
+
+
+# --- run ----------------------------------------------------------------------
+
+def show(plan, units, run_dir):
+    print('# %s: %s, systems %s, base %s' % (os.path.relpath(plan['path'], ROOT), plan['raw']['benchmark'],
+                                             ', '.join('%s %s%s' % (s, v['version'], ' (reused from %s)' % plan['reuse'][s] if s in plan['reuse'] else '')
+                                                       for s, v in plan['systems'].items()), plan['base']))
+    for i, u in enumerate(units, 1):
+        cmd = unit_command(plan, u, run_dir)
+        print('%3d  %-6s %-40s cap %6d s  %s' % (i, u['kind'], u['name'], u['cap'],
+                                                 ' '.join(shlex.quote(os.path.relpath(x, ROOT) if x.startswith(ROOT + '/') else x)
+                                                          for x in cmd[cmd.index('bash') + 1:])))
+    if units:
+        print('# each unit runs as: ' + ' '.join(shlex.quote(x) for x in unit_command(plan, units[-1], run_dir)))
+    print('# %d units' % len(units))
+
+
+def clean_check(env, log):
+    r = subprocess.run(['bash', os.path.join(ROOT, 'lib', 'clean.sh')], env=env, capture_output=True, text=True)
+    log.write(r.stdout + r.stderr)
+    return r.returncode == 0
+
+
+def stamp():
+    return datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def run(plan, run_id, resume):
+    units = unit_list(plan)
+    run_dir = os.path.join(RESULTS, run_id)
+    if os.path.exists(run_dir) and not resume:
+        die('results/%s exists; give another --id, or --resume it' % run_id)
+    os.makedirs(os.path.join(run_dir, 'logs'), exist_ok=True)
+    probs = check(plan)
+    if probs:
+        die('the plan is not ready; see the problems above')
+    mp = os.path.join(run_dir, 'manifest.json')
+    if resume and os.path.exists(mp):
+        m = json.load(open(mp))
+        if m.get('plan_sha256') != sha(open(plan['path'], 'rb').read()):
+            die('the plan changed since run %s began, so it cannot be resumed' % run_id)
+    else:
+        info, label = host_info(plan)
+        shutil.copy(plan['path'], os.path.join(run_dir, 'plan.toml'))
+        m = dict(manifest_version=1, run_id=run_id, plan=os.path.relpath(plan['path'], ROOT), plan_sha256=sha(open(plan['path'], 'rb').read()),
+                 benchmark=plan['raw']['benchmark'], params=plan['params'], params_hash=params_hash(plan), base=plan['base'],
+                 system_order=list(plan['systems']), suite=suite_state(), deps=dep_entries(plan), tools=tool_versions(plan), host=info, host_label=label,
+                 machine=machine_env(plan), started_utc=stamp(), status='running', units=[], systems=system_entries(plan))
+        copy_reused(plan, run_dir, m)
+        m['version_label'] = versions_label(m)
+        save_manifest(run_dir, m)
+        write_settings(plan, run_dir, label, m['version_label'])
+    done = {u['name'] for u in m['units'] if u['status'] == 'ok'}
+    m['units'] = [u for u in m['units'] if u['status'] == 'ok']
+    ulog = open(os.path.join(run_dir, 'units.log'), 'a')
+    base_env = dict(os.environ, BENCH_ROOT=ROOT, BENCH_WORK=WORK)
+    base_env.update(machine_env(plan))
+    for i, u in enumerate(units, 1):
+        if u['name'] in done:
+            continue
+        env = dict(base_env, BENCH_UNIT_NAME=u['name'], BENCH_UNIT_CAP=str(u['cap']))
+        if not clean_check(env, ulog):
+            ulog.write('%s STOPPED: the machine is not clean before %s\n' % (stamp(), u['name']))
+            m['status'] = 'stopped'
+            save_manifest(run_dir, m)
+            die('the machine is not clean before %s; see results/%s/units.log' % (u['name'], run_id))
+        lp = os.path.join(run_dir, 'logs', '%03d-%s.log' % (i, re.sub(r'[^A-Za-z0-9.]+', '-', u['name'])))
+        ulog.write('%s START %s\n' % (stamp(), u['name']))
+        ulog.flush()
+        print('%s %3d/%d %s' % (stamp(), i, len(units), u['name']), flush=True)
+        t0 = time.time()
+        with open(lp, 'w') as lf:
+            rc = subprocess.run(unit_command(plan, u, run_dir), env=env, stdout=lf, stderr=subprocess.STDOUT).returncode
+        rec = dict(name=u['name'], system=u['system'], kind=u['kind'], dataset=u['dataset'], cap=u['cap'], rc=rc,
+                   seconds=round(time.time() - t0, 1), log=os.path.relpath(lp, run_dir), status='ok' if rc == 0 else 'failed')
+        m['units'].append(rec)
+        ulog.write('%s END rc=%d %s\n' % (stamp(), rc, u['name']))
+        if rc == 0 and not clean_check(env, ulog):
+            rec['status'] = 'failed'
+            rec['reason'] = 'left the machine unclean'
+        save_manifest(run_dir, m)
+        if rec['status'] != 'ok':
+            m['status'] = 'failed'
+            save_manifest(run_dir, m)
+            sys.stdout.write(''.join(open(lp, errors='replace').readlines()[-20:]))
+            die('unit %s failed (%s); see results/%s/%s' % (u['name'], rec.get('reason', 'rc %d' % rc), run_id, rec['log']))
+    m['windows'], m['loads'] = collect_units(run_dir)
+    # The versions the servers gave as they ran (lib/srv.sh), and the data's
+    # checksums, then the label every plot and SETTINGS.md carries.
+    for s in m['systems']:
+        if not m['systems'][s].get('reused_from'):
+            m['systems'][s]['versions'] = read_versions(run_dir, s)
+    if m['benchmark'] in ('tpch', 'tproch'):
+        m['tools'].setdefault('dbgen', {})['data_sha256'] = data_checksums()
+    m['version_label'] = versions_label(m)
+    write_settings(plan, run_dir, m['host_label'], m['version_label'])
+    m['status'] = 'done'
+    m['finished_utc'] = stamp()
+    save_manifest(run_dir, m)
+    print('run %s done; results/%s' % (run_id, run_id))
+    plot(run_id)
+
+
+# --- plot ------------------------------------------------------------------------
+
+def plot(run_id):
+    run_dir = os.path.join(RESULTS, run_id)
+    mp = os.path.join(run_dir, 'manifest.json')
+    if not os.path.exists(mp):
+        die('no run %s' % run_id)
+    m = json.load(open(mp))
+    w = workload(m['benchmark'])
+    rc = 0
+    for p in w.plots(m['params']):
+        out = os.path.join(run_dir, 'plots', p['name'])
+        cmd = [os.path.join(ROOT, 'plot', 'plot.sh'), p['kind'], os.path.join(run_dir, 'raw'), out,
+               '--systems', ' '.join(m['system_order']), '--base', m['base'], '--host', m.get('host_label', ''),
+               '--versions', m.get('version_label', '')]
+        if p.get('desc'):
+            cmd += ['--desc', p['desc']]
+        if p.get('case'):
+            cmd += ['--case', p['case']]
+        if p.get('step'):
+            cmd += ['--step', str(p['step'])]
+        if p.get('expected'):
+            cmd += ['--expected', os.path.join(ROOT, p['expected'])]
+        print('plot %s' % p['name'], flush=True)
+        rc |= subprocess.run(cmd).returncode
+    if rc:
+        die('the plots of %s failed; see above' % run_id)
+
+
+# --- the rest -----------------------------------------------------------------------
+
+def default_id(plan):
+    return '%s-%s' % (plan['raw']['id'], datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ'))
+
+
+def main(a):
+    if not a or a[0] in ('-h', '--help', 'help'):
+        print(__doc__.strip())
+        return
+    cmd, rest = a[0], a[1:]
+    flags = {x for x in rest if x in ('--dry-run', '--run')}
+    rest = [x for x in rest if x not in flags]
+    opt = {}
+    while len(rest) >= 2 and rest[-2] in ('--id', '--resume'):
+        opt[rest[-2]] = rest[-1]
+        rest = rest[:-2]
+    if cmd in ('run', 'smoke'):
+        if len(rest) != 1:
+            die('usage: bench %s %s [--dry-run] [--id RUN_ID] [--resume RUN_ID]' % (cmd, 'PLAN' if cmd == 'run' else 'BENCHMARK'))
+        path = rest[0] if cmd == 'run' else os.path.join(ROOT, 'runs', 'smoke', rest[0] + '.toml')
+        plan = load_plan(path)
+        rid = opt.get('--resume') or opt.get('--id') or default_id(plan)
+        if '--dry-run' in flags:
+            show(plan, unit_list(plan), os.path.join(RESULTS, rid))
+        else:
+            run(plan, rid, '--resume' in opt)
+    elif cmd == 'check' and len(rest) == 1:
+        sys.exit(1 if check(load_plan(rest[0])) else 0)
+    elif cmd == 'plot' and len(rest) == 1:
+        plot(rest[0])
+    elif cmd == 'settings' and len(rest) == 1:
+        run_dir = os.path.join(RESULTS, rest[0])
+        m = json.load(open(os.path.join(run_dir, 'manifest.json')))
+        write_settings(load_plan(os.path.join(run_dir, 'plan.toml')), run_dir, m.get('host_label', ''), m.get('version_label', ''))
+    elif cmd == 'install' and rest:
+        deps = toml(os.path.join(ROOT, 'deps.toml'))
+        if rest[0] in deps:
+            sys.exit(subprocess.run(['bash', os.path.join(ROOT, 'deps', 'install.sh'), rest[0]] + sorted(flags)).returncode)
+        if len(rest) != 2:
+            die('usage: bench install SYSTEM VERSION [--run], or bench install DEP [--run]')
+        meta(rest[0])
+        sys.exit(subprocess.run(['bash', os.path.join(ROOT, 'systems', rest[0], 'install.sh'), rest[1]] + sorted(flags)).returncode)
+    elif cmd == 'dep' and len(rest) == 1:
+        d = toml(os.path.join(ROOT, 'deps.toml')).get(rest[0]) or die('no dependency %s in deps.toml' % rest[0])
+        print(' '.join(str(d[k]) for k in (('url', 'rows', 'sha256') if 'url' in d else ('repo', 'commit'))))
+    else:
+        die('unknown command; ./bench help')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

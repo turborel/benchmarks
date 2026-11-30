@@ -1,0 +1,30 @@
+# The pinned dependencies of the suite. `./bench install DEP` prints the
+# steps that build one at its pin, and `./bench check` compares an
+# installed copy with its pin. The version of each measured system is not
+# here but in each plan.
+
+[sysbench]
+# sysbench 1.1 with the Turborel driver.
+repo = "https://github.com/turborel/sysbench"
+commit = "f69f85f8905a4fcc81c6d0101809f21130bcdc7c"
+env = "SYSBENCH"
+# A line of its --help that only the fork prints.
+driver_check = "turborel - "
+
+[hammerdb]
+# HammerDB 6.1 with TPROC-C and TPROC-H for Turborel over its native
+# protocol, and the Tcl client turborel-1.0.tm in its modules directory.
+repo = "https://github.com/turborel/HammerDB"
+commit = "5b66748eb2944d2ef562ce65f4e597a38f45a9c7"
+env = "HAMMERDB"
+
+[tpch-kit]
+# The TPC's dbgen, built by benchmarks/tpch/gen.sh.
+repo = "https://github.com/gregrahn/tpch-kit.git"
+commit = "852ad0a"
+
+[clickbench-hits]
+# ClickBench's hits table, from the URL ClickBench's own scripts use.
+url = "https://datasets.clickhouse.com/hits_compatible/hits.tsv.gz"
+rows = 99997497
+sha256 = "c4705eb365a456dca1ba1705b18434ffdbe7ebbd5e72fe51a6d3fb2211e5bf03"
