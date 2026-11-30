@@ -44,6 +44,7 @@ for s in warmup set1; do
   fi
   logf=$(ls "$d/queries"/set*-vu*.sql 2>/dev/null | head -1)
   [ -n "$logf" ] || die "$s wrote no query log to $d/queries; the HammerDB fork's driver must read HAMMERDB_QUERY_LOG"
+  grep -q "^-- seed $(( seed + 1 ))\$" "$logf" || die "$s logged no texts for seed $(( seed + 1 )) in $logf"
   python3 -I "$BENCH_ROOT/benchmarks/tproch/hdbsql.py" params "$DRIVER" "$logf" "$d/params.json"
   { echo "hammerdb_set_seed: $seed"; echo "seed: $(( seed + 1 ))"
     echo "query_log: ${logf#"$OUT/"}"; echo "data_sha256: $(cut -d' ' -f2 "$WORK/tpch/sf$SF/SHA256" 2>/dev/null || echo unknown)"; } >> "$d/manifest.txt"

@@ -13,9 +13,11 @@ driver_check = "turborel - "
 
 [hammerdb]
 # HammerDB 6.1 with TPROC-C and TPROC-H for Turborel over its native
-# protocol, and the Tcl client turborel-1.0.tm in its modules directory.
+# protocol, the Tcl client turborel-1.0.tm in its modules directory, and
+# the TPROC-H seed and log hook (RULES.md D5). This commit must be on the
+# fork's master before a run, as it was not yet when it was pinned.
 repo = "https://github.com/turborel/HammerDB"
-commit = "5b66748eb2944d2ef562ce65f4e597a38f45a9c7"
+commit = "dda274fead4816dffde8b8aa419598e9d93168fe"
 env = "HAMMERDB"
 
 [tpch-kit]
