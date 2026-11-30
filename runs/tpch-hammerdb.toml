@@ -8,13 +8,14 @@ base = "postgresql"
 drop_data = true
 
 [host]
-# The machine the plan was sized for, 8 server cores as the configs are,
-# the clients on cores apart from them, and the mount of the data disk,
-# which holds the data and snapshots (bench-work there). Set them to the
-# machine at hand. A label = "..." here would replace the detected host
+# The configs are sized for 8 server cores. Empty CPU sets are found on the
+# machine, the server on its isolated cores, else half of them, and the
+# clients on the rest; give lists such as "0-7" and "8-15" to choose. disk is
+# the mount of the data disk, which holds the data and snapshots
+# (bench-work there). A label = "..." here would replace the detected host
 # label.
-server_cpus = "0-7"
-client_cpus = "8-15"
+server_cpus = ""
+client_cpus = ""
 disk = "/data"
 
 [systems]
