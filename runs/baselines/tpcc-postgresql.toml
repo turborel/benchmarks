@@ -1,0 +1,19 @@
+# The PostgreSQL baseline of runs/tpcc.toml, measured once for this version and
+# configuration. A plan with Turborel names this run under [reuse].
+id = "tpcc-postgresql"
+benchmark = "tpcc"
+base = "postgresql"
+drop_data = true
+
+[systems]
+postgresql = "19.0"
+
+[params]
+rampup_min = 3
+duration_min = 20
+runs = 3
+cases = [
+  { warehouses = 500, vus = 64 },
+  { warehouses = 500, vus = 128 },
+  { warehouses = 2000, vus = 128, allwarehouse = true },
+]

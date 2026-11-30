@@ -1,0 +1,1 @@
+SELECT UserID, m, SearchPhrase, COUNT(*) AS c FROM (SELECT UserID, EXTRACT(MINUTE FROM EventTime) AS m, SearchPhrase FROM hits) AS t GROUP BY UserID, m, SearchPhrase ORDER BY c DESC FETCH FIRST 10 ROWS ONLY

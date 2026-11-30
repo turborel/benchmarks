@@ -1,0 +1,12 @@
+# TPC-H's 22 queries at SF100, Turborel against ClickHouse, three runs.
+id = "tpch"
+benchmark = "tpch"
+base = "clickhouse"
+
+[systems]
+turborel = "0.1.0"
+clickhouse = "26.10.12.13"
+
+[params]
+scale_factors = [100]
+runs = 3

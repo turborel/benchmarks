@@ -1,0 +1,12 @@
+# The ClickHouse baseline of runs/clickbench.toml, measured once for this version and
+# configuration. A plan with Turborel names this run under [reuse].
+id = "clickbench-clickhouse"
+benchmark = "clickbench"
+base = "clickhouse"
+
+[systems]
+clickhouse = "26.10.12.13"
+
+[params]
+rows = 0
+runs = 3

@@ -1,0 +1,36 @@
+#!/bin/bash
+# Download ClickBench's hits table (99,997,497 rows, about 75 GB as TSV)
+# from the URL in deps.toml, the one ClickBench's own scripts use.
+#   get.sh ROWS     0 for the full table, or only the first ROWS rows
+# HITS_TSV=FILE uses a copy already on the machine. The data is pinned. The
+# full table must have the row count and SHA-256 of deps.toml (HITS_SHA256
+# may set another, for another copy of the table); the first N rows must be
+# N rows.
+set -euo pipefail
+source "$(dirname "$0")/../../lib/common.sh"
+ROWS=$1
+read -r URL FULL SHA < <(python3 -I "$BENCH_ROOT/bench" dep clickbench-hits)
+HITS_SHA256=${HITS_SHA256:-$SHA}
+D=$WORK/hits$([ "$ROWS" = 0 ] || echo "-$ROWS"); mkdir -p "$D"
+[ -n "${HITS_TSV:-}" ] && [ "$ROWS" = 0 ] && [ ! -e "$D/hits.tsv" ] && ln -s "$(readlink -f "$HITS_TSV")" "$D/hits.tsv"
+if [ ! -e "$D/hits.tsv" ]; then
+  if [ "$ROWS" != 0 ]; then
+    curl -sS --fail "$URL" | gzip -dc 2>/dev/null | head -n "$ROWS" > "$D/hits.tsv.part" || true
+  else
+    curl -sS --fail -o "$D/hits.tsv.gz" "$URL"
+    gzip -dc "$D/hits.tsv.gz" > "$D/hits.tsv.part"; rm -f "$D/hits.tsv.gz"
+  fi
+  mv "$D/hits.tsv.part" "$D/hits.tsv"
+fi
+if [ ! -f "$D/checked" ]; then
+  n=$(wc -l < "$D/hits.tsv")
+  if [ "$ROWS" != 0 ]; then
+    [ "$n" = "$ROWS" ] || { echo "hits.tsv has $n rows, not $ROWS" >&2; exit 1; }
+  else
+    [ "$n" = "$FULL" ] || { echo "hits.tsv has $n rows, not $FULL" >&2; exit 1; }
+    h=$(sha256sum < "$D/hits.tsv" | cut -d' ' -f1)
+    [ "$h" = "$HITS_SHA256" ] || { echo "hits.tsv has SHA-256 $h, not $HITS_SHA256" >&2; exit 1; }
+  fi
+  echo "$n rows" > "$D/checked"
+fi
+cat "$D/checked"

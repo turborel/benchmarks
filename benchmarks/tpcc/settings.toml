@@ -1,0 +1,48 @@
+# The TPROC-C part of each run's SETTINGS.md.
+
+[[notes]]
+topic = "checkpoints"
+text = """
+Every system follows one rule. A checkpoint starts every half timed window, by
+time. {window} Each unit counts the checkpoints that began in its timed window,
+as each system reports them, into its manifest, and the run's manifest gathers
+the counts."""
+
+[[notes]]
+topic = "query_memory"
+text = "Every system keeps its default query memory in this benchmark."
+
+[[client]]
+client = "HammerDB"
+setting = "driver, rampup, duration"
+default = "test, 2 and 5"
+here = "timed, the plan's rampup_min and duration_min"
+why = "lib/hdb-tcl.sh. The timed driver [hammerdb-tprocc]"
+
+[[client]]
+client = "HammerDB"
+setting = "allwarehouse"
+default = "false"
+here = "the plan's allwarehouse for each case"
+why = "lib/hdb-tcl.sh. Each user picks any warehouse in a case larger than memory [hammerdb-tprocc]"
+
+[[client]]
+client = "HammerDB"
+setting = "timeprofile"
+default = "false"
+here = "true, with xt_job_storage 1"
+why = "lib/hdb-tcl.sh. Response times of each transaction over the run [hammerdb-tprocc]"
+
+[[client]]
+client = "HammerDB"
+setting = "tcset refreshrate"
+default = "10"
+here = "kept"
+why = "lib/hdb-tcl.sh. The transaction counter every 10 s"
+
+[[client]]
+client = "HammerDB"
+setting = "timeouts"
+default = "none"
+here = "none"
+why = "HammerDB sets no statement or session timeout on any system"

@@ -1,0 +1,16 @@
+# This benchmark's part of each run's SETTINGS.md.
+
+[[notes]]
+topic = "checkpoints"
+text = """
+The queries write nothing, so no checkpoint falls in a timed pass and the
+checkpoint settings do not matter there. They only keep checkpoints far apart
+during the load."""
+
+[[notes]]
+topic = "caches"
+text = """
+Each load writes the size of its data directory to load/SYSTEM-DATASET/size.txt
+in the run's results. Set each system's size against its cache, the buffer pool
+or the page cache vmstat shows after the warm-up. Where a dataset is larger than
+a system's cache, the rest was read from the OS cache or the drive."""

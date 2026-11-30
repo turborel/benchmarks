@@ -1,0 +1,12 @@
+# A short TPC-H plan to try the suite, SF1 and one run.
+id = "smoke-tpch"
+benchmark = "tpch"
+base = "clickhouse"
+
+[systems]
+turborel = "0.1.0"
+clickhouse = "26.10.12.13"
+
+[params]
+scale_factors = [1]
+runs = 1

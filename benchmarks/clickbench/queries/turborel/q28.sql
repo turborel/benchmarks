@@ -1,0 +1,1 @@
+SELECT k, AVG(OCTET_LENGTH(Referer)) AS l, COUNT(*) AS c, MIN(Referer) FROM (SELECT TRANSLATE_REGEX('^https?://(www\.)?([^/]+)/.*$' IN Referer WITH '$2') AS k, Referer FROM hits WHERE Referer <> '') AS t GROUP BY k HAVING COUNT(*) > 100000 ORDER BY l DESC FETCH FIRST 25 ROWS ONLY

@@ -1,0 +1,13 @@
+# ClickBench's 43 queries over the full hits table, 99,997,497 rows,
+# Turborel against ClickHouse, three runs.
+id = "clickbench"
+benchmark = "clickbench"
+base = "clickhouse"
+
+[systems]
+turborel = "0.1.0"
+clickhouse = "26.10.12.13"
+
+[params]
+rows = 0
+runs = 3

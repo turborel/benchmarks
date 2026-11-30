@@ -1,0 +1,22 @@
+# HammerDB TPROC-C, Turborel against PostgreSQL. 500 warehouses at 64 and
+# 128 virtual users, and 2000 warehouses at 128 with each user on any
+# warehouse, larger than memory. Three minutes of ramp-up, twenty timed
+# minutes, three runs, each from a fresh copy of the schema.
+id = "tpcc"
+benchmark = "tpcc"
+base = "postgresql"
+drop_data = true
+
+[systems]
+turborel = "0.1.0"
+postgresql = "19.0"
+
+[params]
+rampup_min = 3
+duration_min = 20
+runs = 3
+cases = [
+  { warehouses = 500, vus = 64 },
+  { warehouses = 500, vus = 128 },
+  { warehouses = 2000, vus = 128, allwarehouse = true },
+]

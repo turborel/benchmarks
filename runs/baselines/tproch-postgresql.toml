@@ -1,0 +1,15 @@
+# The PostgreSQL baseline of runs/tproch.toml, measured once for this version and
+# configuration. A plan with Turborel names this run under [reuse].
+id = "tproch-postgresql"
+benchmark = "tproch"
+base = "postgresql"
+drop_data = true
+
+[systems]
+postgresql = "19.0"
+
+[params]
+scale_factors = [10, 30]
+runs = 3
+# Set N of run R seeds with seed_base + 100 * R + N, the same on every system.
+seed_base = 1

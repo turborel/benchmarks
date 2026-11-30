@@ -1,0 +1,17 @@
+# A short sysbench plan to try the suite in a few minutes.
+id = "smoke-sysbench"
+benchmark = "sysbench"
+base = "postgresql"
+
+[systems]
+turborel = "0.1.0"
+postgresql = "19.0"
+
+[params]
+tables = 2
+rows = 10000
+threads = [1, 4]
+seconds = 10
+warmup = 5
+runs = 1
+workloads = ["oltp_point_select", "oltp_update_index"]

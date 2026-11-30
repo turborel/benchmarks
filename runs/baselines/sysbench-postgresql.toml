@@ -1,0 +1,19 @@
+# The PostgreSQL baseline of runs/sysbench.toml, measured once for this version and
+# configuration. A plan with Turborel names this run under [reuse].
+id = "sysbench-postgresql"
+benchmark = "sysbench"
+base = "postgresql"
+
+[systems]
+postgresql = "19.0"
+
+[params]
+tables = 8
+rows = 10000000
+threads = [1, 16, 64, 256]
+seconds = 90
+warmup = 60
+runs = 3
+workloads = ["oltp_point_select", "oltp_read_only", "oltp_read_write", "oltp_write_only",
+             "oltp_insert", "oltp_update_index", "oltp_update_non_index", "oltp_delete"]
+

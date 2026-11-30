@@ -1,0 +1,25 @@
+# sysbench OLTP, Turborel against PostgreSQL. Eight tables of ten million
+# rows, every workload at 1, 16, 64 and 256 client threads for 90 s each
+# after one 60 s warm-up, three runs, each from a fresh copy of the tables.
+id = "sysbench"
+benchmark = "sysbench"
+base = "postgresql"
+
+[systems]
+turborel = "0.1.0"
+postgresql = "19.0"
+
+[params]
+tables = 8
+rows = 10000000
+threads = [1, 16, 64, 256]
+seconds = 90
+warmup = 60
+runs = 3
+workloads = ["oltp_point_select", "oltp_read_only", "oltp_read_write", "oltp_write_only",
+             "oltp_insert", "oltp_update_index", "oltp_update_non_index", "oltp_delete"]
+
+# A baseline measured once for this version and configuration is reused
+# by naming its run here, for example
+# [reuse]
+# postgresql = "sysbench-postgresql-20261201T000000Z"

@@ -1,0 +1,14 @@
+# A short TPROC-C plan to try the suite.
+id = "smoke-tpcc"
+benchmark = "tpcc"
+base = "postgresql"
+
+[systems]
+turborel = "0.1.0"
+postgresql = "19.0"
+
+[params]
+rampup_min = 1
+duration_min = 2
+runs = 1
+cases = [{ warehouses = 10, vus = 8 }]

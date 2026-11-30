@@ -1,0 +1,12 @@
+# The ClickHouse baseline of runs/tpch.toml, measured once for this version and
+# configuration. A plan with Turborel names this run under [reuse].
+id = "tpch-clickhouse"
+benchmark = "tpch"
+base = "clickhouse"
+
+[systems]
+clickhouse = "26.10.12.13"
+
+[params]
+scale_factors = [100]
+runs = 3

@@ -1,0 +1,12 @@
+# A short ClickBench plan to try the suite, the first million rows and one run.
+id = "smoke-clickbench"
+benchmark = "clickbench"
+base = "clickhouse"
+
+[systems]
+turborel = "0.1.0"
+clickhouse = "26.10.12.13"
+
+[params]
+rows = 1000000
+runs = 1

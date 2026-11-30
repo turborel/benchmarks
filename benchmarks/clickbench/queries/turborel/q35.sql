@@ -1,0 +1,1 @@
+SELECT ClientIP, c1, c2, c3, COUNT(*) AS c FROM (SELECT ClientIP, ClientIP - 1 AS c1, ClientIP - 2 AS c2, ClientIP - 3 AS c3 FROM hits) AS t GROUP BY ClientIP, c1, c2, c3 ORDER BY c DESC FETCH FIRST 10 ROWS ONLY

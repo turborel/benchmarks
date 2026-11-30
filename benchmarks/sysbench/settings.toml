@@ -1,0 +1,41 @@
+# The sysbench part of each run's SETTINGS.md.
+
+[[notes]]
+topic = "checkpoints"
+text = """
+Every system follows one rule. A checkpoint starts every half timed window, by
+time. {window} Each unit counts the checkpoints that began in every timed window,
+as each system reports them, into the window's manifest, and the run's manifest
+gathers the counts."""
+
+[[notes]]
+topic = "query_memory"
+text = "Every system keeps its default query memory in this benchmark."
+
+[[client]]
+client = "sysbench"
+setting = "--report-interval"
+default = "0"
+here = "1"
+why = "benchmarks/sysbench/sb.sh. One line of throughput and latency each second"
+
+[[client]]
+client = "sysbench"
+setting = "--percentile"
+default = "95"
+here = "kept"
+why = "benchmarks/sysbench/sb.sh. sb_pct.lua adds p50, p99 and max each second"
+
+[[client]]
+client = "sysbench"
+setting = "--histogram"
+default = "off"
+here = "on"
+why = "benchmarks/sysbench/sb.sh"
+
+[[client]]
+client = "sysbench"
+setting = "--tables, --table-size, --threads, --time"
+default = "1, 10000, 1 and 10"
+here = "the plan's tables, rows, each of threads, seconds"
+why = "Set by benchmarks/sysbench/unit.sh from the plan"
