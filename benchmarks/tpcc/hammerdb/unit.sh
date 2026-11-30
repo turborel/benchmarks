@@ -30,7 +30,7 @@ cd "$HAMMERDB"
 TMP=$OUT mon "$OUT" -- ./hammerdbcli auto "$OUT/run.tcl" || true
 side_stop "the NOPM sampler" "$NP"; side_stop "the checkpoint pacer" "$CK"
 printf 'rampup_min:  %s\nduration_min: %s\n' "$R" "$M" >> "$OUT/manifest.txt"
-rm -f "$OUT"/*.db  # HammerDB copies its own databases into TMP
+rm -f "$OUT"/*.db "$OUT"/*.DB  # HammerDB copies its own databases into TMP
 grep -q "TEST RESULT" "$OUT/client.log" || { echo "$SYSTEM w$W v$V run$RUNN: HammerDB gave no result; see $OUT/client.log" >&2; exit 1; }
 # The ramp-up begins when the virtual users place their first orders, the
 # first NOPM sample that grew (nopm.sh), not when the sampler or HammerDB

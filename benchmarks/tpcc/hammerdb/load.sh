@@ -14,7 +14,7 @@ OUT=$RUN_DIR/load/$SYSTEM-$DS; mkdir -p "$OUT"
 "$LIB/hdb-tcl.sh" tpcc build "$W" > "$OUT/build.tcl"
 t0=$(ts)
 (cd "$HAMMERDB" && TMP=$OUT on_clients ./hammerdbcli auto "$OUT/build.tcl") > "$OUT/build.log" 2>&1 || true
-rm -f "$OUT"/*.db
+rm -f "$OUT"/*.db "$OUT"/*.DB  # HammerDB copies its own databases into TMP
 grep -q "SCHEMA COMPLETE" "$OUT/build.log" || { echo "build failed, see $OUT/build.log" >&2; exit 1; }
 log "built $SYSTEM W=$W in $(echo "$(ts) - $t0" | bc) s"
 sys_settle "$DB" "$OUT/settled.txt" oltp

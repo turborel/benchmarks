@@ -29,6 +29,6 @@
 # must match. The owner's timed rows may differ from it only in the rows
 # whose value in COLUMN is one the check text KEYS returns.
 turborel clickhouse q03 * check mean clickhouse q03 1,1 AVG(UserID) of 64-bit ids. Turborel sums exactly, while ClickHouse's Int64 sum for the mean wraps, so the mean comes from ClickHouse's own exact Int128 sum and count
-turborel clickhouse q28 * check regex clickhouse q28 q28lt 1 the regular expression's . matches none of LF, CR, VT, FF, U+0085, U+2028 or U+2029 in SQL, as SQL:2023 9.28 GR 9a i requires through UTS #18 RL1.6, while ClickHouse's . excludes only LF, so ClickHouse's own check spells that class out, and its timed rows differ only for the keys of Referers that hold such a character
+turborel clickhouse q28 * check regex clickhouse q28 q28lt 1 the regular expression's . matches none of LF, CR, VT, FF, U+0085, U+2028 or U+2029 in SQL, as SQL:2023 9.28 GR 9a i requires through UTS #18 RL1.6, while ClickHouse's . matches every character, LF included, so ClickHouse's own check spells that class out, and its timed rows differ only for the keys of Referers that hold such a character
 turborel clickhouse q23 * multiset SELECT * orders by EventTime, which the comparison cannot find among the output columns of *, so the order of the same rows is not judged
 turborel clickhouse q24 * multiset the query orders by EventTime, which is not among its output columns, so the order of the same rows is not judged

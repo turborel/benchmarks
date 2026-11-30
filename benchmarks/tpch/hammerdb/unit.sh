@@ -39,7 +39,7 @@ for s in warmup set1; do
   "$LIB/hdb-tcl.sh" tpch run "$SF" 1 > "$d/run.tcl"
   # hammerdbcli auto exits 1 even after a good run, so success is its output.
   HAMMERDB_SET_SEED=$seed HAMMERDB_QUERY_LOG=$d/queries TMP=$d mon "$d" -- ./hammerdbcli auto "$d/run.tcl" || true
-  rm -f "$d"/*.db
+  rm -f "$d"/*.db "$d"/*.DB  # HammerDB copies its own databases into TMP
   n=$(grep -c "query [0-9]* completed in" "$d/client.log" || true)
   if [ "$n" -lt 22 ] || grep -qiE "Query Failed|Error in Virtual User|^Vuser [0-9]+:.*error" "$d/client.log"; then
     echo "$SYSTEM sf$SF run$RUNN $s: $n of 22 queries completed, or an error; see $d/client.log" >&2; exit 1
