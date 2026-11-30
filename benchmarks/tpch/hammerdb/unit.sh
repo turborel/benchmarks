@@ -28,7 +28,7 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 "$LIB/clean.sh" > "$OUT/clean.txt" || { cat "$OUT/clean.txt"; exit 1; }
 "$LIB/snap.sh" restore "$DS"
 "$LIB/srv.sh" start "$DS"
-prewarm "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")"
+prewarm "$DS" "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")"
 cd "$HAMMERDB"
 for s in warmup set1; do
   d=$OUT/$s; mkdir -p "$d/queries"

@@ -3,6 +3,7 @@
 # database server, no monitor or client of the suite left from a killed
 # step. Exits 1 if not. Prints load, free memory and free disk.
 #   clean.sh
+set -euo pipefail
 source "$(dirname "$0")/common.sh"
 bad=0
 busy=$(pgrep -cx 'rustc|cargo|cc1|cc1plus|ld|ld\.lld|mold|clang|make' || true)
@@ -16,11 +17,12 @@ for m in "$BENCH_ROOT"/systems/*/adapter.sh; do
   procs="$procs $(sed -n 's/^PROCNAMES="\(.*\)"$/\1/p' "$m")"
 done
 for c in $procs; do
-  n=$(pgrep -x "$c" | wc -l)
+  # The kernel keeps 15 characters of a process name.
+  n=$(pgrep -cx "${c:0:15}" || true)
   [ "$n" -gt 0 ] && { echo "unclean: $n $c processes"; bad=1; }
 done
 # Clients and helpers of the suite left from a step that was killed.
-for p in hammerdbcli 'qsession\.(tcl|py)' '/lib/spread\.py' '/nopm\.sh' '/lib/ckpt\.sh pace'; do
+for p in hammerdbcli '(^|/)tclsh[0-9.]*( |$)' 'qsession\.(tcl|py)' 'hdbsql\.py' '/lib/spread\.py' '/nopm\.sh' '/lib/ckpt\.sh pace'; do
   n=$(pgrep -f "$p" | grep -cvx "$$" || true)
   [ "$n" -gt 0 ] && { echo "unclean: $n processes matching $p"; bad=1; }
 done

@@ -1,0 +1,81 @@
+"""No private path, host name or address reaches a result. The kernel
+command line loses the parameters that name the machine, the run's
+manifest keeps no private path, and mon.sh's manifest.txt, written on this
+machine for a made-up system, holds neither."""
+import importlib.machinery, json, os, shutil, socket, subprocess, sys, tempfile, unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from hosts import collect  # noqa: E402
+
+
+def bench():
+    sys.argv = ['bench']
+    return importlib.machinery.SourceFileLoader('bench_runner', os.path.join(ROOT, 'bench')).load_module()
+
+
+class Cmdline(unittest.TestCase):
+    def test_machine_parameters_are_dropped(self):
+        line = ('BOOT_IMAGE=/vmlinuz root=/dev/md2 rd.luks.uuid=0123 rd.luks.name=abc=root ip=10.1.2.3::10.1.2.1:255.255.255.0:box:eth0:none '
+                'hostname=box7 nfsroot=10.1.2.4:/srv resume=/dev/sda2 quiet isolcpus=0-7 nohz_full=0-7 Root=/dev/x')
+        self.assertEqual(collect.cmdline(line), 'quiet isolcpus=0-7 nohz_full=0-7')
+
+    def test_any_uuid_is_dropped(self):
+        self.assertEqual(collect.cmdline('rd.lvm.uuid=x foo=UUID=1 bar'), 'bar')
+
+
+class ManifestPaths(unittest.TestCase):
+    def test_private_paths_become_public(self):
+        b = bench()
+        env = dict(TURBOREL_BIN='/data/x/bin/turborel-current', HAMMERDB_SRC='/data/x/tools/HammerDB-src', HOME='/home/someone')
+        m = {'a': os.path.join(b.ROOT, 'systems', 'turborel', 'conf', 'tpcc.toml'), 'b': ['/data/x/bin/turborel-current/turboreld'],
+             'c': {'d': '/data/x/tools/HammerDB-src'}, 'e': os.path.join(b.WORK, 'data', 'pg-19-ds'), 'f': '/home/someone/turborel'}
+        out = json.dumps(b.public(m, env))
+        for p in ('/data/x', '/home/someone', b.ROOT, b.WORK):
+            self.assertNotIn(p, out)
+        self.assertIn('systems/turborel/conf/tpcc.toml', out)
+        self.assertIn('TURBOREL_BIN/turboreld', out)
+        self.assertIn('work/data/pg-19-ds', out)
+
+
+@unittest.skipUnless(all(shutil.which(t) for t in ('pidstat', 'iostat', 'vmstat', 'mpstat', 'setpriv', 'taskset', 'findmnt')),
+                     'sysstat, setpriv, taskset or findmnt is missing')
+class MonManifest(unittest.TestCase):
+    def test_no_leak_in_manifest_txt(self):
+        t = tempfile.mkdtemp()
+        root = os.path.join(t, 'suite')
+        for d in ('lib', 'hosts'):
+            shutil.copytree(os.path.join(ROOT, d), os.path.join(root, d))
+        os.makedirs(os.path.join(root, 'systems', 'fake'))
+        with open(os.path.join(root, 'systems', 'fake', 'adapter.sh'), 'w') as f:
+            f.write('PROCNAMES="sleep"\nsys_settings() { echo "setting durable: yes"; }\nSYS_DURABILITY="durable=yes"\n')
+        work = os.path.join(t, 'work')
+        os.makedirs(os.path.join(work, 'run'))
+        conf = os.path.join(root, 'systems', 'fake', 'adapter.sh')
+        srv = subprocess.Popen(['sleep', '60'])
+        try:
+            with open(os.path.join(work, 'run', 'fake.state'), 'w') as f:
+                f.write('SYSTEM=fake\nVERSION="1.0"\nPID=%d\nPROCNAME=sleep\nCONFFILE=%s\nDATADIR=%s\nCOMMIT=\n'
+                        % (srv.pid, conf, os.path.join(work, 'data', 'fake-1.0-ds')))
+            out = os.path.join(t, 'out')
+            env = dict(os.environ, BENCH_ROOT=root, BENCH_WORK=work, SYSTEM='fake', BENCHMARK='test', MON_CAP='30')
+            r = subprocess.run(['bash', os.path.join(root, 'lib', 'mon.sh'), out, '--', '/bin/echo', os.path.join(root, 'lib', 'clean.sh'), os.path.join(work, 'x')],
+                               env=env, capture_output=True, text=True)
+        finally:
+            srv.kill()
+            srv.wait()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        text = open(os.path.join(out, 'manifest.txt')).read()
+        h = socket.gethostname()
+        for v in (t, os.path.expanduser('~'), h, h.split('.')[0]):
+            if len(v) > 2:
+                self.assertNotIn(v, text)
+        self.assertIsNone(collect.IPV4.search(text))
+        self.assertIn('conf_file:   systems/fake/adapter.sh', text)
+        self.assertIn('data_dir:    work/data/fake-1.0-ds', text)
+        self.assertIn('command:     echo lib/clean.sh work/x', text)
+        shutil.rmtree(t, ignore_errors=True)
+
+
+if __name__ == '__main__':
+    unittest.main()

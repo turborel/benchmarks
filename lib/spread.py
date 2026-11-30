@@ -9,11 +9,11 @@ user space, changing nothing in the kernel.
 
 Two ways to run it:
 
-  bench-spread.py PID [--cpus LIST] [--log FILE]
+  spread.py PID [--cpus LIST] [--log FILE]
       what srv.sh starts: follows PID, its children and all
       their threads until PID exits or it gets SIGTERM.
 
-  bench-spread.py --unit [--log FILE] -- CMD [ARGS...]
+  spread.py --unit [--log FILE] -- CMD [ARGS...]
       a whole step run through it: makes itself a child subreaper
       (so a daemon the unit starts, as pg_ctl's postmaster, stays in its
       tree), runs CMD, follows the whole tree until CMD exits, and returns

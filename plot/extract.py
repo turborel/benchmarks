@@ -13,12 +13,11 @@ Writes, as the inputs exist,
                sec tps qps p50 p95 p99 max err_s reconn_s
   nopm.tsv     TPC-C, one row for each step of nopm.log in the timed window
                sec (from the window start) nopm
-  lat.tsv      TPC-C, from neworder-lat.log when it exists
                sec (from the window start) p95_ms p99_ms
   xtprof.tsv   TPC-C, the end-of-run summary of HammerDB's time profile
                transaction calls p50_ms p95_ms p99_ms
   queries.tsv  analytic runs, query pass seconds start_sec status
-  vmstat.tsv   sec r b us sy id wa cs in free_gb cache_gb
+  vmstat.tsv   sec r b us sy id wa cs in free_gb cache_gb cache_pct (of the RAM)
   iostat.tsv   sec r_s w_s rMB_s wMB_s r_await w_await util, for the disk
                named in the manifest
   mpstat.tsv   sec server_busy client_busy (percent, mean over the cores)
@@ -30,6 +29,8 @@ zone. The offset comes from iostat's ISO stamps, which carry it, or else
 from the first monitor sample, which mon.sh takes just before epoch_start.
 """
 import calendar, os, re, statistics, sys
+# A virtual user's error line, as lib/common.sh's VU_ERROR_RE.
+VU_ERROR = re.compile(r'^Vuser [0-9]+:.*(error|failed|sqlstate|sqlcode)', re.I)
 
 if len(sys.argv) != 4 or sys.argv[1] not in ('sysbench', 'tpcc', 'olap'):
     sys.exit('usage: extract.py sysbench|tpcc|olap RUN_DIR OUT_DIR')
@@ -133,6 +134,9 @@ def iostat_stamp(l):
 
 io = lines('iostat.log')
 vm = lines('vmstat.log')
+# The machine's RAM, from the manifest's mem_gb (free -g), for the page
+# cache's share of it.
+RAM_KB = int(man.get('mem_gb') or 0) * 2**20
 mp = lines('mpstat.log')
 
 
@@ -185,8 +189,12 @@ if vm:
             continue
         c = dict(zip(names, p))
         rows.append(('%d' % round(s), c['r'], c['b'], c['us'], c['sy'], c['id'], c['wa'], c['cs'], c['in'],
-                     '%.2f' % (int(c['free']) / 2**20), '%.2f' % (int(c['cache']) / 2**20)))
-    write('vmstat.tsv', 'sec r b us sy id wa cs in free_gb cache_gb', rows)
+                     '%.2f' % (int(c['free']) / 2**20), '%.2f' % (int(c['cache']) / 2**20),
+                     '%.1f' % (100.0 * int(c['cache']) / RAM_KB if RAM_KB else 0)))
+    write('vmstat.tsv', 'sec r b us sy id wa cs in free_gb cache_gb cache_pct (of the RAM)', rows)
+    # The page cache at the start and the end of the window, for the table.
+    if rows:
+        summary += [('page_cache_gb_start', rows[0][10]), ('page_cache_gb_end', rows[-1][10])]
 
 # iostat -x -t -y -m DISK 1: the device is the one the manifest names.
 if io:
@@ -318,9 +326,10 @@ if kind == 'tpcc':
         failures.append('%d result lines in client.log, want 1' % len(res))
     else:
         summary.append(('nopm', res[0].group(1)))
-    # The unit counts the error lines of the virtual users into the manifest;
-    # without that line they are counted here the same way.
-    vu_err = sum(1 for l in cl[:end] if re.search(r'[Ee]rror', l))
+    # The unit counts the error lines of the virtual users into the manifest,
+    # and without that line they are counted here by the same pattern
+    # (VU_ERROR_RE in lib/common.sh).
+    vu_err = sum(1 for l in cl[:end] if VU_ERROR.search(l))
     if man.get('vu_errors'):
         vu_err = int(man['vu_errors'])
     if any('FINISHED FAILED' in l for l in cl):
@@ -361,9 +370,10 @@ if kind == 'tpcc':
     summary += [('vu_errors', vu_err), ('calls', calls),
                 ('error_rate', '%.6g' % (vu_err / calls if calls else (1 if vu_err else 0)))]
 
-    # The timed window is the last duration_min minutes of HammerDB's run. It
-    # starts at the nopm.log sample nearest to the ramp-up's end and must have
-    # a sample near its end. NOPM over each step is HammerDB's own definition,
+    # The ramp-up begins at the first nopm.log sample that grew, when the
+    # virtual users, logged in, placed their first orders (nopm.sh), and the
+    # timed window is the duration_min minutes after it, as unit.sh takes it
+    # for the checkpoints. It must have a sample near its start and end. NOPM over each step is HammerDB's own definition,
     # new orders (the growth of SUM(D_NEXT_O_ID)) a minute; with steps of
     # 10 s it is 6 times the growth.
     for k in ('rampup_min', 'duration_min'):
@@ -378,7 +388,10 @@ if kind == 'tpcc':
     if len(nl) < 3:
         failures.append('nopm.log is missing or has fewer than 3 samples')
     else:
-        want = nl[0][0] + 60 * ramp
+        grew = [t for t, v in nl if v > nl[0][1]]
+        want = (grew[0] if grew else nl[0][0]) + 60 * ramp
+        if not grew:
+            failures.append('nopm.log shows no new order')
         i0 = min(range(len(nl)), key=lambda i: abs(nl[i][0] - want))
         ws = nl[i0][0]
         i1 = min(range(len(nl)), key=lambda i: abs(nl[i][0] - (ws + 60 * dur)))
@@ -394,15 +407,6 @@ if kind == 'tpcc':
             summary += [('window_start_s', '%.1f' % (ws - t0)), ('window_len_s', '%.1f' % wl),
                         ('nopm_sampled', '%.0f' % (60.0 * (nl[i1][1] - nl[i0][1]) / wl)),
                         ('nopm_max_step_s', '%.1f' % max(b[0] - a[0] for a, b in zip(nl[i0:i1], nl[i0 + 1:i1 + 1])))]
-            lt = []
-            for l in lines('neworder-lat.log') or []:
-                p = l.split()
-                if len(p) == 3:
-                    s = float(p[0]) - ws
-                    if 0 < s <= wl + 1:
-                        lt.append(('%.1f' % s, p[1], p[2]))
-            if lt:
-                write('lat.tsv', 'sec (from the window start) neworder_p95_ms neworder_p99_ms', lt)
 
 
 # --- analytic runs --------------------------------------------------------

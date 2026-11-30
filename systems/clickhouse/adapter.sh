@@ -1,5 +1,6 @@
 # shellcheck shell=bash disable=SC2034
 # Sourced by lib/common.sh, whose callers read the variables set here.
+# It sets no shell options, as a sourced file runs under its caller's.
 # The ClickHouse adapter. Sourced by lib/common.sh when SYSTEM is
 # clickhouse. The server is the single static binary, run with the
 # suite's own config, and as its own clickhouse user when the suite runs
@@ -7,7 +8,12 @@
 CLICKHOUSE=${CLICKHOUSE:-$(command -v clickhouse 2>/dev/null || echo clickhouse)}
 CH_PORT=${CH_PORT:-19000}
 CH_HTTP_PORT=${CH_HTTP_PORT:-18123}
-PROCNAMES="clickhouse clickhouse-serv"
+# The server's process name. The kernel keeps 15 characters of it, so
+# clean.sh matches that much.
+PROCNAMES="clickhouse-server"
+# Every run is fully durable. The tables sync each insert, part directory
+# and merge by their own settings (the DDL), read from each table.
+SYS_DURABILITY="table.fsync_after_insert=1 table.fsync_part_directory=1 table.min_rows_to_fsync_after_merge=1"
 
 chq() { "$CLICKHOUSE" client --port "$CH_PORT" "$@"; }
 
@@ -16,9 +22,9 @@ sys_version() { "$CLICKHOUSE" local --version 2>/dev/null | grep -oE '[0-9]+(\.[
 sys_commit() { :; }
 sys_conf() { echo "$BENCH_ROOT/systems/clickhouse/conf/analytic.xml"; }
 
-# The config and its users file.
 # The ports the server listens on, the main one and a second or none, for SETTINGS.md.
 sys_ports() { echo "$CH_PORT|$CH_HTTP_PORT"; }
+# The config and its users file.
 sys_conf_files() { sys_conf "$1"; echo "$BENCH_ROOT/systems/clickhouse/conf/analytic-users.xml"; }
 
 sys_start() {
@@ -46,7 +52,7 @@ sys_versions() {
   local v
   v=$(chq -q 'select version()')
   echo "version: $v"
-  echo "package: $(dpkg-query -W -f '${Package} ${Version}' clickhouse-server 2>/dev/null || echo "not a package, $CLICKHOUSE")"
+  echo "package: $(dpkg-query -W -f '${Package} ${Version}' clickhouse-server 2>/dev/null || echo "not a package, $(basename "$CLICKHOUSE")")"
   echo "client: $(chq --version 2>&1 | head -1)"
   echo "label: ClickHouse $v"
 }
@@ -58,9 +64,14 @@ sys_stop() {
 sys_health() { [ "$(chq -q 'select 1')" = 1 ]; }
 sys_relation_files() { find "$1/store" "$1/data" "$1/metadata" -type f 2>/dev/null || true; }
 # The durability of the tables and the session settings a run depends on,
-# from inside a client session.
+# from inside a client session. A table's own settings are in its
+# engine_full, and a durability setting holds when every table of the
+# database sets it, else its value says which tables do not.
 sys_settings() {
-  chq -q "SELECT concat('setting ', name), value FROM system.merge_tree_settings WHERE name IN ('fsync_after_insert', 'fsync_part_directory', 'min_rows_to_fsync_after_merge') ORDER BY name FORMAT TSV" 2>&1 | sed 's/\t/: /'
+  local k
+  for k in fsync_after_insert fsync_part_directory min_rows_to_fsync_after_merge; do
+    chq -q "SELECT 'setting table.$k', if(countIf(NOT match(engine_full, '$k = 1(,|$)')) = 0 AND count() > 0, '1', concat('not set on ', arrayStringConcat(groupArrayIf(name, NOT match(engine_full, '$k = 1(,|$)')), ' '), if(count() = 0, 'no table', ''))) FROM system.tables WHERE database = '${DB:-default}' AND engine LIKE '%MergeTree' FORMAT TSV" 2>&1 | sed 's/\t/: /'
+  done
   chq -q "SELECT concat('setting ', name), value FROM system.settings WHERE name IN ('max_threads', 'use_query_condition_cache', 'use_uncompressed_cache') ORDER BY name FORMAT TSV" 2>&1 | sed 's/\t/: /'
 }
 

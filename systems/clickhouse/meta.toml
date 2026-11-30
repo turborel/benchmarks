@@ -10,3 +10,6 @@ benchmarks = ["tpch", "clickbench"]
 # The drivers it serves, for a benchmark with several. HammerDB has no
 # ClickHouse driver.
 drivers = { tpch = ["native"] }
+# The environment variables that give its programs or source, whose paths
+# the manifests do not keep.
+path_vars = ["CLICKHOUSE"]

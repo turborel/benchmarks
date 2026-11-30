@@ -1,4 +1,5 @@
 # shellcheck shell=bash
+# It sets no shell options, as a sourced file runs under its caller's.
 # The suite's shared settings and helpers. Sourced by every script, never
 # run. It names no system. Each system's own work is in its adapter,
 # systems/$SYSTEM/adapter.sh, sourced here when SYSTEM is set, with the
@@ -97,25 +98,64 @@ queries_dir() {
 # A hook the adapter must give; its absence fails loudly.
 need() { local f; for f in "$@"; do declare -F "$f" >/dev/null || die "systems/$SYSTEM has no $f for $BENCHMARK"; done; }
 
+# The bytes of a data directory's table and index files, never its logs.
+#   relation_bytes DIR
+relation_bytes() {
+  local files
+  files=$(sys_relation_files "$1")
+  [ -n "$files" ] || die "the $SYSTEM adapter names no relation files in $1"
+  xargs -d '\n' du -cb <<<"$files" | tail -1 | cut -f1
+}
+
+# The run's prewarm choice for a dataset, made by the first unit that asks,
+# and the path of the file that holds it.
+#   prewarm_choose DS
+prewarm_choose() {
+  local ds=$1 f s v n big=0 who='' avail
+  f=${RUN_DIR:-$WORK}/prewarm/$ds.txt
+  mkdir -p "$(dirname "$f")"
+  if [ ! -s "$f" ]; then
+    {
+      for s in ${BENCH_SYSTEMS:-$SYSTEM=$SYSTEM_VERSION}; do
+        v=${s#*=} s=${s%%=*}
+        n=$(cat "$WORK/snap/$s-$(vkey "$v")-$ds.relbytes" 2>/dev/null || SYSTEM=$s SYSTEM_VERSION=$v "$LIB/snap.sh" size "$ds")
+        [[ "$n" =~ ^[0-9]+$ ]] || die "no size of $s's $ds, as it has no snapshot; load it again"
+        echo "bytes $s $n"
+      done
+      for s in ${BENCH_REUSED_BYTES:-}; do
+        [ "${s%%=*}" = "$ds" ] && echo "bytes reused ${s#*=}"
+      done
+    } > "$f.tmp"
+    while read -r _ s n; do [ "$n" -gt "$big" ] && big=$n who=$s; done < "$f.tmp"
+    avail=$(awk '/MemAvailable/{print $2 * 1024}' /proc/meminfo)
+    if [ "$big" -gt $(( avail * 8 / 10 )) ]; then
+      echo "decision: drop, the largest relation files ($who, $((big >> 20)) MiB) exceed 0.8 of the $((avail >> 30)) GiB available" >> "$f.tmp"
+    else
+      echo "decision: read, the largest relation files ($who, $((big >> 20)) MiB) fit in 0.8 of the $((avail >> 30)) GiB available" >> "$f.tmp"
+    fi
+    mv "$f.tmp" "$f"
+  fi
+  echo "$f"
+}
+
 # Bring a dataset's relation files into the OS cache before a run, so every
-# run starts the same. Only the table and index files the adapter names are
-# read, never logs or write-ahead logs. A dataset larger than 0.8 of the
-# available memory cannot be cached whole, so the caches are dropped
-# instead, for every system alike, and the ramp-up warms them. What was done
-# goes to the manifest.
-#   prewarm DIR
+# run starts the same, or drop the caches when the data cannot be cached
+# whole. The choice is made once per run and dataset, for every system
+# alike, from the largest of the systems' relation files. snap.sh save
+# keeps each system's size beside its snapshot, and a system reused from
+# another run brings its size in BENCH_REUSED_BYTES ("DATASET=BYTES ...").
+# The data must fit in 0.8 of the memory available when the choice is made.
+# The choice is RUN_DIR/prewarm/DATASET.txt, which the manifest keeps.
+#   prewarm DS DIR
 prewarm() {
-  local d=$1 files bytes avail
-  files=$(sys_relation_files "$d")
-  [ -n "$files" ] || die "the $SYSTEM adapter names no relation files in $d"
-  bytes=$(xargs -d '\n' du -cb <<<"$files" | tail -1 | cut -f1)
-  avail=$(awk '/MemAvailable/{print $2 * 1024}' /proc/meminfo)
-  if [ "$bytes" -gt $(( avail * 8 / 10 )) ]; then
+  local ds=$1 d=$2 f
+  f=$(prewarm_choose "$ds")
+  if grep -q '^decision: drop' "$f"; then
     sync; echo 3 > /proc/sys/vm/drop_caches
-    echo "dropped caches; data $((bytes >> 30)) GiB is larger than 0.8 of the $((avail >> 30)) GiB available" > "$RUN/$SYSTEM.prewarm"
+    echo "dropped caches, by the run's choice for $ds" > "$RUN/$SYSTEM.prewarm"
   else
-    xargs -d '\n' cat <<<"$files" > /dev/null
-    echo "read $((bytes >> 20)) MiB of relation files" > "$RUN/$SYSTEM.prewarm"
+    xargs -d '\n' cat <<<"$(sys_relation_files "$d")" > /dev/null
+    echo "read $(( $(relation_bytes "$d") >> 20 )) MiB of relation files, by the run's choice for $ds" > "$RUN/$SYSTEM.prewarm"
   fi
 }
 
@@ -132,11 +172,67 @@ guard() {
 
 # Every timed window's checkpoints into its manifest, by the system's own
 # count, with a warning when the system says one began by its size trigger.
-#   ckpt_into MANIFEST EPOCH_A EPOCH_B WHAT
+# A window that writes and is at least the system's checkpoint period long
+# is planned to hold a checkpoint, and fails with none. The period is
+# CKPT_PERIOD, or the adapter's SYS_CKPT_MIN_PERIOD when that is longer.
+#   ckpt_into MANIFEST EPOCH_A EPOCH_B WHAT WRITES(yes|no)
 ckpt_into() {
-  local c
+  local c p len planned=no
   c=$(sys_ckpt_count "$2" "$3"); echo "checkpoints: $c" >> "$1"
   [[ "$c" == *"wal 0"* || "$c" != *wal* ]] || echo "warning: $SYSTEM $4: a checkpoint began by the size trigger ($c)" >&2
+  p=${CKPT_PERIOD:-0}; [ "${SYS_CKPT_MIN_PERIOD:-0}" -gt "$p" ] && p=$SYS_CKPT_MIN_PERIOD
+  len=$(awk -v a="$2" -v b="$3" 'BEGIN {printf "%d", b - a}')
+  [ "${5:-no}" = yes ] && [ "$p" -gt 0 ] && [ "$len" -ge "$p" ] && planned=yes
+  echo "checkpoint_planned: $planned" >> "$1"
+  if [ "$planned" = yes ] && [ "${c%% *}" = 0 ]; then
+    echo "$SYSTEM $4: no checkpoint in a $len s window that writes, with a checkpoint every $p s" >&2
+    return 1
+  fi
+}
+
+# Every run is fully durable. The adapter's SYS_DURABILITY lists the
+# settings, as "NAME=VALUE" words, that the session's report in a manifest
+# ("setting NAME: VALUE") must hold, and one that differs or is missing
+# fails the step.
+#   durability_check MANIFEST
+durability_check() {
+  local kv k v got bad=0
+  for kv in ${SYS_DURABILITY:-}; do
+    k=${kv%%=*} v=${kv#*=}
+    got=$(awk -v k="setting $k" -F': ' '$1 == k {print $2; exit}' "$1")
+    if [ "$got" != "$v" ]; then echo "$SYSTEM: $k is ${got:-not reported}, the suite runs with $v" >&2; bad=1; fi
+  done
+  return $bad
+}
+
+# The errors the virtual users of a HammerDB run report, by either
+# driver's form. PostgreSQL's driver prints the server's message, which
+# says ERROR or failed, and Turborel's prints SQLCODE and SQLSTATE.
+#   vu_errors CLIENT_LOG
+VU_ERROR_RE='^Vuser [0-9]+:.*(error|failed|sqlstate|sqlcode)'
+vu_errors() { grep -ciE "$VU_ERROR_RE" "$1" || true; }
+
+# Stop a side client and fail, with a message, when it ended before it was
+# stopped.
+#   side_stop WHAT PID
+side_stop() {
+  local rc
+  if kill "$2" 2>/dev/null; then wait "$2" 2>/dev/null || true; return 0; fi
+  rc=0; wait "$2" || rc=$?
+  echo "$SYSTEM: $1 ended before its step did (exit $rc)" >&2
+  return 1
+}
+
+# A path as the results show it, relative to the suite, the work directory
+# or the home directory, so no private path is recorded.
+#   public_path PATH
+public_path() {
+  local p=$1
+  case "$p" in
+  "$BENCH_ROOT"/*) echo "${p#"$BENCH_ROOT"/}";;
+  "$WORK"/*) echo "work/${p#"$WORK"/}";;
+  *) basename "$p";;
+  esac
 }
 
 if [ -n "${SYSTEM:-}" ]; then

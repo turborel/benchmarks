@@ -43,3 +43,12 @@ commit = "4e43ca92a910ba09d6d04d8c5b55e7d9a88ae0bc"
 path = "clickhouse/queries.sql"
 files = "benchmarks/clickbench/queries/clickhouse"
 sha256 = "a7d6673357348ee9680443216b6f26f30d1dce9f313b419d38502417b2c2a219"
+
+[tpch-data]
+# The checksum gen.sh gives each scale factor's dbgen data, the SHA-256 of
+# each table's SHA-256 with the table's chunks read in order, at the
+# tpch-kit pin. gen.sh fails on another, and on a scale factor with none.
+sf1 = "15e7093acab5006ecd13ea29955173b7efc6885a901cd99ca6e7aafe79afb69f"
+sf10 = "fb38d8cc478a6afaf11de3cd7233955a054c36a2537219ed3db66eb94a82742d"
+sf30 = "42bf011c382a9a816cda19026d82fb19822641273dd9eceea5d1a99fcc217fa2"
+sf100 = "d286cbb81a2d177bf2a4b3b7c4eef63ae64da43d1e174357052b4c5483dd20fd"

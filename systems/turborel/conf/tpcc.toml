@@ -39,7 +39,7 @@ DEGREE = 1
 # they never fire. The side file counts each page once, so it stays below
 # the size of the data file, under 1 TiB even at 2000 warehouses, and 10^12 row changes would
 # take days. The adapter's checkpoint pacer sets AFTER_CHANGES to 1 with SET DATABASE every
-# 10 min, so the next commit takes a checkpoint, and then sets it back. Each
+# half timed window, so the next commit takes a checkpoint, and then sets it back. Each
 # unit counts the checkpoint_taken diagnostics in every timed window.
 AFTER_BYTES = 1099511627776
 AFTER_CHANGES = 1_000_000_000_000

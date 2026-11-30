@@ -1,5 +1,6 @@
 # shellcheck shell=bash disable=SC2034
 # Sourced by lib/common.sh, whose callers read the variables set here.
+# It sets no shell options, as a sourced file runs under its caller's.
 # The PostgreSQL adapter. Sourced by lib/common.sh when SYSTEM is
 # postgresql. The plan's version, such as 19.0, picks the major version's
 # programs.
@@ -7,6 +8,11 @@ PG_MAJOR=${SYSTEM_VERSION%%.*}
 PG_BIN=${PG_BIN:-/usr/lib/postgresql/$PG_MAJOR/bin}
 PG_PORT=${PG_PORT:-15432}
 PROCNAMES="postgres"
+# PostgreSQL takes a checkpoint_timeout of 30 s at least, so a shorter
+# window is not planned to hold a checkpoint (ckpt_into).
+SYS_CKPT_MIN_PERIOD=30
+# Every run is fully durable, so a session must report these.
+SYS_DURABILITY="fsync=on synchronous_commit=on full_page_writes=on"
 
 pgq() { as_user postgres "$PG_BIN/psql" -h "$RUN/pg" -p "$PG_PORT" -U postgres -v ON_ERROR_STOP=1 -qAtX "$@"; }
 
@@ -17,7 +23,7 @@ sys_commit() { :; }
 sys_conf() { case "$1" in tpch) echo "$BENCH_ROOT/systems/postgresql/conf/tpch-${BENCH_DRIVER:-hammerdb}.conf";; *) echo "$BENCH_ROOT/systems/postgresql/conf/$1.conf";; esac; }
 
 # PostgreSQL's shared memory in huge pages. The server says how many pages
-# it needs for its configuration (shared_buffers and about 3 percent more),
+# it needs for its configuration (shared_buffers and the rest of its shared memory),
 # and that many are reserved before it starts and given back after it stops.
 hugepages_for_pg() {
   local n
@@ -56,6 +62,7 @@ sys_start() {
   # full plans. PostgreSQL takes 30 s at least.
   local ck=""
   [ -n "${CKPT_PERIOD:-}" ] && ck="-c checkpoint_timeout=$(( CKPT_PERIOD < 30 ? 30 : CKPT_PERIOD ))s -c checkpoint_warning=$(( CKPT_PERIOD < 30 ? 30 : CKPT_PERIOD ))s"
+  [ -n "${PG_GATHER:-}" ] && ck="$ck -c max_parallel_workers_per_gather=$PG_GATHER"
   taskset -c "$SERVER_CPUS" bash -c "$(declare -f as_user); as_user postgres \"\$@\"" _ "$PG_BIN/pg_ctl" -D "$D" -w -t 3600 \
     -o "-c config_file=$CONF -c port=$PG_PORT -c unix_socket_directories=$RUN/pg $ck" -l "$WORK/logs/pg.log" start >/dev/null
   PID=$(head -1 "$D/postmaster.pid")
@@ -66,7 +73,6 @@ sys_stop() {
   if [ -f "$RUN/pg.hugepages.before" ]; then sysctl -q -w vm.nr_hugepages="$(cat "$RUN/pg.hugepages.before")"; rm -f "$RUN/pg.hugepages.before"; fi
 }
 sys_health() { [ "$(pgq -c 'select 1')" = 1 ]; }
-# The table and index files of a data directory, never the WAL.
 # The versions, read from the running server, as "key: value" lines
 # (lib/srv.sh). version is what the plan's version must match, label is
 # the short form on plots.
@@ -81,6 +87,7 @@ sys_versions() {
   echo "label: PostgreSQL $v"
 }
 
+# The table and index files of a data directory, never the WAL.
 sys_relation_files() { find "$1/base" "$1/global" -type f; }
 # The settings a run depends on, from inside a client session.
 sys_settings() {

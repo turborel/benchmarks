@@ -1,5 +1,6 @@
 # shellcheck shell=bash disable=SC2034
 # Sourced by lib/common.sh, whose callers read the variables set here.
+# It sets no shell options, as a sourced file runs under its caller's.
 # PostgreSQL's sysbench hooks. The tables live in database sbtest, owned
 # by role sbtest, which sb_init makes before the load.
 DB=sbtest

@@ -20,7 +20,7 @@ NQ=$(find "$QD" -name 'q*.sql' | wc -l)
 export MON_CAP=$(( 2 * NQ * 600 + 300 ))
 "$LIB/snap.sh" has "$DS" && [ ! -d "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")" ] && "$LIB/snap.sh" restore "$DS"
 "$LIB/srv.sh" start "$DS"
-prewarm "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")"
+prewarm "$DS" "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")"
 # The pass goes on past a query that fails or times out, so the log shows
 # them all, and then the unit fails, naming them. So does a pass that stops
 # short because the server or the client died.

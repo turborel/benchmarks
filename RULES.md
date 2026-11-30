@@ -33,6 +33,7 @@ Each is told in full in [§6](#6-the-decisions).
 | D7 | Results stay on the machine, and name no machine |
 | D8 | Bash and Python's standard library alone |
 | D9 | Every system fully durable, every setting with its reason |
+| D10 | A query's time ends when its last row is received |
 
 ---
 
@@ -177,6 +178,23 @@ driver (HAMMERDB_SET_SEED and HAMMERDB_QUERY_LOG). It sits outside the
 timed region and changes no SQL and no timing, so that every system gets
 the same parameters in the same set.
 
+What the sysbench fork changes beside its Turborel driver is this, and
+none of it changes the SQL the pgsql driver sends.
+- `src/db_driver.c` and `src/db_driver.h` register the Turborel driver
+  when it is built, as each driver is registered.
+- `src/lua/oltp_common.lua` quotes the pad column and makes the user's
+  schema for Turborel alone, drops a table only when it exists there, and
+  writes the same `pad` and `DEFAULT '0'` for every other driver.
+- `src/lua/oltp_insert.lua` takes the auto_inc insert for Turborel as it
+  does for pgsql, with the same column list.
+- `src/lua/select_random_points.lua` names the pad column the same way.
+The Turborel driver runs a transaction again on the failures the pgsql
+driver takes again and on no others. These are a conflict (SQLSTATE
+TB911, the counterpart of 40P01 and 40001), a serialization failure
+(40001), and of the integrity failures (23000) only a broken PRIMARY KEY
+or UNIQUE constraint, which the message names, as pgsql takes 23505
+alone.
+
 Every version a run records is read from the running thing, never taken
 from the plan. Each adapter's `sys_versions` gives its server's, and a
 server that runs another version than the plan names fails its unit.
@@ -220,3 +238,18 @@ Each setting changed from a system's default gives the default, the
 reason and its source beside it, in the adapter's config. A run writes
 `SETTINGS.md` from the configs it ran, with the connection and session
 settings beside them.
+
+#### D10. A query's time ends when its last row is received
+
+Each system's time for a query runs from sending it to the receipt of
+the last byte of its reply, before any client turns rows into values.
+The suite's runners keep the reply as the server sent it and decode it
+after the clock stops (systems/turborel/qsession.tcl,
+systems/clickhouse/qsession.py). HammerDB's drivers time by their own
+clocks, which the forks leave as upstream has them. Upstream's PostgreSQL
+TPROC-H driver turns each row into Tcl values inside its timer, and the
+Turborel driver does the same with its rows, so the two are alike there.
+In its Q15 the PostgreSQL driver stops the clock inside the callback of
+each row, so a Q15 that returns no rows reports the time of the query
+before it. The driver stays as upstream has it, and the row check, which
+fails a query whose rows differ, catches such a set.

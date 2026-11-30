@@ -69,8 +69,8 @@ TURBOREL_SRC give Turborel's programs and checkout, PG_BIN PostgreSQL's
 programs, CLICKHOUSE the ClickHouse binary, SYSBENCH and SYSBENCH_SHARE
 the sysbench fork, HAMMERDB the HammerDB fork's install and HAMMERDB_SRC
 its checkout, and TCLSH the Tcl shell. BENCH_WORK holds data and
-snapshots, BENCH_RESULTS the results, and HITS_TSV and HITS_SHA256 a
-ClickBench download already made. TR_PORT, PG_PORT, CH_PORT and
+snapshots, BENCH_RESULTS the results, and HITS_TSV a ClickBench download
+already made, which must match the pin in deps.toml. TR_PORT, PG_PORT, CH_PORT and
 CH_HTTP_PORT move the servers' ports. When BENCH_UNIT_WRAP is set, each
 unit runs under that command, and BENCH_UNIT_NAME and BENCH_UNIT_CAP tell
 it which unit and for how long.
@@ -89,6 +89,10 @@ Each system's schema keeps the columns and constraints of the benchmark
 and uses that system's types. In ClickBench the five columns of 64-bit ids
 and hashes are NUMERIC(19) on Turborel, whose BIGINT is NUMERIC(18, 0) by
 design, and Int64 on ClickHouse. Each run's SETTINGS.md says so.
+
+A query's time runs from sending it to the receipt of its last row,
+before the client decodes any row, for every system alike in the suite's own
+runners, while HammerDB's drivers keep their own clocks (RULES.md D10).
 
 The TPC-C and TPC-H results derive from the TPC-C and TPC-H
 specifications. They are not audited and are not comparable with

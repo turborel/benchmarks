@@ -140,7 +140,7 @@ def fill(s, vals):
     return re.sub(r'\{(\w+)\}', lambda m: str(vals.get(m.group(1), m.group(0))), s)
 
 
-def write(out, root, bench, kind, systems, host_label, vals_of, versions='', driver=None, notice=''):
+def write(out, root, bench, kind, systems, host_label, vals_of, versions='', driver=None, notice='', reused=None):
     """systems is [(name, display, version, [config files])]; vals_of(name)
     gives the placeholders of a system."""
     bdata = load(os.path.join(root, 'benchmarks', bench, 'settings.toml'))
@@ -155,6 +155,10 @@ def write(out, root, bench, kind, systems, host_label, vals_of, versions='', dri
         md += ['The run\'s host is %s.' % host_label, '']
     if versions:
         md += ['The versions run are %s.' % versions, '']
+    for name, rid in sorted((reused or {}).items()):
+        disp = next((d for n, d, _, _ in systems if n == name), name)
+        md += ['%s was not measured in this run. Its results are reused from run %s, of the same version, '
+               'configuration, parameters, host, CPU sets, tools and suite commit.' % (disp, rid), '']
     if notice:
         md += [notice, '']
     notes = {t: [] for t in TOPICS}

@@ -22,10 +22,10 @@ kill -0 "$PID" 2>/dev/null || { echo "mon.sh: the $SYSTEM server (pid $PID) is g
   echo "system:      $SYSTEM"; echo "version:     $VERSION"
   [ -n "$COMMIT" ] && echo "commit:      $COMMIT"
   echo "benchmark:   $BENCHMARK"
-  echo "conf_file:   $CONFFILE"; echo "data_dir:    $DATADIR"
+  echo "conf_file:   $(public_path "$CONFFILE")"; echo "data_dir:    $(public_path "$DATADIR")"
   echo "server_cpus: $(cpu_expand "$SERVER_CPUS" | paste -sd, -)"; echo "client_cpus: $(cpu_expand "$CLIENT_CPUS" | paste -sd, -)"
   echo "kernel:      $(uname -r)"
-  echo "cmdline:     $(tr ' ' '\n' < /proc/cmdline | grep -vE '^(root|BOOT_IMAGE|resume|cryptdevice)=|UUID' | paste -sd' ')"
+  echo "cmdline:     $(python3 -I "$BENCH_ROOT/hosts/collect.py" --cmdline)"
   echo "cpu:         $(lscpu | awk -F: '/Model name/{gsub(/^ +/,"",$2);print $2; exit}')"
   echo "governor:    $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)"
   echo "mem_gb:      $(free -g | awk '/Mem:/{print $2}')"
@@ -34,9 +34,10 @@ kill -0 "$PID" 2>/dev/null || { echo "mon.sh: the $SYSTEM server (pid $PID) is g
   echo "disk:        $DISK $(xargs < "/sys/block/$DISK/device/model" 2>/dev/null)"
   echo "prewarm:     $(cat "$RUN/$SYSTEM.prewarm" 2>/dev/null || echo none)"
   sys_settings
-  echo "command:     $*"
+  echo "command:     $(for a in "$@"; do case "$a" in /*) public_path "$a";; *) echo "$a";; esac; done | paste -sd' ')"
   echo "started_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 } > "$OUT/manifest.txt"
+durability_check "$OUT/manifest.txt" || exit 1
 cp "$CONFFILE" "$OUT/server.conf"
 # The sysstat tools print ISO times in the C locale, so the logs parse the
 # same anywhere. Each monitor runs as a direct child, so $! is the monitor
@@ -59,7 +60,9 @@ stopmon() {
 trap 'stopmon; [ -n "$CPID" ] && kill -TERM "$CPID" 2>/dev/null; exit 143' TERM INT HUP
 trap 'stopmon' EXIT
 T0=$(ts); echo "epoch_start: $T0" >> "$OUT/manifest.txt"
-timeout --kill-after=60 "$CAP" setpriv --pdeathsig KILL taskset -c "$CLIENT_CPUS" "$@" > "$OUT/client.log" 2>&1 &
+# timeout dies with this script (pdeathsig), and in the foreground it
+# passes the client its terminal signals, so neither is left behind.
+setpriv --pdeathsig KILL timeout --foreground --kill-after=60 "$CAP" taskset -c "$CLIENT_CPUS" "$@" > "$OUT/client.log" 2>&1 &
 CPID=$!
 set +e; wait "$CPID"; RC=$?; set -e
 CPID=

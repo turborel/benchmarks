@@ -8,7 +8,7 @@
     ./bench settings RUN_ID                   SETTINGS.md of a run again
     ./bench install SYSTEM VERSION [--run]    the install steps of a system
     ./bench install DEP [--run]               the build steps of a pinned dependency
-    ./bench dep NAME                          a pin of deps.toml, for the scripts
+    ./bench dep NAME [KEY]                    a pin of deps.toml, or one key of it, for the scripts
 
 A plan runs one system and one unit at a time, strictly in sequence, and
 stops at the first unit that fails. Each unit runs in its own session
@@ -206,6 +206,17 @@ def host_problems(plan):
     return probs
 
 
+def cpu_sets(plan):
+    """The server's and the clients' CPU sets as the units find them, the
+    plan's or the machine's."""
+    env = dict(os.environ, BENCH_ROOT=ROOT, BENCH_WORK=WORK)
+    env.update(machine_env(plan))
+    r = subprocess.run(['bash', '-c', 'source "$BENCH_ROOT/lib/common.sh" >/dev/null; echo "$SERVER_CPUS $CLIENT_CPUS"'],
+                       env=env, capture_output=True, text=True)
+    a, _, b = r.stdout.strip().partition(' ')
+    return dict(server=a, client=b)
+
+
 def tools(plan):
     w = plan['w']
     return w.tools(plan['params']) if hasattr(w, 'tools') else w.TOOLS
@@ -216,10 +227,45 @@ def unit_env(plan, u, run_dir):
     if plan['params'].get('driver'):
         env['BENCH_DRIVER'] = plan['params']['driver']
     env.update(machine_env(plan))
+    # The systems measured here and the sizes of those reused, for the run's
+    # one prewarm choice per dataset (lib/common.sh prewarm).
+    env['BENCH_SYSTEMS'] = ' '.join('%s=%s' % (s, v['version']) for s, v in plan['systems'].items() if s not in plan['reuse'])
+    env['BENCH_REUSED_BYTES'] = ' '.join('%s=%d' % kv for kv in sorted(reused_bytes(plan).items()))
     if u['system']:
         env['SYSTEM'] = u['system']
         env['SYSTEM_VERSION'] = plan['systems'][u['system']]['version']
     return env
+
+
+def prewarm_choices(run_dir):
+    """The run's prewarm choice for each dataset, its system sizes and its
+    decision line, from RUN_DIR/prewarm."""
+    out = {}
+    d = os.path.join(run_dir, 'prewarm')
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not f.endswith('.txt'):
+            continue
+        e = dict(bytes={})
+        for l in open(os.path.join(d, f)):
+            p = l.split()
+            if len(p) == 3 and p[0] == 'bytes':
+                e['bytes'][p[1]] = int(p[2])
+            elif l.startswith('decision:'):
+                e['decision'] = l.split(':', 1)[1].strip()
+                e['mode'] = e['decision'].split(',')[0]
+        out[f[:-4]] = e
+    return out
+
+
+def reused_bytes(plan):
+    """The largest relation size of each dataset among the reused systems,
+    from their runs' prewarm choices."""
+    out = {}
+    for s, rid in plan['reuse'].items():
+        for ds, e in prewarm_choices(os.path.join(RESULTS, rid)).items():
+            if s in e['bytes']:
+                out[ds] = max(out.get(ds, 0), e['bytes'][s])
+    return out
 
 
 def unit_command(plan, u, run_dir):
@@ -314,7 +360,7 @@ def check(plan, quiet=False):
             if deps['sysbench']['driver_check'] not in h.stdout + h.stderr:
                 probs.append('%s is not the pinned fork, its help has no %r; ./bench install sysbench' % (sb, deps['sysbench']['driver_check']))
             c = dep_commit('sysbench', shutil.which(sb))
-            if not c.startswith(deps['sysbench']['commit'][:len(c) or 1]) or not c:
+            if c != deps['sysbench']['commit']:
                 probs.append('sysbench is at %s, the pin is %s' % (c or 'an unknown commit', deps['sysbench']['commit']))
         elif t == 'HAMMERDB':
             hd = os.environ.get('HAMMERDB', os.path.expanduser('~/HammerDB'))
@@ -323,6 +369,9 @@ def check(plan, quiet=False):
             c = dep_commit('hammerdb', hd)
             if c != deps['hammerdb']['commit']:
                 probs.append('HammerDB is at %s, the pin is %s' % (c or 'an unknown commit', deps['hammerdb']['commit']))
+            differ = hammerdb_differ(hd, hammerdb_src())
+            if differ:
+                probs.append('the installed HammerDB files differ from the fork at its pin: %s' % ', '.join(differ[:5]))
         elif t == 'TCLSH':
             if not shutil.which(os.environ.get('TCLSH', 'tclsh')):
                 probs.append('missing tclsh (TCLSH)')
@@ -352,7 +401,9 @@ def check(plan, quiet=False):
         if r.returncode != 0:
             probs.append('%s: %s' % (s, r.stderr.strip()[:500] or 'its commit cannot be read'))
         elif spec.get('commit'):
-            if not c.startswith(spec['commit']):
+            if not re.match(r'^[0-9a-f]{40}$', spec['commit']):
+                probs.append('%s: the plan names commit %s, not a full 40-digit hash' % (s, spec['commit']))
+            elif c != spec['commit']:
                 probs.append('%s: built from commit %s, the plan wants %s' % (s, c or 'unknown', spec['commit']))
     for s, rid in plan['reuse'].items():
         why = reuse_problem(plan, s, rid, None)
@@ -387,6 +438,20 @@ def reuse_problem(plan, system, rid, label):
         return 'reuse %s: run %s ran other benchmark parameters' % (system, rid)
     if label is not None and m.get('host_label') != label:
         return 'reuse %s: run %s ran on another host (%s)' % (system, rid, m.get('host_label'))
+    if m.get('cpu_sets') != cpu_sets(plan):
+        return 'reuse %s: run %s ran on CPU sets %s, this run %s' % (system, rid, m.get('cpu_sets'), cpu_sets(plan))
+    if m.get('suite', {}).get('commit') != suite_state()['commit'] or m.get('suite', {}).get('dirty'):
+        return 'reuse %s: run %s ran suite commit %s%s, this is %s' % (system, rid, m.get('suite', {}).get('commit'),
+                                                                     ' with changes' if m.get('suite', {}).get('dirty') else '', suite_state()['commit'])
+    now = tool_versions(plan)
+    for t in ('sysbench', 'hammerdb', 'dbgen'):
+        if t in now and now[t].get('commit') != m.get('tools', {}).get(t, {}).get('commit'):
+            return 'reuse %s: run %s ran %s %s, this is %s' % (system, rid, t, m.get('tools', {}).get(t, {}).get('commit'), now[t].get('commit'))
+    if plan['raw']['benchmark'] == 'tpch':
+        old = m.get('tools', {}).get('dbgen', {}).get('data_sha256', {})
+        for k, v in data_checksums().items():
+            if k in old and old[k] != v:
+                return 'reuse %s: run %s loaded other %s data (%s)' % (system, rid, k, old[k])
     return None
 
 
@@ -440,7 +505,7 @@ def dep_entries(plan):
         out['tpch-kit'] = dict(pin=deps['tpch-kit']['commit'])
     if plan['raw']['benchmark'] == 'clickbench':
         out['clickbench-queries'] = dict(pin=deps['clickbench-queries']['commit'])
-        out['clickbench-hits'] = dict(rows=deps['clickbench-hits']['rows'], sha256=os.environ.get('HITS_SHA256', deps['clickbench-hits']['sha256']))
+        out['clickbench-hits'] = dict(rows=deps['clickbench-hits']['rows'], sha256=deps['clickbench-hits']['sha256'])
     return out
 
 
@@ -464,6 +529,21 @@ def blob(path):
         return hashlib.sha1(b'tree %d\0' % len(body) + body).hexdigest()
     data = open(path, 'rb').read()
     return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
+
+
+def hammerdb_differ(hd, src):
+    """The driver files HammerDB runs that are not the fork's tree at its
+    HEAD, by blob hash against the installed files."""
+    differ = []
+    tree = run_out(['git', '-C', src, 'ls-tree', '-r', 'HEAD', 'src', 'modules']) if os.path.isdir(os.path.join(src, '.git')) else ''
+    for l in tree.splitlines():
+        meta_, rel = l.split('\t', 1)
+        inst = os.path.join(hd, rel)
+        if not os.path.isfile(inst) or blob(inst) != meta_.split()[2]:
+            differ.append(rel)
+    if not tree:
+        differ.append('no git tree in HAMMERDB_SRC to check against')
+    return differ
 
 
 def hammerdb_src():
@@ -491,22 +571,12 @@ def tool_versions(plan):
             src = hammerdb_src()
             c = git('rev-parse', 'HEAD', cwd=src) or dep_commit('hammerdb', hd)
             m = re.search(r'set hdb_version "v?([^"]+)"', open(os.path.join(hd, 'hammerdbcli')).read()) if os.path.exists(os.path.join(hd, 'hammerdbcli')) else None
-            # The driver files HammerDB runs must be the fork's tree at that
-            # commit, its blob hashes against the installed files.
-            differ = []
-            tree = run_out(['git', '-C', src, 'ls-tree', '-r', 'HEAD', 'src', 'modules']) if os.path.isdir(os.path.join(src, '.git')) else ''
-            for l in tree.splitlines():
-                meta_, rel = l.split('\t', 1)
-                inst = os.path.join(hd, rel)
-                if not os.path.isfile(inst) or blob(inst) != meta_.split()[2]:
-                    differ.append(rel)
-            if not tree:
-                differ.append('no git tree in HAMMERDB_SRC (%s) to check against' % src)
+            differ = hammerdb_differ(hd, src)
             tcl = os.path.join(hd, 'bin', 'tclsh9.0')
             tcl = tcl if os.path.exists(tcl) else (shutil.which(os.environ.get('TCLSH', 'tclsh')) or 'tclsh')
             tclv = run_out([tcl], input='puts [info patchlevel]\n', cwd=hd)
             pgtcl = run_out([tcl], input='lappend auto_path [file join [pwd] lib]\nputs [package require Pgtcl]\n', cwd=hd)
-            out['hammerdb'] = dict(pin=deps['hammerdb']['commit'], commit=c, version=m.group(1) if m else '', source=src,
+            out['hammerdb'] = dict(pin=deps['hammerdb']['commit'], commit=c, version=m.group(1) if m else '', source=os.path.basename(src),
                                    driver_files_differ=differ, tcl=tclv, pgtcl=pgtcl,
                                    label='HammerDB %s%s' % (m.group(1) if m else '?', ' (%s)' % c[:7] if c else ''))
         elif t == 'TCLSH':
@@ -524,7 +594,7 @@ def tool_versions(plan):
         out['clickbench'] = dict(queries={d: blob(os.path.join(q, d)) for d in sorted(os.listdir(q))},
                                  query_source=dict(repo=src['repo'], commit=src['commit'], path=src['path'], sha256=src['sha256'],
                                                    matches=split_sha(src) == src['sha256']),
-                                 rows=deps['clickbench-hits']['rows'], sha256=os.environ.get('HITS_SHA256', deps['clickbench-hits']['sha256']))
+                                 rows=deps['clickbench-hits']['rows'], sha256=deps['clickbench-hits']['sha256'])
     return out
 
 
@@ -552,7 +622,8 @@ def versions_label(m):
     parts = []
     for s in m['system_order']:
         e = m['systems'].get(s, {})
-        parts.append(e.get('versions', {}).get('label') or '%s %s' % (e.get('display', s), e.get('version', '')))
+        part = e.get('versions', {}).get('label') or '%s %s' % (e.get('display', s), e.get('version', ''))
+        parts.append(part + (' (reused from run %s)' % e['reused_from'] if e.get('reused_from') else ''))
     for t in ('sysbench', 'hammerdb', 'dbgen'):
         if m.get('tools', {}).get(t, {}).get('label'):
             parts.append(m['tools'][t]['label'])
@@ -604,7 +675,47 @@ def collect_units(run_dir):
     return out, loads
 
 
+# The benchmark tools' path variables. Each system's are in its meta.toml.
+PATH_VARS = ('HAMMERDB_SRC', 'HAMMERDB', 'SYSBENCH_SHARE', 'SYSBENCH', 'HITS_TSV', 'TCLSH')
+
+
+def path_vars():
+    out = list(PATH_VARS)
+    for d in sorted(os.listdir(os.path.join(ROOT, 'systems'))):
+        if os.path.exists(os.path.join(ROOT, 'systems', d, 'meta.toml')):
+            out += meta(d).get('path_vars', [])
+    return out
+
+
+def public(v, env=None):
+    """A manifest value with no private path in it. A path in the suite
+    becomes relative to it, one in the work or results directory starts
+    with work/ or results/, a tool's path starts with the variable that
+    gave it, and the home directory becomes ~."""
+    env = os.environ if env is None else env
+    if isinstance(v, dict):
+        return {k: public(x, env) for k, x in v.items()}
+    if isinstance(v, list):
+        return [public(x, env) for x in v]
+    if not isinstance(v, str):
+        return v
+    pairs = [(ROOT + '/', ''), (WORK, 'work'), (RESULTS, 'results')]
+    for k in path_vars():
+        p = env.get(k, '')
+        if p.startswith('/') and len(p) > 1:
+            pairs.append((os.path.realpath(p), k))
+            pairs.append((p.rstrip('/'), k))
+    home = env.get('HOME', '')
+    if home.startswith('/') and len(home) > 1:
+        pairs.append((home.rstrip('/'), '~'))
+    for a, b in sorted(pairs, key=lambda x: -len(x[0])):
+        if a:
+            v = v.replace(a, b)
+    return v
+
+
 def save_manifest(run_dir, m):
+    m = public(m)
     tmp = os.path.join(run_dir, 'manifest.json.tmp')
     with open(tmp, 'w') as f:
         json.dump(m, f, indent=1, sort_keys=True)
@@ -634,7 +745,7 @@ def write_settings(plan, run_dir, label, versions=''):
         return v
     systems = [(s, meta(s)['display'], spec['version'], conf_files(plan, s)) for s, spec in plan['systems'].items()]
     settings_md.write(os.path.join(run_dir, 'SETTINGS.md'), ROOT, bench, w.KIND, systems, label, vals, versions,
-                      driver=plan['params'].get('driver'), notice=getattr(w, 'NOTICE', ''))
+                      driver=plan['params'].get('driver'), notice=getattr(w, 'NOTICE', ''), reused=plan['reuse'])
 
 
 # --- run ----------------------------------------------------------------------
@@ -684,7 +795,7 @@ def run(plan, run_id, resume):
         m = dict(manifest_version=1, run_id=run_id, plan=os.path.relpath(plan['path'], ROOT), plan_sha256=sha(open(plan['path'], 'rb').read()),
                  benchmark=plan['raw']['benchmark'], params=plan['params'], params_hash=params_hash(plan), base=plan['base'],
                  system_order=list(plan['systems']), suite=suite_state(), deps=dep_entries(plan), tools=tool_versions(plan), host=info, host_label=label,
-                 machine=machine_env(plan), notice=getattr(plan['w'], 'NOTICE', ''), started_utc=stamp(), status='running', units=[], systems=system_entries(plan))
+                 machine=machine_env(plan), cpu_sets=cpu_sets(plan), notice=getattr(plan['w'], 'NOTICE', ''), started_utc=stamp(), status='running', units=[], systems=system_entries(plan))
         copy_reused(plan, run_dir, m)
         m['version_label'] = versions_label(m)
         save_manifest(run_dir, m)
@@ -731,6 +842,14 @@ def run(plan, run_id, resume):
             m['systems'][s]['versions'] = read_versions(run_dir, s)
     if m['benchmark'] == 'tpch':
         m['tools'].setdefault('dbgen', {})['data_sha256'] = data_checksums()
+    # One prewarm choice per dataset for every system, the reused ones too.
+    m['prewarm'] = prewarm_choices(run_dir)
+    for s, rid in plan['reuse'].items():
+        for ds, e in prewarm_choices(os.path.join(RESULTS, rid)).items():
+            if ds in m['prewarm'] and e.get('mode') != m['prewarm'][ds].get('mode'):
+                m['status'] = 'failed'
+                save_manifest(run_dir, m)
+                die('%s reused from %s chose %s for %s, this run %s; measure it again' % (s, rid, e.get('mode'), ds, m['prewarm'][ds].get('mode')))
     m['version_label'] = versions_label(m)
     write_settings(plan, run_dir, m['host_label'], m['version_label'])
     m['status'] = 'done'
@@ -813,9 +932,12 @@ def main(a):
             die('usage: bench install SYSTEM VERSION [--run], or bench install DEP [--run]')
         meta(rest[0])
         sys.exit(subprocess.run(['bash', os.path.join(ROOT, 'systems', rest[0], 'install.sh'), rest[1]] + sorted(flags)).returncode)
-    elif cmd == 'dep' and len(rest) == 1:
+    elif cmd == 'dep' and len(rest) in (1, 2):
         d = toml(os.path.join(ROOT, 'deps.toml')).get(rest[0]) or die('no dependency %s in deps.toml' % rest[0])
-        print(' '.join(str(d[k]) for k in (('url', 'rows', 'sha256') if 'url' in d else ('repo', 'commit'))))
+        if len(rest) == 2:
+            print(d.get(rest[1]) or die('deps.toml [%s] has no %s' % tuple(rest)))
+        else:
+            print(' '.join(str(d[k]) for k in (('url', 'rows', 'sha256') if 'url' in d else ('repo', 'commit'))))
     else:
         die('unknown command; ./bench help')
 

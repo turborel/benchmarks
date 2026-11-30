@@ -510,32 +510,24 @@ def do_tpcc():
             rel += rs
             body.append([i, cname[c]] + ['%.4f' % r for r in rs])
         table('rel.tsv', 'index case, then for each of %s its NOPM / %s NOPM, medians of runs' % (', '.join(REL), BASE), body)
-    wlen, latts = [], []
+    wlen = []
     for case in cases:
         lens = [num(x.get('window_len_s'), 'window length of ' + x['_dir']) for s in SYS for x in res[case][s]]
         wlen.append(med(lens))
-        have_lat = all(os.path.exists(os.path.join(x['_dir'], 'lat.tsv')) for s in SYS for x in res[case][s])
-        latts.append(1 if have_lat else 0)
         for sysn in SYS:
-            per_n, per_c, per_w, per_l95, per_l99 = [], [], [], [], []
+            per_n, per_c, per_w, per_k = [], [], [], []
             for k in res[case][sysn]:
                 ws, wl = num(k.get('window_start_s'), 'window start'), num(k.get('window_len_s'), 'window length')
                 per_n.append({int(round(num(r[0], 'second') / 10.0)) * 10: num(r[1], 'NOPM') for r in rows(os.path.join(k['_dir'], 'nopm.tsv'))})
                 per_c.append(steps([(num(r[0], 'second') - ws, num(r[1], 'CPU')) for r in rows(os.path.join(k['_dir'], 'mpstat.tsv'))], 10, wl))
                 per_w.append(steps([(num(r[0], 'second') - ws, num(r[4], 'MB/s')) for r in rows(os.path.join(k['_dir'], 'iostat.tsv'))], 10, wl))
-                if have_lat:
-                    lt = rows(os.path.join(k['_dir'], 'lat.tsv'))
-                    per_l95.append(steps([(num(r[0], 'second'), num(r[1], 'p95')) for r in lt], 10, wl))
-                    per_l99.append(steps([(num(r[0], 'second'), num(r[2], 'p99')) for r in lt], 10, wl))
+                per_k.append(steps([(num(r[0], 'second') - ws, num(r[11], 'page cache %')) for r in rows(os.path.join(k['_dir'], 'vmstat.tsv'))], 10, wl))
             table('nopm-%s-%s.tsv' % (case, sysn), 'sec (from the window start) NOPM median min max over runs, every step of nopm.log',
                   [(s, '%.0f' % m, '%.0f' % a, '%.0f' % z) for s, m, a, z in across(per_n)])
             c, w = across(per_c), dict((r[0], r[1]) for r in across(per_w))
-            table('res-%s-%s.tsv' % (case, sysn), 'sec (end of each 10 s step) server_cores_busy_pct disk_write_MB_s, medians of runs',
-                  [(s, '%.1f' % m, '%.2f' % w[s]) for s, m, _, _ in c if s in w])
-            if have_lat:
-                l99 = dict((r[0], r[1:]) for r in across(per_l99))
-                table('latts-%s-%s.tsv' % (case, sysn), 'sec new order p95_ms median min max, p99_ms median min max, every 10 s',
-                      [(s, g(m), g(a), g(z)) + tuple(g(x) for x in l99[s]) for s, m, a, z in across(per_l95) if s in l99])
+            pk = dict((r[0], r[1]) for r in across(per_k))
+            table('res-%s-%s.tsv' % (case, sysn), 'sec (end of each 10 s step) server_cores_busy_pct disk_write_MB_s page_cache_pct_of_ram, medians of runs',
+                  [(s, '%.1f' % m, '%.2f' % w[s], '%.1f' % pk.get(s, float('nan'))) for s, m, _, _ in c if s in w])
         body = []
         for i, (tx, tn) in enumerate(TX):
             cells = []
@@ -545,12 +537,12 @@ def do_tpcc():
                     cells += [g(med(xs)), g(lo(xs)), g(hi(xs))]
             body.append([i, tn] + cells)
         table('lat-%s.tsv' % case, 'index transaction, then p95 and p99 ms (median min max) of each of %s; '
-              'HammerDB time profile at the end of each run' % ', '.join(SYS), body)
+              'HammerDB time profile at the end of each run, all calls of every virtual user up to its reservoir, '
+              'which keeps no call times, so no response time over time' % ', '.join(SYS), body)
     finish_checks()
     write_flags()
     labels((relaxis(rel) if rel else NORELAX) + system_lines(SYS, REL) + gparray('CASEK', cases) + gparray('CASEN', [cname[c] for c in cases]) +
-           'array WLEN[%d] = [%s]\n' % (len(cases), ', '.join('%.0f' % x for x in wlen)) +
-           'array LATTS[%d] = [%s]\n' % (len(cases), ', '.join(str(x) for x in latts)))
+           'array WLEN[%d] = [%s]\n' % (len(cases), ', '.join('%.0f' % x for x in wlen)))
 
 
 # --- analytic -------------------------------------------------------------
@@ -600,7 +592,8 @@ def do_olap():
             a, b = segs[0][0], segs[-1][0] + segs[-1][1]
             cpu = {int(num(r[0], 'second')): num(r[1], 'CPU') for r in rows(os.path.join(k['_dir'], 'mpstat.tsv'))}
             rd = {int(num(r[0], 'second')): num(r[3], 'read MB/s') for r in rows(os.path.join(k['_dir'], 'iostat.tsv'))}
-            resl += [(e0 + s - origin, cpu[s], rd[s]) for s in sorted(cpu) if s in rd and a - 1 <= e0 + s - origin <= b + 1]
+            pc = {int(num(r[0], 'second')): num(r[11], 'page cache %') for r in rows(os.path.join(k['_dir'], 'vmstat.tsv'))}
+            resl += [(e0 + s - origin, cpu[s], rd[s], pc.get(s, float('nan'))) for s in sorted(cpu) if s in rd and a - 1 <= e0 + s - origin <= b + 1]
         if not vals:
             fail('%s %s has no timed queries' % (sysn, run))
         perrun[(sysn, run)] = {q: med(v) for q, v in vals.items()}
@@ -656,7 +649,8 @@ def do_olap():
         ymax.append(max(b for _, b, _ in segs))
         table('tl-%s.tsv' % s, 'sec (from the start of the first timed query) query_seconds query, the run of median total time, '
               'then the end of the last query', [('%.3f' % a, g(b), n) for a, b, n in segs] + [('%.3f' % tend[-1], g(segs[-1][1]), 'end')])
-        table('res-%s.tsv' % s, 'sec server_cores_busy_pct disk_read_MB_s, the same run', [('%.0f' % a, '%.1f' % b, '%.2f' % c) for a, b, c in resl])
+        table('res-%s.tsv' % s, 'sec server_cores_busy_pct disk_read_MB_s page_cache_pct_of_ram, the same run',
+              [('%.0f' % a, '%.1f' % b, '%.2f' % c, '%.1f' % d) for a, b, c, d in resl])
     write_flags()
     allrel = [r for s in REL for r in relv[s] + [gm[s]]]
     labels((relaxis(allrel) if allrel else NORELAX) + system_lines(SYS, REL) + gparray('QN', qs) + 'NQ = %d\n' % len(qs) +

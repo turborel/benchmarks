@@ -1,11 +1,14 @@
 # shellcheck shell=bash disable=SC2034
 # Sourced by lib/common.sh, whose callers read the variables set here.
+# It sets no shell options, as a sourced file runs under its caller's.
 # The Turborel adapter. Sourced by lib/common.sh when SYSTEM is turborel.
 # Every hook the shared scripts call is here, or in bench/BENCHMARK.sh.
 TURBOREL_BIN=${TURBOREL_BIN:-$(dirname "$(command -v turboreld 2>/dev/null || echo /usr/local/bin/turboreld)")}
 # The Turborel checkout the binaries were built from. Its commit goes into
 # every manifest.
 TURBOREL_SRC=${TURBOREL_SRC:-$HOME/turborel}
+# Every run is fully durable, so a session must report these.
+SYS_DURABILITY="LOG.COMMIT_SYNC=ON LOG.DURABILITY=DATA"
 TR_PORT=${TR_PORT:-17422}
 PROCNAMES="turboreld"
 # The database's owner. srv.sh makes it in a loaded database without one,
@@ -45,7 +48,6 @@ sys_commit() {
   fi
   echo "$c"
 }
-# The config of a benchmark. TPC-H and ClickBench share one.
 # The config of a benchmark, by its driver where it has several
 # (BENCH_DRIVER). The native analytic runs share one config.
 sys_conf() {
@@ -84,7 +86,6 @@ sys_stop() {
   ! kill -0 "$PID" 2>/dev/null || { echo "turborel $PID still running" >&2; return 1; }
 }
 sys_health() { [[ "$(sys_scalar "${DB:-SYSTEM}" "SELECT SETTING_VALUE FROM INFORMATION_SCHEMA.SETTINGS WHERE SETTING_NAME = 'SERVER.WORKERS'")" =~ ^[0-9]+$ ]]; }
-# The table and index files of a data directory, never the log.
 # The versions, read from the running server and its binary, as "key: value"
 # lines (lib/srv.sh). version is what the plan's version must match, label
 # is the short form on plots. The binary prints no build information, so
@@ -95,7 +96,7 @@ sys_versions() {
   local pid exe c b f
   pid=$(awk -F= '/^PID=/{print $2}' "$RUN/turborel.state"); exe=$(readlink -f "/proc/$pid/exe")
   echo "version: $("$exe" --version | awk '{print $2}')"
-  echo "server binary: $exe"
+  echo "server binary: $(basename "$(dirname "$exe")")/$(basename "$exe")"
   echo "server product: $("$exe" --version)"
   # The server names its product to each client, and the client prints it
   # when it connects.
@@ -122,6 +123,7 @@ sys_versions() {
   echo "label: Turborel $("$exe" --version | awk '{print $2}') (${c:0:7})"
 }
 
+# The table and index files of a data directory, never the log.
 sys_relation_files() { find "$1" -maxdepth 1 -type f \( -name 'catalog.*' -o -name data \); find "$1/groups" -type f 2>/dev/null || true; }
 # The settings a run depends on, read from inside a client session of the
 # running server, as "setting key: value" lines for the manifest.

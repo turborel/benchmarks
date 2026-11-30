@@ -1,5 +1,6 @@
 # shellcheck shell=bash disable=SC2034
 # Sourced by lib/common.sh, whose callers read the variables set here.
+# It sets no shell options, as a sourced file runs under its caller's.
 # Turborel's TPC-C hooks, for the hammerdb driver through the HammerDB
 # fork's Turborel TPROC-C driver.
 DB=TPCC

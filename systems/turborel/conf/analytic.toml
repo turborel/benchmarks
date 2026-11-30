@@ -6,7 +6,8 @@
 
 [MEMORY]
 # Default 1 GiB. ClickHouse may use 0.9 of RAM (max_server_memory_usage_to_ram_ratio,
-# its default), about 112 GiB, with no limit per query. The same 112 GiB here.
+# its default), with no limit per query. The same 0.9 of RAM here, 112 GiB on
+# 128 GB, which the plans' machine has.
 BUDGET_BYTES = 120259084288
 # Default 256 MiB. ClickHouse spills a grouping, sort or join at half the
 # memory it may use (max_bytes_ratio_before_external_* = 0.5). A Turborel

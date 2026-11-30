@@ -8,6 +8,7 @@ PostgreSQL {major}
 - docs-kernel: https://www.postgresql.org/docs/{major}/kernel-resources.html#LINUX-HUGE-PAGES (huge_pages, vm.nr_hugepages, and postgres -C shared_memory_size_in_huge_pages to size them)
 - docs-preset: https://www.postgresql.org/docs/{major}/runtime-config-preset.html (shared_memory_size_in_huge_pages)
 - docs-logging: https://www.postgresql.org/docs/{major}/runtime-config-logging.html (log_checkpoints, logging_collector)
+- docs-jit: https://www.postgresql.org/docs/{major}/jit-decision.html (JIT pays off on long queries that are CPU bound, analytic ones)
 - docs-client: https://www.postgresql.org/docs/{major}/runtime-config-client.html (statement_timeout, lock_timeout, idle_in_transaction_session_timeout)
 - docs-auth-trust: https://www.postgresql.org/docs/{major}/auth-trust.html
 - release-notes: https://www.postgresql.org/docs/{major}/release-{major}.html
@@ -15,7 +16,7 @@ PostgreSQL {major}
 - pgtune: https://github.com/le0pard/pgtune (its formulas)
 - edb-checkpoints: https://www.enterprisedb.com/blog/basics-tuning-checkpoints
 - edb-hammerdb: https://www.enterprisedb.com/blog/postgresql-performance-optimizing-tuning-database-configurations-parameters-benchmark
-- haas2012: https://www.postgresql.org/message-id/CA+TgmobgMv_aaakLoasBt=5iYfi=kdcOUz0X9TdYe0c2SZ=2Pg@mail.gmail.com (wal_buffers 64MB vs 16MB)
+- haas2012: https://www.postgresql.org/list/pgsql-hackers/since/201203110000 (the thread "wal_buffers, redux" of 2012-03-11 on pgsql-hackers, wal_buffers 64MB vs 16MB)
 - percona-tpcc: https://www.percona.com/blog/tuning-postgresql-for-sysbench-tpcc/
 - percona-hugepages: https://www.percona.com/blog/why-linux-hugepages-are-super-important-for-database-servers-a-case-with-postgresql/
 - callaghan: https://github.com/mdcallag/mytools/tree/master/bench/conf (conf.diff.cx10b_c32r128 and the c8r32 confs), https://smalldatum.blogspot.com/2026/01/postgres-vs-tproc-c-on-small-server.html

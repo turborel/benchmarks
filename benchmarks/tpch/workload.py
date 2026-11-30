@@ -11,8 +11,11 @@ picks how the queries run.
             warm-up set and one timed set with its own server start. Each
             set's parameters come from a seed the plan gives, so every
             system runs the same parameters set by set, which a check unit
-            proves. Neither driver carries TPC-H's row limits, so both
-            return every row. After a scale factor's timed units, the check
+            proves. This path runs without TPC-H's row limits (the
+            ROWNUM, LIMIT or FETCH FIRST of Q2, Q3, Q10, Q18 and Q21).
+            HammerDB's upstream drivers have none, and the fork's own
+            driver drops its limits to match, so all return every row.
+            After a scale factor's timed units, the check
             pass runs each driver's texts once with TPC-H's validation
             parameters.
 

@@ -4,11 +4,13 @@ server model, the region, and the hardware and system the numbers depend
 on.
 
     python3 hosts/collect.py [--label] [--path DIR]
+    python3 hosts/collect.py --cmdline
 
 prints the record as JSON, or with --label the one line the reports show,
-such as "Hetzner dedicated, ASUS W680/MB DC board, Intel Core i9-13900
-24c, 126 GB, 2x NVMe" or "AWS m7i.4xlarge, Intel Xeon Platinum 8488C 8c,
-64 GB, NVMe".
+such as "Hetzner dedicated, VENDOR BOARD board, CPU MODEL 16c, 128 GB,
+2x NVMe" or "AWS INSTANCE_TYPE, CPU MODEL 8c, 64 GB, NVMe". --cmdline
+prints the kernel command line without the parameters that name the
+machine.
 
 The provider comes from each cloud's metadata service, asked in parallel
 with a timeout of about one second each, and else from the firmware's
@@ -236,10 +238,15 @@ def mount(path):
     return {'path_fs': fs, 'mount_options': ','.join(keep)}
 
 
-def cmdline():
-    toks = (read('/proc/cmdline') or '').split()
-    return ' '.join(t for t in toks if not re.match(r'^(root|BOOT_IMAGE|resume|cryptdevice|rd\.luks\.\w+|initrd)=', t)
-                    and 'UUID' not in t.upper() and not UUID.search(t))
+# Kernel parameters that name a disk, an address, a host or a network root.
+CMDLINE_DROP = re.compile(r'^(root|boot_image|resume|cryptdevice|rd\.luks\.[\w.]+|initrd|ip|hostname|nfsroot|nfsaddrs)=', re.I)
+
+
+def cmdline(text=None):
+    """The kernel command line without the parameters that name the
+    machine, the same rule for the host record and mon.sh's manifest."""
+    toks = (read('/proc/cmdline') if text is None else text or '').split()
+    return ' '.join(t for t in toks if not CMDLINE_DROP.match(t) and 'uuid' not in t.lower() and not UUID.search(t))
 
 
 def distro():
@@ -377,6 +384,9 @@ def label(info):
 
 
 def main(argv):
+    if '--cmdline' in argv:
+        print(scrub(cmdline()))
+        return
     path = argv[argv.index('--path') + 1] if '--path' in argv else None
     info = collect(path=path)
     print(label(info) if '--label' in argv else json.dumps(info, indent=2, sort_keys=True))

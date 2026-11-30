@@ -6,7 +6,11 @@ text = """
 Every system follows one rule. A checkpoint starts every half timed window, by
 time. {window} Each unit counts the checkpoints that began in its timed window,
 as each system reports them, into its manifest, and the run's manifest gathers
-the counts."""
+the counts. A timed window that writes and is at least one checkpoint period
+long must hold a checkpoint, and a count of 0 there fails the unit, so no
+system is measured over a window that skipped its checkpoint. No count trigger
+was calibrated. Each system's count triggers are set so high that only the
+time rule fires."""
 
 [[notes]]
 topic = "query_memory"

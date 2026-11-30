@@ -1,5 +1,6 @@
 # shellcheck shell=bash disable=SC2034
 # Sourced by lib/common.sh, whose callers read the variables set here.
+# It sets no shell options, as a sourced file runs under its caller's.
 # PostgreSQL's TPC-C hooks, for the hammerdb driver through HammerDB's
 # TPROC-C driver. HammerDB makes database tpcc and runs its
 # stored procedures there.

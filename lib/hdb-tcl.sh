@@ -22,7 +22,13 @@ tpcc-run) W=$1 V=$2 R=$3 M=$4 ALL=$5
   hdb_extra run
   echo "diset tpcc ${P}_driver timed"; echo "diset tpcc ${P}_rampup $R"; echo "diset tpcc ${P}_duration $M"
   echo "diset tpcc ${P}_allwarehouse $ALL"; echo "diset tpcc ${P}_timeprofile true"
-  echo "giset timeprofile xt_job_storage 1"
+  # Each virtual user's transaction limit, set alike for every system, so
+  # the timed duration ends the run, not the count.
+  echo "diset tpcc ${P}_total_iterations 2147483647"
+  # The time profile keeps every call's time up to its reservoir per virtual
+  # user and transaction, here HammerDB's largest, 10^6, so its percentiles
+  # come from all calls or a large sample.
+  echo "giset timeprofile xt_job_storage 1"; echo "giset timeprofile xt_reservoir 1000000"
   echo loadscript; echo "vuset vu $V"; echo "vuset logtotemp 1"; echo "vuset unique 0"
   echo "tcset refreshrate 10"; echo "tcset logtotemp 1"; echo "tcset unique 0"; echo "tcset timestamps 1"
   echo tcstart; echo vurun; echo tcstop;;
@@ -30,10 +36,9 @@ tpch-run) SF=$1 QS=$2
   echo "diset tpch ${P}_scale_fact $SF"; echo "diset tpch ${P}_total_querysets $QS"
   # A query error ends the run instead of being printed and timed. Verbose
   # stays off. It would log each query's text and parameters, but HammerDB
-  # prints every result row inside its timer with it, which made one
-  # PostgreSQL SF1 set take 393 s instead of about 7, and one Turborel SF1
-  # set 158 s instead of 1. Each set's parameters are logged outside the
-  # timed region instead (HAMMERDB_QUERY_LOG, benchmarks/tpch/hammerdb/unit.sh).
+  # prints every result row inside its timer with it, so the time would be
+  # mostly printing. Each set's parameters are logged outside the timed
+  # region instead (HAMMERDB_QUERY_LOG, benchmarks/tpch/hammerdb/unit.sh).
   echo "diset tpch ${P}_raise_query_error true"; echo "diset tpch ${P}_verbose false"
   hdb_extra run
   echo loadscript; echo "vuset vu 1"; echo "vuset logtotemp 1"; echo "vuset unique 0"; echo vurun;;

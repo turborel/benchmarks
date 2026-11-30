@@ -7,7 +7,7 @@ PostgreSQL runs with huge_pages = on. Before PostgreSQL starts, its adapter asks
 it how many 2 MB pages its shared memory takes (`postgres -C
 shared_memory_size_in_huge_pages` with the config), reserves that many in
 vm.nr_hugepages, and gives them back after the server stops. The number is
-shared_buffers plus about 3 percent for the rest of PostgreSQL's shared memory,
+shared_buffers plus the rest of PostgreSQL's shared memory,
 such as the WAL buffers and the lock tables [docs-kernel]. Reserving huge pages
 needs root, so the suite runs as root. PostgreSQL then fails to start rather than
 run without them."""
@@ -109,4 +109,4 @@ client = "HammerDB"
 setting = "pg_degree_of_parallel"
 default = "2"
 here = "SERVER_CPUS less one"
-why = "The adapter's hdb_extra. The session's max_parallel_workers_per_gather, the same as the config on 8 server cores [hammerdb-tproch]"
+why = "The adapter's hdb_extra, SERVER_N - 1, the same value the adapter starts the server with as max_parallel_workers_per_gather [hammerdb-tproch]"
