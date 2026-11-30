@@ -25,8 +25,8 @@ Values are compared exactly, with these rules.
   (ISO/IEC 9075-2:2023, 4.3.2). The two spellings of NULL (an empty field
   and \\N) are one value, and so are a timestamp with a zero fraction and
   the same timestamp without one. A timestamp at midnight is the date it
-  falls on, since HammerDB's PostgreSQL schema keeps the TPC-H dates in
-  TIMESTAMP columns where the other schemas have DATE.
+  falls on, since some schemas keep the TPC-H dates in TIMESTAMP columns
+  where others have DATE (HammerDB's schemas differ so by system).
 Rows are compared in order. When the same rows come back in another order,
 the reorder is allowed only where the query's ORDER BY leaves the order
 open, that is among rows with equal sort keys or when there is no ORDER BY.
