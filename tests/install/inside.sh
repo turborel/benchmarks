@@ -26,5 +26,11 @@ step "dbgen SF1" nice -n 19 bash benchmarks/tpch/gen.sh 1
 "$CLICKHOUSE" --version; "$PG_BIN/postgres" --version; "$SYSBENCH" --version
 # Every plan is ready but for Turborel, whose binaries are built from its
 # own checkout, not installed here, so its problems alone are left out.
-ready() { ! ./bench check "runs/smoke/$1.toml" | grep '^problem: ' | grep -v '^problem: turborel: '; }
+# bench check exits 1 for Turborel's problems alone, so its status is not
+# read, only the problems it prints.
+ready() {
+  local p
+  p=$(./bench check "runs/smoke/$1.toml" | grep '^problem: ' | grep -v '^problem: turborel: ' || true)
+  [ -z "$p" ] || { echo "$p"; return 1; }
+}
 for b in sysbench tpcc tpch tpch-hammerdb clickbench; do step "check $b" ready "$b"; done
