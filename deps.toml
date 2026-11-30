@@ -24,10 +24,22 @@ env = "HAMMERDB"
 [tpch-kit]
 # The TPC's dbgen, built by benchmarks/tpch/gen.sh.
 repo = "https://github.com/gregrahn/tpch-kit.git"
-commit = "852ad0a"
+commit = "852ad0a5ee31ebefeed884cea4188781dd9613a3"
 
 [clickbench-hits]
 # ClickBench's hits table, from the URL ClickBench's own scripts use.
 url = "https://datasets.clickhouse.com/hits_compatible/hits.tsv.gz"
 rows = 99997497
 sha256 = "c4705eb365a456dca1ba1705b18434ffdbe7ebbd5e72fe51a6d3fb2211e5bf03"
+
+[clickbench-queries]
+# ClickBench's 43 queries, as ClickBench's ClickHouse entry runs them, one
+# file each in the files directory. The upstream file last changed in
+# 314839c510d59c62a27f9f16118460011df1f031 and is the same at the pinned
+# commit. The files, each followed by ";" and a new line, give it byte for
+# byte, and ./bench check compares its SHA-256.
+repo = "https://github.com/ClickHouse/ClickBench"
+commit = "4e43ca92a910ba09d6d04d8c5b55e7d9a88ae0bc"
+path = "clickhouse/queries.sql"
+files = "benchmarks/clickbench/queries/clickhouse"
+sha256 = "a7d6673357348ee9680443216b6f26f30d1dce9f313b419d38502417b2c2a219"

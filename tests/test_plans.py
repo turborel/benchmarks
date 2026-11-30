@@ -19,6 +19,17 @@ def bench():
 
 
 class Plans(unittest.TestCase):
+    def test_clickbench_queries_are_the_pin(self):
+        b = bench()
+        q = b.toml(os.path.join(ROOT, 'deps.toml'))['clickbench-queries']
+        self.assertEqual(b.split_sha(q), q['sha256'], '%s differ from %s at %s' % (q['files'], q['path'], q['commit']))
+
+    def test_pins_are_full_hashes(self):
+        b = bench()
+        for name, d in b.toml(os.path.join(ROOT, 'deps.toml')).items():
+            if 'commit' in d:
+                self.assertRegex(d['commit'], r'^[0-9a-f]{40}$', name)
+
     def test_dry_run(self):
         for p in PLANS:
             r = subprocess.run([os.path.join(ROOT, 'bench'), 'run', p, '--dry-run'], capture_output=True, text=True)

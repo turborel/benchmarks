@@ -274,6 +274,15 @@ def host_info(plan):
 
 # --- check ----------------------------------------------------------------
 
+def split_sha(dep):
+    """The SHA-256 of an upstream file kept here split into one file per
+    statement, the files of dep's directory each followed by ";" and a new
+    line."""
+    d = os.path.join(ROOT, dep['files'])
+    text = ''.join(open(os.path.join(d, f)).read().rstrip('\n') + ';\n' for f in sorted(os.listdir(d)))
+    return sha(text.encode())
+
+
 def dep_commit(name, path):
     d = path if os.path.isdir(path) else os.path.dirname(os.path.dirname(os.path.realpath(path)))
     st = os.path.join(d, '.bench-dep-commit')
@@ -312,6 +321,15 @@ def check(plan, quiet=False):
         elif t == 'TCLSH':
             if not shutil.which(os.environ.get('TCLSH', 'tclsh')):
                 probs.append('missing tclsh (TCLSH)')
+    if bench == 'tpch':
+        k = os.path.join(WORK, 'tpch-kit')
+        c = git('rev-parse', 'HEAD', cwd=k) if os.path.isdir(k) else ''
+        if c and c != deps['tpch-kit']['commit']:
+            probs.append('tpch-kit in %s is at %s, the pin is %s' % (k, c, deps['tpch-kit']['commit']))
+    if bench == 'clickbench':
+        q = deps['clickbench-queries']
+        if split_sha(q) != q['sha256']:
+            probs.append('%s are not %s at %s' % (q['files'], q['path'], q['commit']))
     for s, spec in plan['systems'].items():
         if s in plan['reuse']:
             continue
@@ -411,6 +429,7 @@ def dep_entries(plan):
     if plan['raw']['benchmark'] == 'tpch':
         out['tpch-kit'] = dict(pin=deps['tpch-kit']['commit'])
     if plan['raw']['benchmark'] == 'clickbench':
+        out['clickbench-queries'] = dict(pin=deps['clickbench-queries']['commit'])
         out['clickbench-hits'] = dict(rows=deps['clickbench-hits']['rows'], sha256=os.environ.get('HITS_SHA256', deps['clickbench-hits']['sha256']))
     return out
 
@@ -491,7 +510,10 @@ def tool_versions(plan):
         out['tpch-queries'] = {d: blob(os.path.join(q, d)) for d in sorted(os.listdir(q))}
     if bench == 'clickbench':
         q = os.path.join(ROOT, 'benchmarks', 'clickbench', 'queries')
+        src = toml(os.path.join(ROOT, 'deps.toml'))['clickbench-queries']
         out['clickbench'] = dict(queries={d: blob(os.path.join(q, d)) for d in sorted(os.listdir(q))},
+                                 query_source=dict(repo=src['repo'], commit=src['commit'], path=src['path'], sha256=src['sha256'],
+                                                   matches=split_sha(src) == src['sha256']),
                                  rows=deps['clickbench-hits']['rows'], sha256=os.environ.get('HITS_SHA256', deps['clickbench-hits']['sha256']))
     return out
 
