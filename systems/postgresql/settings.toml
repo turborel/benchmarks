@@ -16,8 +16,9 @@ run without them."""
 topic = "checkpoints"
 benchmarks = ["oltp"]
 text = """
-PostgreSQL does this with its own time trigger, checkpoint_timeout in its config,
-with checkpoint_completion_target kept at 0.9. max_wal_size is large enough that
+PostgreSQL does this with its own time trigger, checkpoint_timeout, with
+checkpoint_completion_target kept at 0.9. The config holds the full plans' value,
+and each unit starts the server with half its own timed window, 30 s at least. max_wal_size is large enough that
 the time trigger alone fires, as its line in the config works out.
 checkpoint_warning equals checkpoint_timeout, so a checkpoint forced by WAL would
 also be logged as a warning. Its log_checkpoints lines give the count, and the

@@ -49,8 +49,13 @@ sys_start() {
   hugepages_for_pg "$D" "$CONF"
   mkdir -p "$RUN/pg"; touch "$WORK/logs/pg.log"
   [ "$(id -u)" = 0 ] && chown postgres "$RUN/pg" "$WORK/logs/pg.log"
+  # CKPT_PERIOD, half the unit's timed window, sets checkpoint_timeout and
+  # checkpoint_warning for the run, so the config's values are those of the
+  # full plans. PostgreSQL takes 30 s at least.
+  local ck=""
+  [ -n "${CKPT_PERIOD:-}" ] && ck="-c checkpoint_timeout=$(( CKPT_PERIOD < 30 ? 30 : CKPT_PERIOD ))s -c checkpoint_warning=$(( CKPT_PERIOD < 30 ? 30 : CKPT_PERIOD ))s"
   taskset -c "$SERVER_CPUS" bash -c "$(declare -f as_user); as_user postgres \"\$@\"" _ "$PG_BIN/pg_ctl" -D "$D" -w -t 3600 \
-    -o "-c config_file=$CONF -c port=$PG_PORT -c unix_socket_directories=$RUN/pg" -l "$WORK/logs/pg.log" start >/dev/null
+    -o "-c config_file=$CONF -c port=$PG_PORT -c unix_socket_directories=$RUN/pg $ck" -l "$WORK/logs/pg.log" start >/dev/null
   PID=$(head -1 "$D/postmaster.pid")
   state_write "$PID" postgres "$(sys_version)" "$CONF" "$D"
 }

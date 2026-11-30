@@ -18,6 +18,8 @@ OUT=$RAW/$SYSTEM/w$W-v$V/run$RUNN
 rm -rf "$OUT"; mkdir -p "$OUT"
 "$LIB/clean.sh" > "$OUT/clean.txt" || { cat "$OUT/clean.txt"; exit 1; }
 "$LIB/snap.sh" restore "$DS"
+# A time-triggered checkpoint every half timed window, on the systems that have one.
+export CKPT_PERIOD=$(( M * 60 / 2 ))
 "$LIB/srv.sh" start "$DS"
 prewarm "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")"
 "$LIB/hdb-tcl.sh" tpcc run "$W" "$V" "$R" "$M" "$ALL" > "$OUT/run.tcl"
