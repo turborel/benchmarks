@@ -2,9 +2,12 @@
 # Make every plot and table of one case of a run from its raw results.
 #   plot/plot.sh KIND RAW PLOTS --systems "A B ..." --base BASE [--desc TEXT] [--case CASE]
 #                [--step S] [--expected FILE] [--host LABEL] [--versions LABEL]
+#                [--adapters "A=SYSTEM B=SYSTEM ..."]
 # KIND is sysbench, tpcc or olap. RAW holds one directory per system,
-# named as the run names it, and the systems are given in the order of
-# the legends and tables. BASE is the system the relative plots divide by,
+# named by the label the run gives it, and the systems are given in the
+# order of the legends and tables. --adapters names the adapter of each
+# label that is not an adapter's own name, as when a plan measures two
+# versions of one system. BASE is the system the relative plots divide by,
 # drawn as the dashed line at 1.00. DESC describes the data for sysbench
 # ("10M rows x 8 tables") and names the benchmark for olap ("TPC-H SF100").
 # CASE picks RAW/<system>/CASE for olap (sf10, or 10 for sf10); with one
@@ -29,12 +32,12 @@ die() { echo "plot.sh: $*" >&2; exit 1; }
 usage() { sed -n 2,4p "$0" >&2; exit 2; }
 [ $# -ge 3 ] || usage
 KIND=$1 RESULTS=$2 PLOTS=$3; shift 3
-SYSTEMS='' BASE='' DESC='' CASE='' STEP=10 EXPECTED='' HOST='' VERSIONS=''
+SYSTEMS='' BASE='' DESC='' CASE='' STEP=10 EXPECTED='' HOST='' VERSIONS='' ADAPTERS=''
 while [ $# -gt 0 ]; do
   [ $# -ge 2 ] || die "$1 needs a value"
   case "$1" in
   --systems) SYSTEMS=$2;; --base) BASE=$2;; --desc) DESC=$2;; --case) CASE=$2;;
-  --step) STEP=$2;; --expected) EXPECTED=$2;; --host) HOST=$2;; --versions) VERSIONS=$2;;
+  --step) STEP=$2;; --expected) EXPECTED=$2;; --host) HOST=$2;; --versions) VERSIONS=$2;; --adapters) ADAPTERS=$2;;
   *) die "unknown option $1";;
   esac
   shift 2
@@ -89,7 +92,9 @@ REL=0
 if [[ " $HAVE " == *" $BASE "* ]]; then for s in $HAVE; do [ "$s" = "$BASE" ] || REL=1; done; fi
 [ "$REL" = 1 ] || echo "plot.sh: only $HAVE has results, so the relative plots and the rows comparison are left out"
 
-AGG=(--systems "$SYSTEMS" --base "$BASE" --host "$HOST" --versions "$VERSIONS")
+AGG=(--systems "$SYSTEMS" --base "$BASE" --host "$HOST" --versions "$VERSIONS" --adapters "$ADAPTERS")
+# The adapter of a label, for the expected differences, which name systems.
+adapter() { local x; for x in $ADAPTERS; do [ "${x%%=*}" = "$1" ] && { echo "${x#*=}"; return; }; done; echo "$1"; }
 case "$KIND" in
 sysbench) python3 -I "$P/aggregate.py" sysbench "$PLOTS/data" "$PLOTS/agg" "${AGG[@]}" --step "$STEP" || die "aggregate.py failed; see above";;
 tpcc) python3 -I "$P/aggregate.py" tpcc "$PLOTS/data" "$PLOTS/agg" "${AGG[@]}" || die "aggregate.py failed; see above";;
@@ -109,7 +114,8 @@ olap)
         [ -n "$(find "$d" -type d -name rows -print -quit)" ] || die "no rows directories under $d, so the rows of $s and $BASE cannot be compared"
       done
       set +e
-      python3 -I "$P/compare.py" "$a" "$b" --names "$s" "$BASE" ${EXPECTED:+--expected "$EXPECTED"} ${CASE:+--case "$CASE"} \
+      python3 -I "$P/compare.py" "$a" "$b" --names "$s" "$BASE" --systems "$(adapter "$s")" "$(adapter "$BASE")" \
+        ${EXPECTED:+--expected "$EXPECTED"} ${CASE:+--case "$CASE"} \
         >> "$PLOTS/agg/results-compared.txt"
       rc=$?; set -e
       tail -1 "$PLOTS/agg/results-compared.txt" | sed "s/^/$s against $BASE, /"

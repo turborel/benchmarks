@@ -2,9 +2,11 @@
 """Compare each query's rows between two systems, and exit 1 on any
 difference the expected file does not allow for that pair.
 
-    compare.py DIR_A DIR_B --names A B [--queries QUERY_DIR] [--expected FILE] [--case CASE]
+    compare.py DIR_A DIR_B --names A B [--systems SYS_A SYS_B] [--queries QUERY_DIR] [--expected FILE] [--case CASE]
 
-A and B are the systems' names, as the run calls them. Every directory
+A and B are the systems' names, as the run calls them, and SYS_A and SYS_B
+their adapters, which the expected file names, when a run's labels are
+not the adapters' own names. Every directory
 named rows under DIR_A or DIR_B (runN/rows, runN/exact/rows, check/rows or
 runN/setN/rows) is paired with
 the one at the same place under the other, and a directory one side lacks
@@ -71,10 +73,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib.sqlscan import cut_of, order_info  # noqa: E402
 from decimal import Decimal, InvalidOperation, ROUND_DOWN, ROUND_HALF_EVEN, ROUND_HALF_UP, getcontext
 
-ap = argparse.ArgumentParser(usage='compare.py DIR_A DIR_B --names A B [--queries QUERY_DIR] [--expected FILE] [--case CASE]')
+ap = argparse.ArgumentParser(usage='compare.py DIR_A DIR_B --names A B [--systems SYS_A SYS_B] [--queries QUERY_DIR] '
+                                   '[--expected FILE] [--case CASE]')
 ap.add_argument('dir_a')
 ap.add_argument('dir_b')
 ap.add_argument('--names', nargs=2, required=True)
+ap.add_argument('--systems', nargs=2)
 ap.add_argument('--queries')
 ap.add_argument('--expected')
 ap.add_argument('--case')
@@ -82,6 +86,7 @@ A = ap.parse_args()
 tdir, odir = A.dir_a, A.dir_b
 qarg = qdir = A.queries
 tname, oname = A.names
+tsys, osys = A.systems or A.names
 
 
 def parse_expected(path):
@@ -139,7 +144,16 @@ def parse_expected(path):
             if key in seen:
                 sys.exit('compare.py: %s lists %s %s %s %s again, after line %d' % (where, sys_a, sys_b, q, case, seen[key]))
             seen[key] = n
-            if {sys_a, sys_b} == {tname, oname}:
+            # An entry is of two systems, and the run's names of them may be
+            # labels, so the names it holds become the labels. Two labels of
+            # one system take no entry.
+            if tsys != osys and {sys_a, sys_b} == {tsys, osys}:
+                tr = {tsys: tname, osys: oname}
+                for k in ('owner', 'short'):
+                    if k in e:
+                        e[k] = tr[e[k]]
+                if 'values' in e:
+                    e['values'] = {tr[k]: v for k, v in e['values'].items()}
                 out[(q, case)] = e
     return out
 

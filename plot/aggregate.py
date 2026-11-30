@@ -9,16 +9,21 @@ better for the other system and the base is 1.00.
     aggregate.py sysbench DATA AGG --systems "A B ..." --base B [--step S] [--tl-threads T] [--tl-workloads "W ..."]
     aggregate.py tpcc DATA AGG --systems "A B ..." --base B
     aggregate.py olap DATA AGG --systems "A B ..." --base B
-    (each also takes --host LABEL, a one-line label of the machine, and
-    --versions LABEL, one of the versions run)
+    (each also takes --host LABEL, a one-line label of the machine,
+    --versions LABEL, one of the versions run, and --adapters "A=SYSTEM ...",
+    the adapter of each label that is not an adapter's own name)
 
 DATA holds extract.py's output, one directory for each raw run directory
 at the same relative path (sysbench <system>/<workload>/runN/{warmup,tT},
 TPC-C <system>/wW-vV/runN, analytic <system>/[CASE/]runN[/{warmup,set1}]).
-The systems are the adapter names, in the order given, which is the order
-of the legends and of the columns of every table. Each one's display name,
-colour and point shape come from its meta.toml under BENCH_SYSTEMS_DIR (the
-suite's systems directory by default). STEP is the step of the sysbench
+The systems are the run's labels, in the order given, which is the order
+of the legends and of the columns of every table. A label is its adapter's
+name unless --adapters names its adapter. Each one's display name, colour
+and point shape come from its adapter's meta.toml under BENCH_SYSTEMS_DIR
+(the suite's systems directory by default). Two labels of one adapter, as
+two versions of one system, are told apart by their versions in the
+legends, by the label too when the versions are the same, and the second
+takes a lighter shade of the colour. STEP is the step of the sysbench
 over-time plot (10 s), T its thread count (64, or the most there are) and
 W its workloads (read-write and write-only, or every workload when neither
 was run).
@@ -47,6 +52,7 @@ ap.add_argument('--tl-threads', type=int)
 ap.add_argument('--tl-workloads', default='')
 ap.add_argument('--host', default='')
 ap.add_argument('--versions', default='')
+ap.add_argument('--adapters', default='')
 A = ap.parse_args()
 kind, d, agg = A.kind, A.data, A.agg
 ALL = A.systems.split()
@@ -94,7 +100,21 @@ def meta(sysn):
     return m
 
 
-META = {s: meta(s) for s in ALL}
+ADAPTER = dict(x.split('=', 1) for x in A.adapters.split() if '=' in x)
+SIBLINGS = {s: [x for x in ALL if ADAPTER.get(x, x) == ADAPTER.get(s, s)] for s in ALL}
+
+
+def shaded(sysn):
+    """The meta of a label, its adapter's, with the colour mixed with more
+    white for each label of the same adapter before it, so two versions of
+    one system are drawn apart."""
+    m = dict(meta(ADAPTER.get(sysn, sysn)))
+    k, n = SIBLINGS[sysn].index(sysn), len(SIBLINGS[sysn])
+    if k:
+        m['colour'] = mix(m['colour'], 0.45 * k / (n - 1))
+        m['light'] = mix(m['colour'], 0.5)
+        m.pop('tints', None)
+    return m
 
 
 def mix(c, w):
@@ -110,6 +130,9 @@ def lum(c):
         return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
     r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
     return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+META = {s: shaded(s) for s in ALL}
 
 
 def tints(sysn):
@@ -180,12 +203,27 @@ def runs_of(pattern):
     return out
 
 
-def legend(sysn):
+def own_legend(sysn):
     vs = versions.get(sysn, set())
     if len(vs) > 1:
         fail('the runs of %s report different versions: %s' % (sysn, ', '.join(sorted(vs))))
     m = re.search(r'\d+(\.\d+)+', next(iter(vs), ''))
     return META[sysn]['display'] + (' ' + m.group(0) if m else '')
+
+
+def legend(sysn):
+    """A label's legend, its display name and version, and the label beside
+    them when another label of the same adapter has the same legend."""
+    lg = own_legend(sysn)
+    if sum(1 for x in SIBLINGS[sysn] if own_legend(x) == lg) > 1:
+        lg += ' (%s)' % sysn
+    return lg
+
+
+def name(sysn):
+    """A label's name in titles, its display name, or its legend when the
+    adapter has several labels."""
+    return legend(sysn) if len(SIBLINGS[sysn]) > 1 else META[sysn]['display']
 
 
 def same_counts(case, by_sys, systems):
@@ -250,7 +288,7 @@ def system_lines(have, rel, nt=0):
     grouped relative bars, nt of them for each relative system."""
     m = [META[s] for s in have]
     out = 'NS = %d\nNR = %d\nBOTH = %d\n' % (len(have), len(rel), 1 if rel else 0)
-    out += gparray('SK', have) + gparray('SL', [legend(s) for s in have]) + gparray('SN', [META[s]['display'] for s in have])
+    out += gparray('SK', have) + gparray('SL', [legend(s) for s in have]) + gparray('SN', [name(s) for s in have])
     out += gparray('SC', [x['colour'] for x in m]) + gparray('SL2', [x.get('light') or mix(x['colour'], 0.5) for x in m])
     out += gparray('SOL', [x.get('outline', '') for x in m])
     out += gpnums('SPT', [SHAPES[x['shape']] for x in m]) + gpnums('SPS', [float(x.get('point_size', 0.6)) for x in m])
@@ -259,8 +297,8 @@ def system_lines(have, rel, nt=0):
     oi = [j for j, x in enumerate(m, 1) if x.get('outline')]
     out += 'NO = %d\n' % len(oi) + gpnums('OI', oi, 1)
     out += 'BASEI = %d\n' % (have.index(BASE) + 1 if BASE in have else 0)
-    out += 'BASEL = %s\nBASEN = %s\n' % (gq(legend(BASE) if BASE in have else META[BASE]['display']), gq(META[BASE]['display']))
-    names = [META[s]['display'] for s in rel]
+    out += 'BASEL = %s\nBASEN = %s\n' % (gq(legend(BASE) if BASE in have else name(BASE)), gq(name(BASE)))
+    names = [name(s) for s in rel]
     out += 'RELFOR = %s\n' % gq((names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]) if names else '')
     if nt:
         sh = []

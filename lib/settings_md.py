@@ -141,8 +141,12 @@ def fill(s, vals):
 
 
 def write(out, root, bench, kind, systems, host_label, vals_of, versions='', driver=None, notice='', reused=None):
-    """systems is [(name, display, version, [config files])]; vals_of(name)
-    gives the placeholders of a system."""
+    """systems is [(label, system, display, version, [config files])], or
+    [(system, display, version, [config files])] where each label is its
+    system's name; vals_of(label) gives the placeholders of a label. Each
+    label gets its table, and each system its notes, connections and
+    sources once, however many labels it has."""
+    systems = [x if len(x) == 5 else (x[0],) + tuple(x) for x in systems]
     bdata = load(os.path.join(root, 'benchmarks', bench, 'settings.toml'))
     md = ['# Settings changed from the defaults', '',
           'Each system runs fully durable. Every commit is synced before it is acknowledged.',
@@ -156,9 +160,9 @@ def write(out, root, bench, kind, systems, host_label, vals_of, versions='', dri
     if versions:
         md += ['The versions run are %s.' % versions, '']
     for name, rid in sorted((reused or {}).items()):
-        disp = next((d for n, d, _, _ in systems if n == name), name)
+        disp = next(('%s %s' % (d, v) if n != s else d for n, s, d, v, _ in systems if n == name), name)
         md += ['%s was not measured in this run. Its results are reused from run %s, of the same version, '
-               'configuration, parameters, host, CPU sets, tools and suite commit.' % (disp, rid), '']
+               'configuration, parameters, host, CPU sets, tools and measured suite files.' % (disp, rid), '']
     if notice:
         md += [notice, '']
     notes = {t: [] for t in TOPICS}
@@ -168,14 +172,19 @@ def write(out, root, bench, kind, systems, host_label, vals_of, versions='', dri
         for n in bdata.get('notes', []):
             if n['topic'] == t and applies(n, bench, kind, driver):
                 notes[t].append(fill(n['text'].strip(), vals_of(None)))
-    for name, display, version, files in systems:
+    done = set()
+    for label, name, display, version, files in systems:
         sdata = load(os.path.join(root, 'systems', name, 'settings.toml'))
-        vals = vals_of(name)
+        vals = vals_of(label)
         rows = [(r['setting'], r['default'], r['here'], fill(r['why'], vals), r.get('source', ''))
                 for r in sdata.get('extra', []) if applies(r, bench, kind, driver)]
         for f in files:
             rows += file_rows(f)
-        md.append(table('%s %s (%s)' % (display, version, ', '.join(os.path.relpath(f, root) for f in files)), rows))
+        md.append(table('%s %s (%s%s)' % (display, version, '' if label == name else label + '; ',
+                                          ', '.join(os.path.relpath(f, root) for f in files)), rows))
+        if name in done:
+            continue
+        done.add(name)
         for n in sdata.get('after_table', []):
             if applies(n, bench, kind, driver):
                 md.append(fill(n['text'].strip(), vals) + '\n')
