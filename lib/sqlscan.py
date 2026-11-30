@@ -14,13 +14,18 @@ tokens rather than a parser, and the texts the rows passes run.
 import os, re, sys
 
 
+TOKEN = re.compile(r"(--[^\n]*|/\*.*?\*/)|'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`[^`]*`|\w+|[^\s\w]", re.S)
+
+
 def tokens_at(sql):
     """Words and symbols with their parenthesis depth and their span in the
-    text, comments blanked and strings kept whole."""
-    blank = lambda m: re.sub(r'[^\n]', ' ', m.group(0))
-    sql = re.sub(r'/\*.*?\*/', blank, re.sub(r'--[^\n]*', blank, sql), flags=re.S)
+    text, comments left out and strings kept whole. Comments and strings
+    are found in one pass from the left, so a -- or /* inside a string is
+    part of the string, and a quote inside a comment part of the comment."""
     out, depth = [], 0
-    for m in re.finditer(r"'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`[^`]*`|\w+|[^\s\w]", sql):
+    for m in TOKEN.finditer(sql):
+        if m.group(1):
+            continue
         t = m.group(0)
         if t == ')':
             depth -= 1
@@ -185,9 +190,9 @@ def cut_tokens(sql):
             else:
                 out.append((nxt, 'count'))
         elif up == 'FETCH' and nxt and nxt[0].upper() in ('FIRST', 'NEXT'):
-            n = ts[i + 2] if i + 2 < len(ts) and ts[i + 2][0].isdigit() else None
-            if n is None:
-                return None
+            # FETCH FIRST ROW ONLY gives no count, which is 1, held by an
+            # empty token where the count would go.
+            n = ts[i + 2] if i + 2 < len(ts) and ts[i + 2][0].isdigit() else ('', base, nxt[3], nxt[3])
             out.append((n, 'count'))
         elif up == 'OFFSET' and nxt and nxt[0].isdigit():
             out.append((nxt, 'offset'))
@@ -240,8 +245,8 @@ def next_text(sql):
     off = [t for t, k in cuts if k == 'offset']
     if len(count) != 1:
         raise ValueError('its LIMIT count could not be found')
-    n, o = int(count[0][0]), int(off[0][0]) if off else 0
-    edits = [(count[0][2], count[0][3], str(n + (2 if o > 0 else 1)))]
+    n, o = int(count[0][0] or 1), int(off[0][0]) if off else 0
+    edits = [(count[0][2], count[0][3], (' %d' if not count[0][0] else '%d') % (n + (2 if o > 0 else 1)))]
     if o > 0:
         edits.append((off[0][2], off[0][3], str(o - 1)))
     return replace(sql, edits)

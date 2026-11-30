@@ -37,6 +37,18 @@ class Next(unittest.TestCase):
         self.assertEqual(sqlscan.next_text(q), 'SELECT a FROM t ORDER BY a OFFSET 99 ROWS FETCH FIRST 12 ROWS ONLY')
         self.assertEqual(sqlscan.next_text('SELECT a FROM t ORDER BY a LIMIT 10 OFFSET 100'), 'SELECT a FROM t ORDER BY a LIMIT 12 OFFSET 99')
 
+    def test_fetch_first_row_is_one(self):
+        q = 'SELECT a FROM t ORDER BY a FETCH FIRST ROW ONLY'
+        self.assertEqual(sqlscan.cut_of(q), (1, None))
+        self.assertEqual(sqlscan.next_text(q), 'SELECT a FROM t ORDER BY a FETCH FIRST 2 ROW ONLY')
+
+    def test_comment_marks_in_a_string_hide_nothing(self):
+        q = "SELECT a FROM t WHERE b <> '--' ORDER BY a LIMIT 3"
+        self.assertEqual(sqlscan.next_text(q), "SELECT a FROM t WHERE b <> '--' ORDER BY a LIMIT 4")
+        q = "SELECT a FROM t WHERE b <> '/*' ORDER BY a LIMIT 3 -- '*/"
+        self.assertEqual(sqlscan.next_text(q), "SELECT a FROM t WHERE b <> '/*' ORDER BY a LIMIT 4 -- '*/")
+        self.assertEqual(sqlscan.order_info("SELECT a FROM t WHERE b = '--' ORDER BY a")[:2], ([0], True))
+
     def test_a_comment_is_not_read(self):
         self.assertIsNone(sqlscan.next_text('SELECT a FROM t -- ORDER BY a LIMIT 3\n'))
 

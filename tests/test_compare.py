@@ -237,6 +237,8 @@ class Cuts(unittest.TestCase):
         ex = {self.EXACT: ('1,5\n2,6\n', '1,5\n2,6\n'), 'exact/queries/q01.sql': (sql, sql)}
         self.assertTrue(same('1,5\n2,6', '3,1\n4,2', sql, ex))
         self.assertFalse(same('1,5\n2,6', '3,1', sql, ex))
+        # The timed rows are checked by count and by their number of columns.
+        self.assertFalse(same('1,5\n2,6', '3,1\n4', sql, ex))
 
     def test_the_exact_pass_must_match(self):
         sql = 'SELECT u, COUNT(*) FROM t GROUP BY u FETCH FIRST 2 ROWS ONLY'

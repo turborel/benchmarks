@@ -251,7 +251,17 @@ TPROC-H driver turns each row into Tcl values inside its timer, and the
 Turborel driver does the same with its rows, so the two are alike there.
 In its Q15 the PostgreSQL driver stops the clock inside the callback of
 each row, so a Q15 that returns no rows reports the time of the query
-before it. The driver stays as upstream has it. After each timed set its
-logged texts run again untimed (benchmarks/tpch/hammerdb/unit.sh), and
-the rows check fails a set whose rows differ between the systems, so a
-Q15 that returned no rows fails its run.
+before it. The driver stays as upstream has it, but for the fork's patch
+that seeds each set and logs its texts. After each timed set its logged
+texts run again untimed (benchmarks/tpch/hammerdb/unit.sh), and the rows
+check fails a set whose rerun rows differ between the systems. That
+catches a Q15 text that returns no rows when run again. It does not
+prove the rows of the timed execution itself, which the driver does not
+keep.
+
+The suite's own runners keep the timed rows, and the rows check compares
+them. A query with a LIMIT and no ORDER BY, such as ClickBench's q17, may
+return any rows of that count, so its timed rows are checked only by
+their count, their status and their number of columns. Its answer is
+checked by the untimed pass that adds ORDER BY every output column
+(lib/sqlscan.py), whose rows must match exactly.

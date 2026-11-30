@@ -32,8 +32,9 @@ Values are compared exactly, with these rules.
   Text must be equal after trailing spaces are dropped, since a CHAR(n)
   value comes back padded to n and the standard compares such values as
   if the shorter were padded with spaces under a PAD SPACE collation
-  (ISO/IEC 9075-2:2023, 4.3.2). Every runner writes NULL as \\N and the
-  empty string as "", so the two differ. A timestamp with a zero fraction
+  (ISO/IEC 9075-2:2023, 4.3.2). Every runner writes NULL as \\N, a text of
+  backslashes then N with one backslash more, and the empty string as ""
+  (lib/csvnull.py), so no two of them read alike. A timestamp with a zero fraction
   is the same timestamp without one. A timestamp at midnight is the date it
   falls on, since some schemas keep the TPC-H dates in TIMESTAMP columns
   where others have DATE (HammerDB's schemas differ so by system).
@@ -46,9 +47,10 @@ crosses it, that is when the row past the cut has the last row's sort
 keys on both systems. The untimed rows pass gives that row
 (runN/next/rows, from lib/sqlscan.py's texts), and the row before an
 OFFSET window the same way for the ties at its start. A LIMIT with no
-ORDER BY may return any rows of that count, and its exact rows come from
-the untimed pass that adds ORDER BY every output column (runN/exact/rows),
-which must be there and match. A LIMIT that returned fewer rows cut
+ORDER BY may return any rows of that count, so its timed rows are checked
+only by their count, their status and their number of columns, and its
+answer is checked by the untimed pass that adds ORDER BY every output
+column (runN/exact/rows), which must be there and match exactly. A LIMIT that returned fewer rows cut
 nothing, and then every row must match. The sort
 keys and the LIMIT are found in NAME.sql of the queries directory beside
 the rows directory (the texts the run used), or else of QUERY_DIR. A
@@ -371,6 +373,8 @@ def judge(q, a, b):
         missing = [n for n in (tname, oname) if side_rows(n, 'exact', q) is None]
         if missing:
             return 'the LIMIT has no ORDER BY, and %s has no rows of the exact pass to check' % ' and '.join(missing), False
+        if len({len(r) for r in a + b}) > 1:
+            return 'the LIMIT has no ORDER BY, and the rows have different numbers of columns', False
     if j is None and (multiset or q_limit(q, len(a))):
         return None, 'same rows in an order the query leaves open%s' % (
             '' if multiset else ', rows tied at the LIMIT or OFFSET, or cut by a LIMIT with no ORDER BY, differ')
