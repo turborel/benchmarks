@@ -296,7 +296,7 @@ for rel in pairs:
     sa, sb = statuses(ta), statuses(ob)
     names = sorted({f[:-3] for f in os.listdir(ta) + os.listdir(ob) if f.endswith('.p1')} | set(sa) | set(sb))
     for q in names:
-        why = None
+        why, reorder = None, False
         st_a, st_b = sa.get(q, 'ok'), sb.get(q, 'ok')
         pa, pb = os.path.join(ta, q + '.p1'), os.path.join(ob, q + '.p1')
         if st_a != 'ok' or st_b != 'ok':
@@ -319,7 +319,7 @@ for rel in pairs:
                         reord += 1
                         continue
                     if multiset:
-                        badreord += 1
+                        reorder = True
                         why = 'the same rows in another order: ' + (j or 'the query has no ORDER BY but the rows differ under LIMIT')
                     elif j:
                         why += '; ' + j
@@ -331,6 +331,7 @@ for rel in pairs:
         else:
             print('%s DIFFERS: %s' % (q, why))
             bad += 1
+            badreord += reorder
 print('unexpected differences: %d, of them reorders the ORDER BY does not allow: %d; expected differences: %d; allowed reorders: %d'
       % (bad, badreord, exp, reord))
 sys.exit(1 if bad else 0)
