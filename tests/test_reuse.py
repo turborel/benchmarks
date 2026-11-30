@@ -77,6 +77,10 @@ class Reuse(unittest.TestCase):
         with open(os.path.join(d, 'plots', 'sf10', 'agg', 'results-compared.txt'), 'w') as f:
             f.write('no system beside the base has results, so no rows were compared\n')
         self.assertEqual(self.b.rows_check(d, [('olap', 0)]), 'not compared')
+        # An analytic plot that failed with the base and another system
+        # there fails the run, as its rows were never compared.
+        self.assertEqual(self.b.rows_check(d, [('olap', 1)], ['turborel', 'postgresql'], 'postgresql'), 'failed')
+        self.assertEqual(self.b.rows_check(d, [('olap', 1)], ['postgresql'], 'postgresql'), 'not compared')
 
     def test_the_hammerdb_checkout_must_be_at_the_pin(self):
         src = tempfile.mkdtemp()

@@ -825,11 +825,17 @@ def show(plan, units, run_dir):
 def public_log(path, run_dir):
     """A unit's log with the paths of the run, the work directory and the
     suite written as the run's files name them (lib/common.sh public_path),
-    so the kept log does not show where the machine keeps them."""
+    and the tool and source directories and the home directory as the
+    variables that name them, so the kept log does not show where the
+    machine keeps them. The longest path goes first, so a path inside
+    another takes its own name."""
     with open(path, errors='replace') as f:
         text = f.read()
-    for d, name in ((run_dir, 'results/%s' % os.path.basename(run_dir)), (WORK, 'work'), (ROOT, '.')):
-        text = text.replace(os.path.join(d, ''), name + '/')
+    names = [(run_dir, 'results/%s' % os.path.basename(run_dir)), (WORK, 'work'), (ROOT, '.')]
+    names += [(os.environ[v], '$' + v) for v in ('TURBOREL_BIN', 'TURBOREL_SRC', 'HAMMERDB', 'HAMMERDB_SRC', 'HOME') if os.environ.get(v, '').strip('/')]
+    for d, name in sorted(names, key=lambda x: -len(x[0].rstrip('/'))):
+        d = d.rstrip('/')
+        text = re.sub(re.escape(d) + r'(?![\w.-])', lambda _m: name, text)
     with open(path, 'w') as f:
         f.write(text)
 
@@ -921,14 +927,16 @@ def run(plan, run_id, resume):
     write_settings(plan, run_dir, m['host_label'], m['version_label'])
     save_manifest(run_dir, m)
     # The rows check (plot/compare.py, inside the plots) decides whether the
-    # run is done, so a run whose rows differ never stands as done.
+    # run is done, so a run whose rows differ, or were never compared for
+    # a failed plot, never stands as done.
     rc = plot(run_id, fail=False)
-    m['rows_check'] = rows_check(run_dir, rc)
+    m['rows_check'] = rows_check(run_dir, rc, list(m['systems']), plan['raw'].get('base'))
     m['status'] = 'failed' if m['rows_check'] == 'failed' else 'done'
     m['finished_utc'] = stamp()
     save_manifest(run_dir, m)
     if m['status'] == 'failed':
-        die('run %s failed its rows check; see results/%s/plots/*/results-compared.txt' % (run_id, run_id))
+        die('run %s failed its rows check, as rows differ or an analytic plot failed before comparing them; '
+            'see above and results/%s/plots/*/results-compared.txt' % (run_id, run_id))
     print('run %s done; results/%s' % (run_id, run_id))
     if any(r for _, r in rc):
         die('the plots of %s failed; see above' % run_id)
@@ -936,12 +944,15 @@ def run(plan, run_id, resume):
 
 # --- plot ------------------------------------------------------------------------
 
-def rows_check(run_dir, rc):
+def rows_check(run_dir, rc, systems=(), base=None):
     """The rows check of a run, from its plots' (kind, exit code) list:
-    failed when a plot found rows that differ (exit 3), passed when every
-    analytic plot compared rows, and otherwise not compared, as for a
-    baseline or a benchmark without rows."""
+    failed when a plot found rows that differ (exit 3), or when an analytic
+    plot failed otherwise while the base and another system are there to
+    compare, passed when every analytic plot compared rows, and otherwise
+    not compared, as for a baseline or a benchmark without rows."""
     if any(r == 3 for _, r in rc):
+        return 'failed'
+    if base in systems and len(systems) > 1 and any(k == 'olap' and r != 0 for k, r in rc):
         return 'failed'
     if not any(k == 'olap' and r == 0 for k, r in rc):
         return 'not compared'

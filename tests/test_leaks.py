@@ -3,6 +3,7 @@ command line loses the parameters that name the machine, the run's
 manifest keeps no private path, and mon.sh's manifest.txt, written on this
 machine for a made-up system, holds neither."""
 import importlib.machinery, json, os, shutil, socket, subprocess, sys, tempfile, unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -49,6 +50,16 @@ class UnitLog(unittest.TestCase):
             f.write('see %s/raw/x/client.log, data %s/data/y, %s/lib/x.sh\n' % (run_dir, b.WORK, b.ROOT))
         b.public_log(p, run_dir)
         self.assertEqual(open(p).read(), 'see results/r1/raw/x/client.log, data work/data/y, ./lib/x.sh\n')
+        # A failure names the tool and source directories by their variables.
+        env = dict(HOME=os.path.join(d, 'home'), TURBOREL_BIN=os.path.join(d, 'home', 'bin', 'tr'), TURBOREL_SRC=os.path.join(d, 'src', 'turborel'),
+                   HAMMERDB=os.path.join(d, 'home', 'HammerDB'), HAMMERDB_SRC=os.path.join(d, 'home', 'HammerDB-src'))
+        with open(p, 'w') as f:
+            f.write('%(TURBOREL_BIN)s/turboreld is older than abc, the HEAD of TURBOREL_SRC %(TURBOREL_SRC)s\n'
+                    'no driver %(HAMMERDB_SRC)s/src/x.tcl, nor %(HAMMERDB)s/hammerdbcli, in %(HOME)s/.cache\n' % env)
+        with mock.patch.dict(os.environ, env):
+            b.public_log(p, run_dir)
+        self.assertEqual(open(p).read(), '$TURBOREL_BIN/turboreld is older than abc, the HEAD of TURBOREL_SRC $TURBOREL_SRC\n'
+                                         'no driver $HAMMERDB_SRC/src/x.tcl, nor $HAMMERDB/hammerdbcli, in $HOME/.cache\n')
         shutil.rmtree(d, ignore_errors=True)
 
     def test_log_lines_show_public_paths(self):
