@@ -20,10 +20,13 @@ The systems are the run's labels, in the order given, which is the order
 of the legends and of the columns of every table. A label is its adapter's
 name unless --adapters names its adapter. Each one's display name, colour
 and point shape come from its adapter's meta.toml under BENCH_SYSTEMS_DIR
-(the suite's systems directory by default). Two labels of one adapter, as
-two versions of one system, are told apart by their versions in the
-legends, by the label too when the versions are the same, and the second
-takes a lighter shade of the colour. STEP is the step of the sysbench
+(the suite's systems directory by default). Labels of one adapter, as
+versions of one system, are told apart by their versions in the legends,
+by the label too when the versions are the same, and by a ramp of shades,
+points and dashes (plot/ramp.py, RULES.md D6). The newest version, by its
+version number and else by the order given, keeps the system's colour,
+point and solid line, and each older one steps away in lightness, each
+shade readable on white and apart from the others. STEP is the step of the sysbench
 over-time plot (10 s), T its thread count (64, or the most there are) and
 W its workloads (read-write and write-only, or every workload when neither
 was run).
@@ -40,6 +43,10 @@ base or every other system lacks results, no relative numbers are made,
 which is said and is not a failure.
 """
 import argparse, glob, math, os, re, statistics as st, sys, tomllib
+# The ramp of versions lies beside this file, which python3 -I leaves off
+# the path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ramp  # noqa: E402
 
 ap = argparse.ArgumentParser(usage=__doc__.split('\n\n')[1])
 ap.add_argument('kind', choices=('sysbench', 'tpcc', 'olap'))
@@ -104,19 +111,6 @@ ADAPTER = dict(x.split('=', 1) for x in A.adapters.split() if '=' in x)
 SIBLINGS = {s: [x for x in ALL if ADAPTER.get(x, x) == ADAPTER.get(s, s)] for s in ALL}
 
 
-def shaded(sysn):
-    """The meta of a label, its adapter's, with the colour mixed with more
-    white for each label of the same adapter before it, so two versions of
-    one system are drawn apart."""
-    m = dict(meta(ADAPTER.get(sysn, sysn)))
-    k, n = SIBLINGS[sysn].index(sysn), len(SIBLINGS[sysn])
-    if k:
-        m['colour'] = mix(m['colour'], 0.45 * k / (n - 1))
-        m['light'] = mix(m['colour'], 0.5)
-        m.pop('tints', None)
-    return m
-
-
 def mix(c, w):
     """The colour c mixed with white, w the share of white."""
     r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
@@ -132,13 +126,47 @@ def lum(c):
     return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
 
 
-META = {s: shaded(s) for s in ALL}
+META = {s: dict(meta(ADAPTER.get(s, s))) for s in ALL}
+STYLED = []
+
+
+def version_key(sysn):
+    """A label's place among the versions of its system, by the version
+    its runs report, and by the order given when they report none."""
+    m = re.search(r'\d+(\.\d+)+', next(iter(sorted(versions.get(sysn, ()))), ''))
+    return (tuple(int(x) for x in m.group(0).split('.')) if m else (), ALL.index(sysn))
+
+
+def style():
+    """Each label's colour, outline, light tint, tints, point and dash, by
+    the ramp of its system's versions (plot/ramp.py), once the runs and
+    their versions are read."""
+    if STYLED:
+        return
+    adapters = list(dict.fromkeys(ADAPTER.get(s, s) for s in ALL))
+    brand = {a: meta(a) for a in adapters}
+    for a in adapters:
+        labels = sorted((s for s in ALL if ADAPTER.get(s, s) == a), key=version_key)
+        others = [brand[o]['colour'] for o in adapters if o != a]
+        taken = [SHAPES[brand[o]['shape']] for o in adapters if o != a]
+        try:
+            sh = ramp.shades(brand[a]['colour'], len(labels), others)
+            pts, dts = ramp.marks(len(labels), SHAPES[brand[a]['shape']], taken)
+        except ValueError as e:
+            sys.exit('aggregate.py: %s' % e)
+        for i, s in enumerate(labels):
+            x, newest = META[s], i == len(labels) - 1
+            x.update(colour=sh[i], outline=ramp.outlined(sh[i], brand[a].get('outline', '')), pt=pts[i], dt=dts[i])
+            if not newest:
+                x['light'] = ramp.toward_white(sh[i], 0.5)
+                x['tints'] = ramp.tints(sh[i])
+    STYLED.append(True)
 
 
 def tints(sysn):
     """Tints of a system's colour, lightest first, the last the colour itself."""
-    m = META[sysn]
-    return m.get('tints') or [mix(m['colour'], w) for w in (0.75, 0.5, 0.25, 0.0)]
+    style()
+    return ramp.tints(META[sysn]['colour'], META[sysn].get('tints'))
 
 
 def kv(p):
@@ -281,17 +309,19 @@ def system_lines(have, rel, nt=0):
     """The systems for the plot scripts. NS of them, SK their keys, SL their
     legend names, SN their display names, SC, SL2 and SOL their colour, light tint and outline (empty
     for none), SPT and SPS their point type and size, SEB the colour of their
-    error bars. Line style 100+j is system j's line, 120+j its dashed line.
+    error bars. Line style 100+j is system j's line, in its version's dash
+    pattern, and 120+j its dashed line.
     NO systems have an outline, OI their places in SK.
     NR systems are relative to the base, RI their places in SK, BASEI the
     base's place (0 when it has no results). RSH holds the bar colours of the
     grouped relative bars, nt of them for each relative system."""
+    style()
     m = [META[s] for s in have]
     out = 'NS = %d\nNR = %d\nBOTH = %d\n' % (len(have), len(rel), 1 if rel else 0)
     out += gparray('SK', have) + gparray('SL', [legend(s) for s in have]) + gparray('SN', [name(s) for s in have])
     out += gparray('SC', [x['colour'] for x in m]) + gparray('SL2', [x.get('light') or mix(x['colour'], 0.5) for x in m])
     out += gparray('SOL', [x.get('outline', '') for x in m])
-    out += gpnums('SPT', [SHAPES[x['shape']] for x in m]) + gpnums('SPS', [float(x.get('point_size', 0.6)) for x in m])
+    out += gpnums('SPT', [x['pt'] for x in m]) + gpnums('SPS', [float(x.get('point_size', 0.6)) for x in m])
     out += gparray('SEB', ['#999999' if lum(x['colour']) < 0.05 else EDGE for x in m])
     out += gpnums('RI', [have.index(s) + 1 for s in rel], 1)
     oi = [j for j, x in enumerate(m, 1) if x.get('outline')]
@@ -307,8 +337,8 @@ def system_lines(have, rel, nt=0):
             sh += [t[max(len(t) - nt + k, 0)] for k in range(nt)]
         out += gparray('RSH', sh)
     for j, x in enumerate(m, 1):
-        pt, ps = SHAPES[x['shape']], float(x.get('point_size', 0.6))
-        out += 'set style line %d lc rgb "%s" lw 2 pt %d ps %g\n' % (100 + j, x['colour'], pt, ps)
+        pt, ps = x['pt'], float(x.get('point_size', 0.6))
+        out += 'set style line %d lc rgb "%s" lw 2 dt %s pt %d ps %g\n' % (100 + j, x['colour'], x['dt'], pt, ps)
         out += 'set style line %d lc rgb "%s" lw 2 dt 2 pt %d ps %g\n' % (120 + j, x['colour'], pt, ps)
     return out
 

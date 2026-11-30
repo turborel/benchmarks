@@ -214,7 +214,22 @@ Every plot follows the plot spec, in one gnuplot style. Plots and
 aggregates take any number of systems. A relative plot divides by the
 base system the plan names, drawn as the dashed grey line at 1.00, and
 higher is better for the other systems. Every bar or point is the median
-of the runs, with the spread from min to max.
+of the runs, with the spread from min to max, and a title names the error
+bars only when there is a spread to draw. A note inside a panel stays
+inside it.
+
+Versions of one system in one plot read apart in colour and in grey
+(plot/ramp.py). The newest, by its version number, keeps the system's
+own colour, point shape and solid line. Each older version steps away in
+OKLab lightness, lighter for a dark colour and darker for a light one
+(relative luminance under or over 0.179), with a small hue turn a step
+from three versions on, and takes a point shape no other system in the
+plot has and a dash pattern of its own. Two shades of one system are at
+least 0.08 apart in OKLab, four just noticeable differences, and every
+shade is at least 0.12 from each other system's colour. A shade under
+3:1 against white takes the dark outline a light colour gets, and the
+tints of the grouped bars are made from each version's shade. A ramp
+that cannot keep these fails the plots.
 
 #### D7. Results stay on the machine, and name no machine
 

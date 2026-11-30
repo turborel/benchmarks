@@ -125,6 +125,11 @@ a run for that run's own base or a label as the comparison shows it, and
 the first run's base by default. The rows check runs again over the
 comparison.
 
+The versions of one system read apart in every plot, in colour and in
+grey. The newest version keeps the system's own colour, point and solid
+line, and each older one takes a lighter or darker shade of it, its own
+point and its own dash, and the legends name each version (RULES.md D6).
+
 Runs are compared only when they measured alike, by the check a reuse
 makes (RULES.md D11). Each must have finished, and all must have run the
 same benchmark with the same parameters, on the same host label and CPU

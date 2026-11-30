@@ -83,6 +83,22 @@ class Compare(unittest.TestCase):
             self.b.compare(['a', 'b'], None, 'cmp')
         self.assertIn('results/cmp exists', str(e.exception))
 
+    @unittest.skipUnless(shutil.which('gnuplot'), 'no gnuplot to draw the plots')
+    def test_three_versions_read_apart(self):
+        # Given out of order, the newest by its version keeps the colour.
+        for rid, v in (('c', '0.3.0'), ('a', '0.1.0'), ('b', '0.2.0')):
+            self.made_run(rid, {'turborel': ('turborel', v)}, 'turborel')
+        self.b.compare(['c', 'a', 'b'], 'a', 'cmp')
+        labels = open(os.path.join(self.b.RESULTS, 'cmp', 'plots', 'sf1', 'agg', 'labels.gp')).read()
+        self.assertIn('array SL[3] = ["Turborel 0.3.0", "Turborel 0.1.0", "Turborel 0.2.0"]', labels)
+        sc = [x.split('"')[1] for x in labels.split('array SC[3] = [')[1].split(']')[0].split(', ')]
+        self.assertEqual(sc[0], self.b.meta('turborel')['colour'])
+        self.assertEqual(len(set(sc)), 3)
+        pts = labels.split('array SPT[3] = [')[1].split(']')[0].split(', ')
+        self.assertEqual((pts[0], len(set(pts))), ('7', 3))
+        self.assertIn('set style line 101 lc rgb "%s" lw 2 dt 1 ' % sc[0], labels)
+        self.assertTrue(os.path.exists(os.path.join(self.b.RESULTS, 'cmp', 'plots', 'sf1', 'relative.png')))
+
     def test_rows_that_differ_fail_the_comparison(self):
         self.two_versions(rows_b='8')
         with self.assertRaises(SystemExit) as e:
