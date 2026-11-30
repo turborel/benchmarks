@@ -14,3 +14,15 @@ Each load writes the size of its data directory to load/SYSTEM-DATASET/size.txt
 in the run's results. Set each system's size against its cache, the buffer pool
 or the page cache vmstat shows after the warm-up. Where a dataset is larger than
 a system's cache, the rest was read from the OS cache or the drive."""
+
+[[notes]]
+topic = "schema"
+text = """
+Each system loads ClickBench's hits table with its own types for the same
+columns. Every column is NOT NULL on both. The columns ClickHouse keeps as
+Int64 are BIGINT on Turborel too, but for five. WatchID, UserID, FUniqID,
+RefererHash and URLHash hold random 64-bit ids and hashes of up to 19
+digits, and Turborel's BIGINT is NUMERIC(18, 0) by design, as its manual's
+appendix of implementation-defined values says. The standard lets BIGINT's
+precision be the implementation's (ISO/IEC 9075-2:2023 6.1 SR30). Those five
+are NUMERIC(19) NOT NULL on Turborel, which holds every 64-bit value."""

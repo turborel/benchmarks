@@ -85,6 +85,11 @@ parameters come from the plan's `seed_base`, so every system runs the
 same parameters set by set and a check unit proves it, and neither
 system's driver carries TPC-H's row limits, so both return every row.
 
+Each system's schema keeps the columns and constraints of the benchmark
+and uses that system's types. In ClickBench the five columns of 64-bit ids
+and hashes are NUMERIC(19) on Turborel, whose BIGINT is NUMERIC(18, 0) by
+design, and Int64 on ClickHouse. Each run's SETTINGS.md says so.
+
 The TPC-C and TPC-H results derive from the TPC-C and TPC-H
 specifications. They are not audited and are not comparable with
 published TPC results. Each run's SETTINGS.md and manifest say so.

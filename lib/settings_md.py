@@ -3,7 +3,7 @@
 Each system's config files of the benchmark become one table, a row for
 each setting, read from the comments that give its default, its reason
 and its source. A row whose value is its default says kept. Then come the
-notes by topic (huge pages, checkpoints, query memory, caches), the
+notes by topic (huge pages, checkpoints, query memory, caches, schema), the
 benchmark's paragraph first and each system's after it, then the table of
 connection and session settings, then the sources each system names.
 
@@ -17,8 +17,8 @@ import os
 import re
 import tomllib
 
-TOPICS = ['huge_pages', 'checkpoints', 'query_memory', 'caches']
-TITLES = {'huge_pages': 'Huge pages', 'checkpoints': 'Checkpoints', 'query_memory': 'Query memory', 'caches': 'Caches'}
+TOPICS = ['huge_pages', 'checkpoints', 'query_memory', 'caches', 'schema']
+TITLES = {'huge_pages': 'Huge pages', 'checkpoints': 'Checkpoints', 'query_memory': 'Query memory', 'caches': 'Caches', 'schema': 'Schema'}
 
 
 def human(k, v):
