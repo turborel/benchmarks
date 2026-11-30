@@ -80,9 +80,9 @@ sys_versions() {
   c=$(sys_commit)
   echo "commit (from TURBOREL_SRC): ${c:-unknown}"
   [ -n "$c" ] && echo "source tree clean (from TURBOREL_SRC): $([ -z "$(git -C "$TURBOREL_SRC" status --porcelain 2>/dev/null)" ] && echo yes || echo no)"
-  case "$exe" in */target/release/*) echo "profile (from the binary's path): release";; */target/*/*) echo "profile (from the binary's path): $(basename "$(dirname "$exe")")";; esac
+  case "$exe" in */target/release/*) echo "profile (from the binary's path): release";; */target/*/*) echo "profile (from the binary's path): $(basename "$(dirname "$exe")")";; *) echo "profile: unknown, the binary's path does not say";; esac
   echo "rustc (from TURBOREL_SRC's rust-toolchain.toml): $(sed -n 's/^channel = "\(.*\)"/\1/p' "$TURBOREL_SRC/rust-toolchain.toml" 2>/dev/null)"
-  echo "allocator (from TURBOREL_SRC, the binary does not say): ${TURBOREL_ALLOCATOR:-the default of turboreld/Cargo.toml's features}"
+  echo "allocator (from TURBOREL_SRC, the binary does not say): ${TURBOREL_ALLOCATOR:-the default features of turboreld/Cargo.toml}"
   echo "label: Turborel $("$exe" --version | awk '{print $2}')${c:+ (${c:0:7})}"
 }
 
