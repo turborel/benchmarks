@@ -1,6 +1,6 @@
 -- HammerDB's TPROC-H keys and indexes for PostgreSQL, made after the load,
 -- verbatim from CreateIndexes in src/postgresql/pgolap.tcl of the pinned
--- fork (dda274f), the branch without Greenplum.
+-- fork (dda274fead4816dffde8b8aa419598e9d93168fe), the branch without Greenplum.
 set role tpch;
 ALTER TABLE REGION ADD CONSTRAINT REGION_PK PRIMARY KEY (R_REGIONKEY);
 ALTER TABLE NATION ADD CONSTRAINT NATION_PK PRIMARY KEY (N_NATIONKEY);

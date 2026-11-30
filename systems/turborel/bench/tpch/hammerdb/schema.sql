@@ -1,5 +1,5 @@
 -- HammerDB's TPROC-H tables for Turborel, verbatim from CreateTables in
--- src/turborel/trelolap.tcl of the pinned fork (dda274f). Its statistics step
+-- src/turborel/trelolap.tcl of the pinned fork (dda274fead4816dffde8b8aa419598e9d93168fe). Its statistics step
 -- makes no statement, as the server's maintenance gathers them.
 CREATE TABLE REGION (R_REGIONKEY INTEGER NOT NULL, R_NAME CHAR(25), R_COMMENT VARCHAR(152), CONSTRAINT REGION_PK PRIMARY KEY (R_REGIONKEY));
 CREATE TABLE NATION (N_NATIONKEY INTEGER NOT NULL, N_NAME CHAR(25), N_REGIONKEY INTEGER, N_COMMENT VARCHAR(152), CONSTRAINT NATION_PK PRIMARY KEY (N_NATIONKEY));

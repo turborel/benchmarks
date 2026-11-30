@@ -15,4 +15,6 @@ cargo build --release --locked -p turboreld -p turborel-cli
 echo "export TURBOREL_BIN=\$HOME/turborel/target/release TURBOREL_SRC=\$HOME/turborel"
 STEPS
 }
-if [ "${2:-}" = --run ]; then steps | bash -euo pipefail; else steps; fi
+# The steps run from an argument, not a pipe, so no step reads the rest of
+# them as its input.
+if [ "${2:-}" = --run ]; then bash -euo pipefail -c "$(steps)"; else steps; fi

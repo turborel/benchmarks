@@ -18,7 +18,9 @@ stays on the machine that ran it.
 
 ## Requirements
 
-- Linux, with bash, Python 3.11 or later, gnuplot and sysstat.
+- Linux, with bash, Python 3.11 or later, gnuplot and sysstat. On Ubuntu
+  `sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git build-essential python3 gnuplot-nox sysstat bc tcl procps iproute2 util-linux curl`
+  installs every tool the runner checks for, and `export TCLSH=/usr/bin/tclsh8.6` names the Tcl shell.
 - The systems a plan names, at the versions it names. `./bench install`
   prints the steps for each.
 - The sysbench and HammerDB forks with the Turborel drivers, at the

@@ -14,9 +14,7 @@ driver_check = "turborel - "
 [hammerdb]
 # HammerDB 6.1 with TPROC-C and TPROC-H drivers for Turborel over its native
 # protocol, the Tcl client turborel-1.0.tm in its modules directory, and the
-# seed and log hook of the TPROC-H drivers (RULES.md D5). This commit must
-# be on the fork's master before a run, as it was not yet when it was
-# pinned.
+# seed and log hook of the TPROC-H drivers (RULES.md D5).
 repo = "https://github.com/turborel/HammerDB"
 commit = "dda274fead4816dffde8b8aa419598e9d93168fe"
 env = "HAMMERDB"
@@ -44,6 +42,13 @@ path = "clickhouse/queries.sql"
 files = "benchmarks/clickbench/queries/clickhouse"
 sha256 = "a7d6673357348ee9680443216b6f26f30d1dce9f313b419d38502417b2c2a219"
 
+[clickhouse-tgz]
+# The static ClickHouse build the plans run, from the project's package
+# site. systems/clickhouse/install.sh checks its SHA-256 before it unpacks
+# it. The package site's own .sha512 for it agrees.
+version = "26.10.12.13"
+url = "https://packages.clickhouse.com/tgz/stable/clickhouse-common-static-26.10.12.13-amd64.tgz"
+sha256 = "c1e318fa19e64a67fc9124477269302ba2b1f67018c2551f421fec56aacabf5a"
 [tpch-data]
 # The checksum gen.sh gives each scale factor's dbgen data, the SHA-256 of
 # each table's SHA-256 with the table's chunks read in order, at the

@@ -1,5 +1,5 @@
 -- HammerDB's TPROC-H tables for PostgreSQL, verbatim from CreateTables in
--- src/postgresql/pgolap.tcl of the pinned fork (dda274f), the branch without
+-- src/postgresql/pgolap.tcl of the pinned fork (dda274fead4816dffde8b8aa419598e9d93168fe), the branch without
 -- Greenplum. Owned by HammerDB's user tpch, as its build makes them.
 set role tpch;
 CREATE TABLE ORDERS (O_ORDERDATE TIMESTAMP, O_ORDERKEY NUMERIC NOT NULL, O_CUSTKEY NUMERIC NOT NULL, O_ORDERPRIORITY CHAR(15), O_SHIPPRIORITY NUMERIC, O_CLERK CHAR(15), O_ORDERSTATUS CHAR(1), O_TOTALPRICE NUMERIC, O_COMMENT VARCHAR(79));

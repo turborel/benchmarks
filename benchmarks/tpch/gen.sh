@@ -23,7 +23,7 @@ if [ ! -x "$K/dbgen/dbgen" ]; then
   rm -rf "$K"; git clone -q "$REPO" "$K"
   git -C "$K" checkout -q "$COMMIT"
   # dbgen's build names a target dialect, which changes only qgen, not the data.
-  make -s -C "$K/dbgen" MACHINE=LINUX DATABASE=POSTGRESQL CC=gcc > /dev/null  # system-name-ok
+  make -s -j"$(nproc)" -C "$K/dbgen" MACHINE=LINUX DATABASE=POSTGRESQL CC=gcc > /dev/null  # system-name-ok
 fi
 rm -rf "$OUT"; mkdir -p "$OUT"; cd "$OUT"
 N=$(cpu_expand "$CLIENT_CPUS" | wc -l)

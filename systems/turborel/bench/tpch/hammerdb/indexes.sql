@@ -1,5 +1,5 @@
 -- HammerDB's TPROC-H indexes for Turborel, made after the load, verbatim
--- from CreateIndexes in src/turborel/trelolap.tcl of the pinned fork (dda274f).
+-- from CreateIndexes in src/turborel/trelolap.tcl of the pinned fork (dda274fead4816dffde8b8aa419598e9d93168fe).
 CREATE INDEX LINEITEM_PART_SUPP_FKIDX ON LINEITEM (L_PARTKEY, L_SUPPKEY);
 CREATE INDEX ORDER_CUSTOMER_FKIDX ON ORDERS (O_CUSTKEY);
 CREATE INDEX PARTSUPP_SUPPLIER_FKIDX ON PARTSUPP (PS_SUPPKEY);
