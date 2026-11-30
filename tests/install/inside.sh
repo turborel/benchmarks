@@ -25,7 +25,6 @@ export PG_BIN=/usr/lib/postgresql/${PG%%.*}/bin CLICKHOUSE=/opt/ch/clickhouse-co
 step "dbgen SF1" nice -n 19 bash benchmarks/tpch/gen.sh 1
 "$CLICKHOUSE" --version; "$PG_BIN/postgres" --version; "$SYSBENCH" --version
 # Every plan is ready but for Turborel, whose binaries are built from its
-# own checkout, not installed here.
-for b in sysbench tpcc tpch tpch-hammerdb clickbench; do
-  echo "=== check $b"; ./bench check "runs/smoke/$b.toml" | grep -v '^problem: turborel: '
-done
+# own checkout, not installed here, so its problems alone are left out.
+ready() { ! ./bench check "runs/smoke/$1.toml" | grep '^problem: ' | grep -v '^problem: turborel: '; }
+for b in sysbench tpcc tpch tpch-hammerdb clickbench; do step "check $b" ready "$b"; done
