@@ -1,0 +1,50 @@
+# Turborel for sysbench OLTP. Fully durable. Each setting gives the default, then why,
+# by the same rule as the PostgreSQL config of this benchmark.
+
+[SERVER]
+# Default 100. The same as the other system's max_connections.
+MAX_CONNECTIONS = 300
+# SERVER.WORKERS stays at its default, four per processor, so 32 statements
+# run at once on the 8 server cores. Each unit records it in its manifest.
+
+[STORAGE]
+# Default 128 MiB. The buffer pool, the same size as PostgreSQL's
+# shared_buffers in this benchmark. It is ordinary memory, not huge pages;
+# Turborel does not use huge pages. Turborel also reads through the OS
+# cache, as PostgreSQL does.
+POOL_BYTES = 34359738368
+# Default 4 GiB. Planner only. What the OS cache holds beyond the pool,
+# effective_cache_size (90 GB) less the pool.
+SYSTEM_CACHE_BYTES = 62277025792
+
+[MEMORY]
+# Default 1 GiB. All the pool, work areas and caches may reserve. The 32 GiB
+# pool and 16 GiB more, which holds a full work area of 256 MiB for each of
+# the 32 statements SERVER.WORKERS lets run at once, twice over.
+BUDGET_BYTES = 51539607552
+# Default 256 MiB. Kept. Both systems keep their default query memory in the
+# OLTP benchmarks, as PostgreSQL keeps work_mem at 4MB and hash_mem_multiplier at 2.0.
+WORK_BYTES = 268435456
+
+[EXECUTOR]
+# Default 0, as many threads as the workers. 1 keeps each statement on its own
+# thread, as max_parallel_workers_per_gather = 0 does.
+DEGREE = 1
+
+[CHECKPOINT]
+# Defaults 1 GiB and 4,000,000. One rule for both systems, a checkpoint every
+# half timed window by time, so every 45 s of the 90 s thread steps.
+# Turborel has no time trigger, so its two count triggers are set so high
+# they never fire. The side file counts each page once, so it stays below
+# the size of the data file, far under 1 TiB, and 10^12 row changes would
+# take days. The adapter's checkpoint pacer sets AFTER_CHANGES to 1 with SET DATABASE every
+# 45 s, so the next commit takes a checkpoint, and then sets it back. Each
+# unit counts the checkpoint_taken diagnostics in every timed window.
+AFTER_BYTES = 1099511627776
+AFTER_CHANGES = 1_000_000_000_000
+
+[LOG]
+# The defaults, kept on purpose. Each commit waits for its log record to be
+# synced by fdatasync, as synchronous_commit = on with wal_sync_method = fdatasync.
+COMMIT_SYNC = "ON"
+DURABILITY = "DATA"

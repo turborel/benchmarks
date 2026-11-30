@@ -1,0 +1,5 @@
+# Turborel's ClickBench hooks. Its importer reads RFC 4180 CSV, so the load
+# converts hits.tsv into CSV parts first (tsv2csv.c), six importers at once.
+DB=CB
+CB_FORMAT=csv
+CB_TABLE=HITS

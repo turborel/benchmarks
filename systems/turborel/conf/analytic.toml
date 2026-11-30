@@ -1,0 +1,42 @@
+# Turborel for TPC-H and ClickBench against ClickHouse. Fully durable. Each
+# setting gives the default, then why, by the same rule as ClickHouse's config.
+
+# SERVER.WORKERS stays at its default, four per processor, so 32 statements
+# run at once on the 8 server cores. Each unit records it in its manifest.
+
+[MEMORY]
+# Default 1 GiB. ClickHouse may use 0.9 of RAM (max_server_memory_usage_to_ram_ratio,
+# its default), about 112 GiB, with no limit per query. The same 112 GiB here.
+BUDGET_BYTES = 120259084288
+# Default 256 MiB. ClickHouse spills a grouping, sort or join at half the
+# memory it may use (max_bytes_ratio_before_external_* = 0.5). A Turborel
+# operator spills past this, and past half the free budget as it starts.
+WORK_BYTES = 60129542144
+
+[STORAGE]
+# Default 128 MiB. ClickHouse caches table data only in the OS page cache,
+# which holds the whole dataset after the warm-up pass. Turborel reads every
+# page through its pool, so the pool is the counterpart. It holds the hot
+# columns and the OS cache keeps the rest, as it does for ClickHouse. It is
+# ordinary memory, not huge pages; Turborel does not use huge pages.
+POOL_BYTES = 51539607552
+# Default 4 GiB. Planner only. The OS cache beyond the pool.
+SYSTEM_CACHE_BYTES = 68719476736
+
+# EXECUTOR.DEGREE and EXECUTOR.WORKERS stay 0, their defaults. 8 threads on the
+# 8 pinned cores, as max_threads = 8.
+
+[CHECKPOINT]
+# Defaults 1 GiB and 4,000,000. Checkpoints do not matter in the timed
+# passes, as the queries write nothing. A 100M-row load would checkpoint
+# dozens of times, and ClickHouse has no log to checkpoint, so these keep
+# checkpoints far apart while loading. Load times only.
+AFTER_BYTES = 17179869184
+AFTER_CHANGES = 64_000_000
+
+[LOG]
+# The defaults, kept on purpose. Commits are synced, as the ClickHouse tables
+# fsync each inserted and merged part (fsync_after_insert, fsync_part_directory,
+# min_rows_to_fsync_after_merge, set on each table).
+COMMIT_SYNC = "ON"
+DURABILITY = "DATA"

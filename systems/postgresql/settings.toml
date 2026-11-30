@@ -1,0 +1,111 @@
+# PostgreSQL's part of each run's SETTINGS.md.
+
+[[notes]]
+topic = "huge_pages"
+text = """
+PostgreSQL runs with huge_pages = on. Before PostgreSQL starts, its adapter asks
+it how many 2 MB pages its shared memory takes (`postgres -C
+shared_memory_size_in_huge_pages` with the config), reserves that many in
+vm.nr_hugepages, and gives them back after the server stops. The number is
+shared_buffers plus about 3 percent for the rest of PostgreSQL's shared memory,
+such as the WAL buffers and the lock tables [docs-kernel]. Reserving huge pages
+needs root, so the suite runs as root. PostgreSQL then fails to start rather than
+run without them."""
+
+[[notes]]
+topic = "checkpoints"
+benchmarks = ["oltp"]
+text = """
+PostgreSQL does this with its own time trigger, checkpoint_timeout in its config,
+with checkpoint_completion_target kept at 0.9. max_wal_size is large enough that
+the time trigger alone fires, as its line in the config works out.
+checkpoint_warning equals checkpoint_timeout, so a checkpoint forced by WAL would
+also be logged as a warning. Its log_checkpoints lines give the count, and the
+number begun by the WAL size trigger, which the rule expects to be 0."""
+
+[[notes]]
+topic = "query_memory"
+benchmarks = ["oltp"]
+text = "PostgreSQL keeps work_mem at 4MB and hash_mem_multiplier at 2.0."
+
+[[connection]]
+setting = "listen_addresses"
+default = "localhost"
+here = "127.0.0.1"
+why = "TCP on the loopback address only, as every client runs on the same machine [docs-connection]"
+
+[[connection]]
+setting = "port"
+default = "5432"
+here = "PG_PORT, {port}"
+why = "Set by the adapter with -c port, away from a packaged server [docs-connection]"
+
+[[connection]]
+setting = "unix_socket_directories"
+default = "/var/run/postgresql in the PGDG packages"
+here = "work/run/pg"
+why = "Set by the adapter with -c unix_socket_directories. The suite's own psql connects here [docs-connection]"
+
+[[connection]]
+setting = "logging_collector"
+default = "off"
+here = "kept"
+why = "The server log goes to work/logs/pg.log through pg_ctl -l, where the log_checkpoints lines are read [docs-logging]"
+
+[[connection]]
+setting = "authentication (initdb --auth)"
+default = "trust"
+here = "kept"
+why = "initdb --auth=trust. A client of this machine is not asked for a password [docs-auth-trust]"
+
+[[connection]]
+setting = "encoding and locale (initdb)"
+default = "from the environment"
+here = "UTF8 and C"
+why = "initdb -E UTF8 --locale=C, the same on every machine"
+
+[[connection]]
+setting = "statement_timeout, lock_timeout, idle_in_transaction_session_timeout"
+default = "0, 0 and 0"
+here = "kept"
+why = "No limit [docs-client]"
+
+[[client]]
+benchmarks = ["sysbench"]
+client = "sysbench"
+setting = "--db-driver, host and port"
+default = "none"
+here = "pgsql at 127.0.0.1 and PG_PORT"
+why = "The adapter's sb_conn. Over TCP on the loopback address"
+
+[[client]]
+benchmarks = ["sysbench"]
+client = "sysbench"
+setting = "--pgsql-user, --pgsql-password, --pgsql-db"
+default = "sbtest, none and sbtest"
+here = "sbtest, sbtest and sbtest"
+why = "The adapter's sb_conn. Its sb_init makes the role and database before the load"
+
+[[client]]
+benchmarks = ["tpcc", "tproch"]
+client = "HammerDB"
+setting = "pg_host and pg_port"
+default = "localhost and the default port"
+here = "127.0.0.1 and PG_PORT"
+why = "The adapter's hdb_conn. Over TCP on the loopback address"
+
+[[client]]
+benchmarks = ["tpcc"]
+client = "HammerDB"
+setting = "pg_storedprocs"
+default = "false"
+here = "true"
+why = "The adapter's hdb_extra. PostgreSQL runs HammerDB's stored procedures [hammerdb-tprocc]"
+
+[[client]]
+benchmarks = ["tproch"]
+client = "HammerDB"
+setting = "pg_degree_of_parallel"
+default = "2"
+here = "SERVER_CPUS less one"
+why = "The adapter's hdb_extra. The session's max_parallel_workers_per_gather, the same as the config on 8 server cores [hammerdb-tproch]"

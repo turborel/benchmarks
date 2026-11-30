@@ -1,0 +1,9 @@
+# How ClickHouse shows in plots and tables, and what the adapter serves.
+# Its yellow gets a thin dark outline so it reads on white.
+display = "ClickHouse"
+colour = "#F3F64D"
+outline = "#333333"
+light = "#f9fbab"
+shape = "triangle"
+point_size = 0.8
+benchmarks = ["tpch", "clickbench"]

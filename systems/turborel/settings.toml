@@ -1,0 +1,101 @@
+# Turborel's part of each run's SETTINGS.md. Rows and notes may name the
+# benchmarks they are for (or oltp and olap); without that they are for
+# every benchmark.
+
+[[extra]]
+setting = "SERVER.WORKERS"
+default = "four per processor"
+here = "kept"
+why = "Statements the server runs at once, at most. Four per processor is 32 on 8 server cores, and SERVER_CPUS cores give four times as many. Each manifest records the value the running server reports"
+source = "tr-settings"
+
+[[notes]]
+topic = "huge_pages"
+text = "Turborel does not use huge pages. Its buffer pool is ordinary memory."
+
+[[notes]]
+topic = "checkpoints"
+benchmarks = ["oltp"]
+text = """
+Turborel has no time trigger. Its count triggers, CHECKPOINT.AFTER_BYTES and
+CHECKPOINT.AFTER_CHANGES, are set so high that they never fire. Instead its
+checkpoint pacer, a side client on the client cores, sets CHECKPOINT.AFTER_CHANGES
+to 1 with SET DATABASE every {period} s, so the next commit takes a checkpoint,
+and then sets it back. Its checkpoint_taken diagnostics give the count."""
+
+[[notes]]
+topic = "query_memory"
+benchmarks = ["oltp"]
+text = """
+Turborel keeps MEMORY.WORK_BYTES at 256 MiB. MEMORY.BUDGET_BYTES is the pool
+plus 16 GiB, which holds a full work area for each of the 32 statements
+SERVER.WORKERS lets run at once, twice over."""
+
+[[notes]]
+topic = "caches"
+benchmarks = ["tpch", "clickbench"]
+text = """
+Turborel reads every page through its buffer pool, STORAGE.POOL_BYTES, with
+the OS cache beside it for what the pool does not hold. The pool is the
+counterpart of an OS page cache that holds the dataset."""
+
+[[connection]]
+setting = "SERVER.HOST"
+default = "127.0.0.1"
+here = "kept"
+why = "Given again by the adapter with --set. TCP on the loopback address only [tr-settings]"
+
+[[connection]]
+setting = "SERVER.PORT"
+default = "7422"
+here = "TR_PORT, {port}"
+why = "Set by the adapter with --set [tr-settings]"
+
+[[connection]]
+setting = "SERVER.TRUST_LOCAL"
+default = "OFF"
+here = "ON"
+why = "Set by the adapter with --set. A client of this machine is trusted as who it says, as PostgreSQL's trust authentication does [tr-settings]"
+
+[[connection]]
+setting = "server log"
+default = "none"
+here = "work/logs/turborel.log"
+why = "The adapter passes --log. The checkpoint_taken diagnostics are read from it"
+
+[[connection]]
+benchmarks = ["sysbench", "tpcc", "tproch"]
+setting = "STATEMENT.TIMEOUT_MS, LOCKS.TIMEOUT_MS, SERVER.IDLE_IN_TRANSACTION_TIMEOUT_MS"
+default = "0, 0 and 0"
+here = "kept"
+why = "No limit [tr-settings]"
+
+[[connection]]
+benchmarks = ["tpch", "clickbench"]
+setting = "STATEMENT.TIMEOUT_MS"
+default = "0"
+here = "600000"
+why = "Set in the session by systems/turborel/qsession.tcl. A query over 600 s fails the unit [tr-settings]"
+
+[[connection]]
+benchmarks = ["tpch", "clickbench"]
+setting = "session"
+default = "none"
+here = "one connection for the unit"
+why = "qsession.tcl keeps one session over Turborel's native protocol for every pass"
+
+[[client]]
+benchmarks = ["sysbench"]
+client = "sysbench"
+setting = "--db-driver, host and port"
+default = "none"
+here = "turborel at 127.0.0.1 and TR_PORT"
+why = "The adapter's sb_conn. Over TCP on the loopback address"
+
+[[client]]
+benchmarks = ["tpcc", "tproch"]
+client = "HammerDB"
+setting = "trel_host and trel_port"
+default = "localhost and the default port"
+here = "127.0.0.1 and TR_PORT"
+why = "The adapter's hdb_conn. Over TCP on the loopback address"

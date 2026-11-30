@@ -1,0 +1,44 @@
+<!-- One local user, default, no password, on 127.0.0.1 only. -->
+<clickhouse>
+    <profiles>
+        <default>
+            <!-- Default 0 (auto). Auto counts all online cores, not the
+                 SERVER_CPUS the server is pinned to, as getNumberOfCPUCoresToUse.cpp reads
+                 /sys/devices/system/cpu/online and only cgroups lower it. So a
+                 query would run more threads than it has cores. The adapter fills
+                 in the number of server cores [ch-settings, ch-src-cores]. -->
+            <max_threads>@THREADS@</max_threads>
+            <max_final_threads>@THREADS@</max_final_threads>
+            <max_insert_threads>@THREADS@</max_insert_threads>
+            <max_parsing_threads>@THREADS@</max_parsing_threads>
+            <!-- Default 0. Standard outer-join results (TPC-H Q13), the one
+                 setting ClickHouse's own TPC-H kit applies [ch-tpch-kit]. -->
+            <join_use_nulls>1</join_use_nulls>
+            <!-- Default 1. Kept, as in ClickHouse's official ClickBench
+                 results. The query condition cache keeps, per filter and
+                 granule, whether any row matched, so a repeated filter skips
+                 granules it knows hold none. It caches what the source data
+                 holds, not results, which ClickBench's rules allow
+                 [ch-qcc, cb-readme, cb-install]. -->
+            <use_query_condition_cache>1</use_query_condition_cache>
+            <!-- Default 0. Kept. No result cache [ch-query-cache, cb-readme]. -->
+            <use_query_cache>0</use_query_cache>
+            <!-- Default 0. Kept. ClickHouse reads its table data through the
+                 OS page cache, which holds the whole dataset after the
+                 warm-up pass. The page-cache size the monitors keep with each
+                 run (vmstat's cache column) shows it. Turborel's buffer pool
+                 is the counterpart [ch-caches]. -->
+            <use_uncompressed_cache>0</use_uncompressed_cache>
+        </default>
+    </profiles>
+    <users>
+        <default>
+            <password></password>
+            <networks><ip>127.0.0.1</ip><ip>::1</ip></networks>
+            <profile>default</profile>
+            <quota>default</quota>
+            <access_management>1</access_management>
+        </default>
+    </users>
+    <quotas><default/></quotas>
+</clickhouse>

@@ -1,0 +1,11 @@
+# PostgreSQL's TPROC-C hooks. HammerDB makes database tpcc and runs its
+# stored procedures there.
+DB=tpcc
+HDB_PREFIX=pg
+hdb_conn() { echo "dbset db pg"; echo "diset connection pg_host 127.0.0.1"; echo "diset connection pg_port $PG_PORT"; }
+hdb_extra() {
+  case "$1" in
+  build) echo "diset tpcc pg_storedprocs true"; echo "diset tpcc pg_partition ${PG_PARTITION:-false}";;
+  run) echo "diset tpcc pg_storedprocs true";;
+  esac
+}

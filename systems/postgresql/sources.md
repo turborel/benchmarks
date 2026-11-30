@@ -1,0 +1,26 @@
+PostgreSQL {major}
+- docs-resource: https://www.postgresql.org/docs/{major}/runtime-config-resource.html
+- docs-wal: https://www.postgresql.org/docs/{major}/runtime-config-wal.html
+- docs-query: https://www.postgresql.org/docs/{major}/runtime-config-query.html
+- docs-connection: https://www.postgresql.org/docs/{major}/runtime-config-connection.html
+- docs-populate: https://www.postgresql.org/docs/{major}/populate.html
+- docs-wal-config: https://www.postgresql.org/docs/{major}/wal-configuration.html (a checkpoint every checkpoint_timeout, or sooner when max_wal_size is about to be passed)
+- docs-kernel: https://www.postgresql.org/docs/{major}/kernel-resources.html#LINUX-HUGE-PAGES (huge_pages, vm.nr_hugepages, and postgres -C shared_memory_size_in_huge_pages to size them)
+- docs-preset: https://www.postgresql.org/docs/{major}/runtime-config-preset.html (shared_memory_size_in_huge_pages)
+- docs-logging: https://www.postgresql.org/docs/{major}/runtime-config-logging.html (log_checkpoints, logging_collector)
+- docs-client: https://www.postgresql.org/docs/{major}/runtime-config-client.html (statement_timeout, lock_timeout, idle_in_transaction_session_timeout)
+- docs-auth-trust: https://www.postgresql.org/docs/{major}/auth-trust.html
+- release-notes: https://www.postgresql.org/docs/{major}/release-{major}.html
+- wiki: https://wiki.postgresql.org/wiki/Tuning_Your_PostgreSQL_Server
+- pgtune: https://github.com/le0pard/pgtune (its formulas)
+- edb-checkpoints: https://www.enterprisedb.com/blog/basics-tuning-checkpoints
+- edb-hammerdb: https://www.enterprisedb.com/blog/postgresql-performance-optimizing-tuning-database-configurations-parameters-benchmark
+- haas2012: https://www.postgresql.org/message-id/CA+TgmobgMv_aaakLoasBt=5iYfi=kdcOUz0X9TdYe0c2SZ=2Pg@mail.gmail.com (wal_buffers 64MB vs 16MB)
+- percona-tpcc: https://www.percona.com/blog/tuning-postgresql-for-sysbench-tpcc/
+- percona-hugepages: https://www.percona.com/blog/why-linux-hugepages-are-super-important-for-database-servers-a-case-with-postgresql/
+- callaghan: https://github.com/mdcallag/mytools/tree/master/bench/conf (conf.diff.cx10b_c32r128 and the c8r32 confs), https://smalldatum.blogspot.com/2026/01/postgres-vs-tproc-c-on-small-server.html
+- vondra-aio: https://vondra.me/posts/tuning-aio-in-postgresql-18/
+- vondra-random-io: https://vondra.me/posts/the-real-cost-of-random-io/
+- pg-xlog: https://github.com/postgres/postgres/blob/REL_{major}_STABLE/src/backend/access/transam/xlog.c (CalculateCheckpointSegments, the WAL trigger at max_wal_size / (1 + checkpoint_completion_target))
+- pg-buffer-readme: https://github.com/postgres/postgres/blob/REL_{major}_STABLE/src/backend/storage/buffer/README (seq scans over shared_buffers/4 use a 256 kB ring)
+

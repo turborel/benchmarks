@@ -1,0 +1,7 @@
+# How PostgreSQL shows in plots and tables, and what the adapter serves.
+display = "PostgreSQL"
+colour = "#31648D"
+light = "#8fb1cc"
+shape = "square"
+point_size = 0.6
+benchmarks = ["sysbench", "tpcc", "tproch"]

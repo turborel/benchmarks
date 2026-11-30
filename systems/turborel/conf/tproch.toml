@@ -1,0 +1,48 @@
+# Turborel for HammerDB TPROC-H against PostgreSQL at SF10 and SF30. Fully
+# durable. Each setting gives the default, then why, by the same rule as the
+# PostgreSQL config of this benchmark.
+
+[SERVER]
+# Default 100. Kept, the same as the other system's max_connections.
+MAX_CONNECTIONS = 100
+# SERVER.WORKERS stays at its default, four per processor, so 32 statements
+# run at once on the 8 server cores. Each unit records it in its manifest.
+
+[STORAGE]
+# Default 128 MiB. The buffer pool, the same size as PostgreSQL's
+# shared_buffers in this benchmark, and larger than either scale factor's
+# column store. It is ordinary memory, not huge pages; Turborel does not use
+# huge pages. Turborel also reads through the OS cache, as PostgreSQL does.
+POOL_BYTES = 51539607552
+# Default 4 GiB. Planner only. What the OS cache holds beyond the pool,
+# effective_cache_size (90 GB) less the pool.
+SYSTEM_CACHE_BYTES = 45097156608
+
+[MEMORY]
+# Default 1 GiB. All the pool, work areas and caches may reserve. The pool
+# plus room for work areas, as PostgreSQL's shared_buffers plus work_mem.
+BUDGET_BYTES = 85899345920
+# Default 256 MiB. The most one sort, hash or grouping holds before it
+# spills, as work_mem x hash_mem_multiplier (256MB x 4).
+WORK_BYTES = 1073741824
+
+# EXECUTOR.DEGREE and EXECUTOR.WORKERS stay 0, their defaults. 8 threads on the
+# 8 pinned cores, the statement's own among them, as leader plus 7 workers.
+
+[CHECKPOINT]
+# Defaults 1 GiB and 4,000,000. Checkpoints do not matter in the timed sets,
+# as the queries write nothing. These only keep checkpoints far apart while
+# the schema is built, as max_wal_size and checkpoint_timeout do for PostgreSQL.
+AFTER_BYTES = 34359738368
+AFTER_CHANGES = 64000000
+
+[LOG]
+# The defaults, kept on purpose. Each commit waits for its log record to be
+# synced by fdatasync, as synchronous_commit = on with wal_sync_method = fdatasync.
+COMMIT_SYNC = "ON"
+DURABILITY = "DATA"
+
+[TABLES]
+# Default rowstore. Tables HammerDB creates are column store tables. This is
+# a database-wide choice made once, not a per-query or per-table hint.
+ENGINE = "columnstore"
