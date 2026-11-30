@@ -9,8 +9,10 @@
 # rule as for every system (RULES.md). The commit that ends its
 # transaction comes after, and a commit that fails fails the query.
 # Pass 1's rows go to RESULT_DIR/NAME.p1 as CSV, for plot/compare.py, or
-# pass 0's when PASSES is 0, the untimed rows passes. NULL is written \N
-# and the empty string "", as every runner writes them. A
+# pass 0's when PASSES is 0, the untimed rows passes. The client gives NULL
+# as a sentinel drawn for the run, and the rows are written in the form
+# every runner writes (lib/csvnull.py): NULL as \N, a text of backslashes
+# then N with one backslash more, and the empty string as "". A
 # file of several statements runs them in order in the one transaction,
 # timed together, and its rows are those of its last query.
 #   tclsh qsession.tcl PORT USER QUERY_DIR PASSES RESULT_DIR TIMEOUT_SECONDS
@@ -18,10 +20,16 @@ tcl::tm::path add $::env(TURBOREL_TM_DIR)
 package require turborel
 lassign $argv port user qd passes res to
 file mkdir $res
+set null NULL-[join [lmap _ {1 2 3 4} {format %08x [expr {int(rand() * 4294967296)}]}] ""]
 proc csv {row} {
   set out {}
   foreach v $row {
-    if {$v eq "" || [regexp {[,"\n\r]} $v]} { set v "\"[string map {\" \"\"} $v]\"" }
+    if {$v eq $::null} {
+      set v {\N}
+    } else {
+      if {[regexp {^\\+N$} $v]} { set v "\\$v" }
+      if {$v eq "" || [regexp {[,"\n\r]} $v]} { set v "\"[string map {\" \"\"} $v]\"" }
+    }
     lappend out $v
   }
   return [join $out ,]
@@ -81,7 +89,7 @@ proc run {h sql} {
   }
   return $batches
 }
-set h [turborel::connect -host 127.0.0.1 -port $port -user $user -nullvalue "\\N"]
+set h [turborel::connect -host 127.0.0.1 -port $port -user $user -nullvalue $null]
 set rp [expr {min($passes, 1)}]
 turborel::exec $h "SET STATEMENT.TIMEOUT_MS = [expr {$to * 1000}]"
 set qs [lsort [glob -directory $qd q*.sql]]

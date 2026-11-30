@@ -120,15 +120,20 @@ sys_ckpt_count() {
     | awk -v a="$1" -v b="$2" '$1 >= a && $1 <= b {n++; w += $2} END {print n + 0, "wal", w + 0}'
 }
 
-# Each query once, untimed, its rows to RESULT_DIR/NAME.p1 as CSV, NULL as
-# \N and the empty string as "", as every runner writes them.
+# Each query once, untimed, its rows to RESULT_DIR/NAME.p1 as CSV. psql
+# writes NULL as a sentinel drawn for the call, and lib/csvnull.py rewrites
+# the rows in the form every runner writes.
 #   sys_rows QUERY_DIR DB RESULT_DIR TIMEOUT_S
 sys_rows() {
-  local f n rc=0
-  mkdir -p "$3"
+  local f n rc=0 null
+  mkdir -p "$3"; null=$(python3 -I -c 'import secrets; print("NULL-" + secrets.token_hex(16))')
   for f in "$1"/q*.sql; do
     n=$(basename "$f" .sql)
-    { echo "set statement_timeout = '${4}s';"; cat "$f"; echo ";"; } | pgq -d "$2" --csv -P 'null=\N' -q > "$3/$n.p1" || { echo "$n failed"; rc=1; }
+    if ! { echo "set statement_timeout = '${4}s';"; cat "$f"; echo ";"; } | pgq -d "$2" --csv -P "null=$null" -q > "$3/$n.raw" \
+        || ! python3 -I "$BENCH_ROOT/lib/csvnull.py" "$null" < "$3/$n.raw" > "$3/$n.p1"; then
+      echo "$n failed"; rc=1
+    fi
+    rm -f "$3/$n.raw"
   done
   return $rc
 }

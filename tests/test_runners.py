@@ -28,6 +28,33 @@ class FakeClickHouse(http.server.BaseHTTPRequestHandler):
 
 
 class ClickHouseSession(unittest.TestCase):
+    def test_null_empty_and_a_text_backslash_n(self):
+        # The fake writes NULL as the sentinel the runner asked for.
+        import urllib.parse
+
+        class Nulls(FakeClickHouse):
+            def do_POST(self):
+                self.rfile.read(int(self.headers['Content-Length']))
+                null = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)['format_csv_null_representation'][0]
+                body = ('%s,"","\\N","a,b"\n' % null).encode()
+                self.send_response(200)
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+        srv = http.server.HTTPServer(('127.0.0.1', 0), Nulls)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, 'q'))
+        with open(os.path.join(d, 'q', 'q01.sql'), 'w') as f:
+            f.write('select 1\n')
+        subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'systems', 'clickhouse', 'qsession.py'), str(srv.server_port), 'db', os.path.join(d, 'q'),
+                        '0', os.path.join(d, 'rows'), '10'], capture_output=True, text=True, timeout=60)
+        srv.shutdown()
+        with open(os.path.join(d, 'rows', 'q01.p1')) as f:
+            self.assertEqual(f.read(), '\\N,"",\\\\N,"a,b"\n')
+        shutil.rmtree(d, ignore_errors=True)
+
+
     def test_errors_with_status_200(self):
         FakeClickHouse.replies = {
             'select 1': (200, {}, b'1\n'),
@@ -49,6 +76,8 @@ class ClickHouseSession(unittest.TestCase):
         self.assertNotIn(got['q01'], ('ERROR', 'TIMEOUT'))
         self.assertEqual((got['q02'], got['q03']), ('ERROR', 'ERROR'))
         self.assertTrue(all('wait_end_of_query=1' in p for p in FakeClickHouse.seen))
+        # Decimals print at their scale, trailing zeros kept.
+        self.assertTrue(all('output_format_decimal_trailing_zeros=1' in p for p in FakeClickHouse.seen))
         shutil.rmtree(d, ignore_errors=True)
 
 
@@ -72,7 +101,7 @@ proc turborel::close {h} { }
 proc turborel::Query {h sql commit} {
     variable frames
     if {[info exists ::env(NULL_ROWS)]} {
-        set b [binary format iu 2][binary format iu 1][binary format a1 n][binary format iu 1][binary format a1 e]
+        set b [binary format iu 3][binary format iu 1][binary format a1 n][binary format iu 1][binary format a1 e][binary format iu 1][binary format a1 b]
     } else {
         set b [binary format iu 2][binary format iu 1][binary format a1 x][binary format iu 1][binary format a1 y]
     }
@@ -88,12 +117,12 @@ proc turborel::Complete {h bv ov} { return 2 }
 proc turborel::Failure {h bv ov} { return {} }
 proc turborel::Raise {h f} { error raised }
 proc turborel::Lost {h why} { error $why }
-# One value: its tag is skipped, and the next byte is the value, n a NULL
-# and e the empty string.
+# One value: its tag is skipped, and the next byte is the value, n a NULL,
+# e the empty string and b the text \N.
 proc turborel::Value {bv ov null} {
     upvar 1 $bv b $ov o
     set v [string index $b $o]; incr o
-    return [string map [list n $null e ""] $v]
+    return [string map [list n $null e "" b "\\N"] $v]
 }
 package provide turborel 1.0
 '''
@@ -124,7 +153,7 @@ class TurborelSession(unittest.TestCase):
     def test_null_and_the_empty_string_are_told_apart(self):
         r, rows = self.run_session({'NULL_ROWS': '1'})
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(rows, '\\N\n""\n')
+        self.assertEqual(rows, '\\N\n""\n\\\\N\n')
 
     def test_an_untimed_pass_keeps_its_rows(self):
         r, rows = self.run_session({}, passes='0')
