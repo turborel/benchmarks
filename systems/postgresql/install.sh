@@ -10,6 +10,7 @@ V=${1:?version}; M=${V%%.*}
 PKG=${PG_PACKAGE:-$V-1.pgdg$(lsb_release -rs 2>/dev/null || echo RELEASE)+1}
 steps() {
 cat <<STEPS
+sudo apt-get install -y lsb-release ca-certificates curl
 sudo install -d /usr/share/postgresql-common/pgdg
 sudo curl -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
 echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt \$(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list

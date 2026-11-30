@@ -23,6 +23,10 @@ stays on the machine that ran it.
   prints the steps for each.
 - The sysbench and HammerDB forks with the Turborel drivers, at the
   commits `deps.toml` pins.
+- PostgreSQL and ClickHouse run as their own postgres and clickhouse
+  users, so every directory above the work directory (BENCH_WORK) must
+  let those users pass, for example by chmod o+x, and the work directory
+  is made on a disk they can write.
 
 ## Quick start
 
