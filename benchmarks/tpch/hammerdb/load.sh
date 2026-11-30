@@ -23,8 +23,8 @@ need hdb_prepare sys_exec_file sys_import sys_count sys_settle
 SCHEMA=$(bench_file hammerdb/schema.sql) INDEXES=$(bench_file hammerdb/indexes.sql)
 STATS=$(bench_file hammerdb/stats.sql 2>/dev/null || true)
 guard
-rm -rf "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")"
-OUT=$RUN_DIR/load/$SYSTEM-$DS; mkdir -p "$OUT"
+rm -rf "$(ddir "$LABEL" "$SYSTEM_VERSION" "$DS")"
+OUT=$RUN_DIR/load/$LABEL-$DS; mkdir -p "$OUT"
 cp "$TBL/SHA256" "$OUT/data.sha256"
 "$LIB/srv.sh" start "$DS"
 t0=$(ts)
@@ -45,5 +45,5 @@ t0=$(ts)
   echo "LOADED AND SETTLED in $(echo "$(ts) - $t0" | bc) s"
 } 2>&1 | tee "$OUT/load.log"
 "$LIB/srv.sh" stop
-sync; du -sh "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")" | tee "$OUT/size.txt"
+sync; du -sh "$(ddir "$LABEL" "$SYSTEM_VERSION" "$DS")" | tee "$OUT/size.txt"
 "$LIB/snap.sh" save "$DS"

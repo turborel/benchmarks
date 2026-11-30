@@ -20,8 +20,8 @@ if [ "$CB_FORMAT" = csv ] && [ ! -f "$D/csv/done" ]; then
   on_clients "$WORK/tsv2csv" 6 "$D/csv/part." < "$D/hits.tsv"; touch "$D/csv/done"
 fi
 guard
-rm -rf "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")"
-OUT=$RUN_DIR/load/$SYSTEM-$DS; mkdir -p "$OUT"
+rm -rf "$(ddir "$LABEL" "$SYSTEM_VERSION" "$DS")"
+OUT=$RUN_DIR/load/$LABEL-$DS; mkdir -p "$OUT"
 "$LIB/srv.sh" start "$DS"
 t0=$(ts)
 {
@@ -38,5 +38,5 @@ t0=$(ts)
   echo "LOADED AND SETTLED in $(echo "$(ts) - $t0" | bc) s"
 } 2>&1 | tee "$OUT/load.log"
 "$LIB/srv.sh" stop
-sync; du -sh "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")" | tee "$OUT/size.txt"
+sync; du -sh "$(ddir "$LABEL" "$SYSTEM_VERSION" "$DS")" | tee "$OUT/size.txt"
 "$LIB/snap.sh" save "$DS"

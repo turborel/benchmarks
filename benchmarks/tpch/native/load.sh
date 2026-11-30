@@ -13,8 +13,8 @@ need sys_create_db sys_exec_file sys_import sys_count sys_settle
 [ -f "$TBL/done" ] || die "no generated data in $TBL; the gen unit makes it"
 DDL=$(bench_file "sql/$SYSTEM-ddl.sql"); VIEW=$(bench_file "sql/$SYSTEM-view.sql")
 guard
-rm -rf "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")"
-OUT=$RUN_DIR/load/$SYSTEM-$DS; mkdir -p "$OUT"
+rm -rf "$(ddir "$LABEL" "$SYSTEM_VERSION" "$DS")"
+OUT=$RUN_DIR/load/$LABEL-$DS; mkdir -p "$OUT"
 "$LIB/srv.sh" start "$DS"
 t0=$(ts)
 {
@@ -33,5 +33,5 @@ t0=$(ts)
   echo "LOADED AND SETTLED in $(echo "$(ts) - $t0" | bc) s"
 } 2>&1 | tee "$OUT/load.log"
 "$LIB/srv.sh" stop
-sync; du -sh "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")" | tee "$OUT/size.txt"
+sync; du -sh "$(ddir "$LABEL" "$SYSTEM_VERSION" "$DS")" | tee "$OUT/size.txt"
 "$LIB/snap.sh" save "$DS"

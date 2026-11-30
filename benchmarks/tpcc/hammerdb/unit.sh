@@ -14,14 +14,14 @@ W=$1 V=$2 R=$3 M=$4 RUNN=$5 ALL=$6 DS=tpcc$1 B=$BENCH_ROOT/benchmarks/tpcc
 export MON_CAP=$(( (R + M) * 60 + 900 ))
 need sys_rows_file
 guard
-OUT=$RAW/$SYSTEM/w$W-v$V/run$RUNN
+OUT=$RAW/$LABEL/w$W-v$V/run$RUNN
 rm -rf "$OUT"; mkdir -p "$OUT"
 "$LIB/clean.sh" > "$OUT/clean.txt" || { cat "$OUT/clean.txt"; exit 1; }
 "$LIB/snap.sh" restore "$DS"
 # A time-triggered checkpoint every half timed window, on the systems that have one.
 export CKPT_PERIOD=$(( M * 60 / 2 ))
 "$LIB/srv.sh" start "$DS"
-prewarm "$DS" "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")"
+prewarm "$DS" "$(ddir "$LABEL" "$SYSTEM_VERSION" "$DS")"
 "$LIB/hdb-tcl.sh" tpcc run "$W" "$V" "$R" "$M" "$ALL" > "$OUT/run.tcl"
 side "$B/hammerdb/nopm.sh" > "$OUT/nopm.log" 2>&1 & NP=$!
 side "$LIB/ckpt.sh" pace $(( M * 60 / 2 )) & CK=$!

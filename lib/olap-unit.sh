@@ -15,7 +15,7 @@ set -euo pipefail
 source "$(dirname "$0")/common.sh"
 DS=$1 CASE=$2 RUNN=$3
 guard
-OUT=$RAW/$SYSTEM/$CASE/run$RUNN
+OUT=$RAW/$LABEL/$CASE/run$RUNN
 rm -rf "$OUT"; mkdir -p "$OUT"
 "$LIB/clean.sh" > "$OUT/clean.txt" || { cat "$OUT/clean.txt"; exit 1; }
 QD=$OUT/queries; mkdir -p "$QD"
@@ -23,9 +23,9 @@ FR=$(awk -v sf="${FRACTION_SF:-0}" 'BEGIN {printf "%.12f", (sf > 0 ? 0.0001 / sf
 for f in "$(queries_dir queries)"/q*.sql; do sed "s/@FRACTION@/$FR/g" "$f" > "$QD/$(basename "$f")"; done
 NQ=$(find "$QD" -name 'q*.sql' | wc -l)
 export MON_CAP=$(( 2 * NQ * 600 + 300 ))
-"$LIB/snap.sh" has "$DS" && [ ! -d "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")" ] && "$LIB/snap.sh" restore "$DS"
+"$LIB/snap.sh" has "$DS" && [ ! -d "$(ddir "$LABEL" "$SYSTEM_VERSION" "$DS")" ] && "$LIB/snap.sh" restore "$DS"
 "$LIB/srv.sh" start "$DS"
-prewarm "$DS" "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")"
+prewarm "$DS" "$(ddir "$LABEL" "$SYSTEM_VERSION" "$DS")"
 # The pass goes on past a query that fails or times out, so the log shows
 # them all, and then the unit fails, naming them. So does a pass that stops
 # short because the server or the client died.

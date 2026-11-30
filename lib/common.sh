@@ -5,8 +5,8 @@
 # systems/$SYSTEM/adapter.sh, sourced here when SYSTEM is set, with the
 # benchmark's hooks of that system, systems/$SYSTEM/bench/$BENCHMARK.sh.
 #
-# The runner (./bench) sets SYSTEM, SYSTEM_VERSION, BENCHMARK and RUN_DIR
-# for each unit. SERVER_CPUS, CLIENT_CPUS, BENCH_DISK, DISK and BENCH_WORK may be set
+# The runner (./bench) sets SYSTEM, SYSTEM_LABEL, SYSTEM_VERSION, BENCHMARK
+# and RUN_DIR for each unit. SERVER_CPUS, CLIENT_CPUS, BENCH_DISK, DISK and BENCH_WORK may be set
 # by the plan's [host] or the environment, and are found here otherwise.
 BENCH_ROOT=${BENCH_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 LIB=$BENCH_ROOT/lib
@@ -48,9 +48,14 @@ ts() { date +%s.%N; }
 # and the work directory written as public_path writes them.
 log() { local m="$*"; m=${m//"$WORK"\//work/}; echo "$(date -u +%H:%M:%S) ${m//"$BENCH_ROOT"\//}"; }
 die() { echo "$(basename "$0"): $*" >&2; exit 1; }
+# The plan's label of the system at hand, which names its data, snapshots
+# and results, so two labels of one system, such as two versions, keep
+# theirs apart. A plan that keys a system by its own name gives no label,
+# and the label is then that name.
+LABEL=${SYSTEM_LABEL:-${SYSTEM:-}}
 # A system's version as a file name part.
 vkey() { tr -c 'A-Za-z0-9.\n' '_' <<<"$1"; }
-# The data directory of a dataset, by system and version.
+# The data directory of a dataset, by label and version.
 ddir() { echo "$WORK/data/$1-$(vkey "$2")-$3"; }
 # The run's raw results.
 # shellcheck disable=SC2034 # read by the scripts that source this
@@ -135,11 +140,15 @@ prewarm_choose() {
   if [ ! -s "$f" ]; then
     compgen -G "$RUN/*.state" > /dev/null && die "a server runs ($(basename "$(compgen -G "$RUN/*.state" | head -1)" .state)), so the memory available for the prewarm choice of $ds is not the machine's"
     {
-      for s in ${BENCH_SYSTEMS:-$SYSTEM=$SYSTEM_VERSION}; do
+      # Each is LABEL:SYSTEM=VERSION, or SYSTEM=VERSION when the label is
+      # the system's name.
+      for s in ${BENCH_SYSTEMS:-$LABEL:$SYSTEM=$SYSTEM_VERSION}; do
         v=${s#*=} s=${s%%=*}
-        n=$(cat "$WORK/snap/$s-$(vkey "$v")-$ds.relbytes" 2>/dev/null || SYSTEM=$s SYSTEM_VERSION=$v "$LIB/snap.sh" size "$ds")
-        [[ "$n" =~ ^[0-9]+$ ]] || die "no size of $s's $ds, as it has no snapshot; load it again"
-        echo "bytes $s $n"
+        l=${s%%:*} s=${s#*:}
+        n=$(cat "$WORK/snap/$l-$(vkey "$v")-$ds.relbytes" 2>/dev/null ||
+            SYSTEM=$s SYSTEM_LABEL=$l SYSTEM_VERSION=$v "$LIB/snap.sh" size "$ds")
+        [[ "$n" =~ ^[0-9]+$ ]] || die "no size of $l's $ds, as it has no snapshot; load it again"
+        echo "bytes $l $n"
       done
       for s in ${BENCH_REUSED_BYTES:-}; do
         [ "${s%%=*}" = "$ds" ] && echo "bytes reused ${s#*=}"

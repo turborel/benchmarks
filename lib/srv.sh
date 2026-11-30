@@ -1,7 +1,7 @@
 #!/bin/bash
 # Start and stop the unit's server, pinned to SERVER_CPUS, through the
 # adapter of SYSTEM.
-#   srv.sh start DS      the data is work/data/SYSTEM-VERSION-DS
+#   srv.sh start DS      the data is work/data/LABEL-VERSION-DS
 #   srv.sh stop          stops whichever server of the suite runs
 #   srv.sh status
 # start writes work/run/SYSTEM.state, which mon.sh reads. A server that
@@ -17,7 +17,7 @@ spread() {
 case "${1:-}" in
 start)
   DS=${2:?dataset}
-  D=$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")
+  D=$(ddir "$LABEL" "$SYSTEM_VERSION" "$DS")
   [ -f "$RUN/$SYSTEM.state" ] && { echo "$SYSTEM already running" >&2; exit 1; }
   sys_start "$D"
   # shellcheck source=/dev/null # the server's state, as sys_start wrote it
@@ -28,9 +28,9 @@ start)
   # the plan's fails the step. The run keeps them in RUN_DIR/versions.
   sys_versions > "$RUN/$SYSTEM.versions"
   v=$(sed -n 's/^version: //p' "$RUN/$SYSTEM.versions")
-  [ "${v%% *}" = "$SYSTEM_VERSION" ] || { echo "$SYSTEM runs version '$v', the plan wants $SYSTEM_VERSION" >&2; exit 1; }
-  if [ -n "${RUN_DIR:-}" ]; then mkdir -p "$RUN_DIR/versions"; cp "$RUN/$SYSTEM.versions" "$RUN_DIR/versions/$SYSTEM.txt"; fi
-  log "$SYSTEM started, data $D";;
+  [ "${v%% *}" = "$SYSTEM_VERSION" ] || { echo "$LABEL runs version '$v', the plan wants $SYSTEM_VERSION" >&2; exit 1; }
+  if [ -n "${RUN_DIR:-}" ]; then mkdir -p "$RUN_DIR/versions"; cp "$RUN/$SYSTEM.versions" "$RUN_DIR/versions/$LABEL.txt"; fi
+  log "$LABEL started, data $D";;
 stop)
   for f in "$RUN"/*.state; do
     [ -f "$f" ] || continue

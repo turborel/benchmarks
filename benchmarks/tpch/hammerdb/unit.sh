@@ -25,12 +25,12 @@ export MON_CAP=$(( 22 * 3600 ))
 DRIVER=${HAMMERDB_SRC:-$HAMMERDB}/$(hdb_driver)
 [ -f "$DRIVER" ] || die "no driver $DRIVER (HAMMERDB_SRC)"
 guard
-OUT=$RAW/$SYSTEM/sf$SF/run$RUNN
+OUT=$RAW/$LABEL/sf$SF/run$RUNN
 rm -rf "$OUT"; mkdir -p "$OUT"
 "$LIB/clean.sh" > "$OUT/clean.txt" || { cat "$OUT/clean.txt"; exit 1; }
 "$LIB/snap.sh" restore "$DS"
 "$LIB/srv.sh" start "$DS"
-prewarm "$DS" "$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS")"
+prewarm "$DS" "$(ddir "$LABEL" "$SYSTEM_VERSION" "$DS")"
 cd "$HAMMERDB"
 for s in warmup set1; do
   d=$OUT/$s; mkdir -p "$d/queries"

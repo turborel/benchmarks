@@ -11,7 +11,7 @@ source "$(dirname "$0")/../../../lib/common.sh"
 SF=$1 DS=hdbh$1
 need hdb_driver
 guard
-OUT=$RAW/$SYSTEM/sf$SF/check
+OUT=$RAW/$LABEL/sf$SF/check
 rm -rf "$OUT"; mkdir -p "$OUT/rows"
 python3 -I "$BENCH_ROOT/benchmarks/tpch/hammerdb/hdbsql.py" check "${HAMMERDB_SRC:-$HAMMERDB}/$(hdb_driver)" "$SF" "$OUT/queries"
 "$LIB/snap.sh" restore "$DS"
