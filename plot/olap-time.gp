@@ -15,7 +15,8 @@ set format x "%g"; set xlabel "seconds from the first timed query" offset 0, 0.4
 set yrange [0:100]; set ytics 0, 25, 100
 set ylabel (FIRST ? "server cores busy, %" : "")
 # A run shorter than the monitors' one-second step has no samples, and its
-# panel says so instead of drawing nothing.
+# panel says so instead of drawing nothing, in two short centred lines
+# that fit the panel's width however many systems share the row.
 NRES = int(system(sprintf("grep -c '^[0-9]' '%s' 2>/dev/null || true", FR)))
 if (NRES > 0) {
   stats FR using 3 nooutput; Y2MAX = STATS_max
@@ -29,7 +30,7 @@ if (NRES > 0) {
        NaN with lines lc rgb BASEC lw 2 title "CPU", NaN with lines lc rgb BASEC lw 2 dt 2 title "disk read (right)", \
        NaN with lines lc rgb BASEC lw 1 dt 3 title "page cache, % of RAM"
 } else {
-  set label 997 "no CPU or disk samples, the run was shorter than one second" at graph 0.5, 0.5 center font ",9" textcolor rgb "#666666"
+  set label 997 "no CPU or disk samples\n(the run was under 1 s)" at graph 0.5, 0.5 center font (NS > 4 ? ",7" : ",8") textcolor rgb "#666666"
   plot NaN notitle
   unset label 997
 }

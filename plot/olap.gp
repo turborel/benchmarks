@@ -18,13 +18,16 @@ if (BOTH) { load "olap-rel.gp" } else { print "olap.gp: no system beside the bas
 # 2. Absolute seconds per query, the systems side by side, log axis. The
 # table has median, min and max of system j in columns 3j to 3j + 2.
 NAME = "seconds"; @OPEN
-set title bench.": seconds per query, median of runs, min to max as error bars"
 C0(j) = 3 * j
-YL = 1e9; YH = 0
+YL = 1e9; YH = 0; SPR = 0
 do for [j = 1:NS] {
   stats Q using (column(C0(j) + 1)) nooutput; YL = STATS_min < YL ? STATS_min : YL
   stats Q using (column(C0(j) + 2)) nooutput; YH = STATS_max > YH ? STATS_max : YH
+  stats Q using (column(C0(j) + 2) - column(C0(j) + 1)) nooutput; SPR = STATS_max > SPR ? STATS_max : SPR
 }
+# The title names the error bars only when some run differs from another,
+# as with one run a case has none to draw.
+set title bench.": seconds per query, median of runs".(SPR > 0 ? ", min to max as error bars" : ", one run, so no spread")
 YLO = 10**floor(log10(YL)); YHI = 10**ceil(log10(YH) + 0.15)
 set logscale y 10; set yrange [YLO:YHI]; set ytics format "%g"; set mytics 10
 set ylabel "seconds, log scale"

@@ -1,7 +1,9 @@
 # The relative plot of olap.gp, loaded only when a system beside the base
 # has results. A loaded file expands its macros line by line.
 NAME = "relative"; @OPEN
-set title bench.": relative speed, ".BASEN." = 1.00, higher is better for ".RELFOR
+# With several systems beside the base the title takes two lines, so it
+# stays inside the plot's width.
+set title bench.": relative speed, ".BASEN." = 1.00,".(NR > 1 ? "\n" : " ")."higher is better for ".RELFOR
 @RELAXIS
 @BARLO
 set ylabel (NR == 1 ? BASEN." time / ".SN[RI[1]]." time" : BASEN." time / each system's time")
@@ -9,7 +11,7 @@ XG(i) = i < NQ ? i : i + 0.7
 set xrange [-0.7:NQ + 1.3]
 set xtics scale 0 font ",9"
 if (LROT) { set xtics rotate by 90 right }
-set tmargin 4.5; set title offset 0, 1.5; set key at graph 0.5, 1.02 center bottom horizontal
+set tmargin 4.5 + (NR > 1 ? 1.2 : 0); set title offset 0, 1.5; set key at graph 0.5, 1.02 center bottom horizontal
 BW = 0.7 / NR
 X(r) = XG($1) + (r - 1 - (NR - 1) / 2.0) * BW
 GMC(r) = NR == 1 ? EDGE : SC[RI[r]]

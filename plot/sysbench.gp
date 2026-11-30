@@ -15,13 +15,15 @@ LROT = (NW * NB > 16) ? 90 : 0
 LALIGN = LROT ? "left" : "center"
 if (BOTH) {
   NAME = "relative"; @OPEN
-  set title "sysbench, ".desc.": relative throughput by client threads, ".BASEN." = 1.00, higher is better for ".RELFOR
+  # With several systems beside the base the title takes two lines, so it
+  # stays inside the plot's width.
+  set title "sysbench, ".desc.": relative throughput by client threads, ".BASEN." = 1.00,".(NR > 1 ? "\n" : " ")."higher is better for ".RELFOR
   @RELAXIS
   @BARLO
   set ylabel (NR == 1 ? SN[RI[1]]." QPS / ".BASEN." QPS" : "QPS / ".BASEN." QPS")
   set xrange [-0.6:NW - 0.4]
   set xtics () scale 0; do for [i = 1:NW] { set xtics add (WLN[i] i - 1) }
-  set tmargin 4.5 + (NR - 1) * 1.2; set title offset 0, 1.5 + (NR - 1) * 1.2; set key at graph 0.5, 1.02 center bottom horizontal
+  set tmargin 4.5 + (NR - 1) * 2.4; set title offset 0, 1.5 + (NR - 1) * 1.2; set key at graph 0.5, 1.02 center bottom horizontal
   BW = 0.8 / NB
   X(b) = column(1) + (b - 1 - (NB - 1) / 2.0) * BW
   BT(b) = NR == 1 ? TS(THR[(b - 1) % NT + 1]) : SL[RI[(b - 1) / NT + 1]].", ".TS(THR[(b - 1) % NT + 1])
@@ -40,8 +42,13 @@ if (BOTH) {
 # table has median, min and max of system j in columns 3j to 3j + 2.
 NAME = "throughput"; @OPEN
 ROWS = NW > 4 ? 2 : 1; COLS = (NW + ROWS - 1) / ROWS
+# The title names the error bars only when some run differs from another.
+SPR = 0
+do for [i = 1:NW] { do for [j = 1:NS] {
+  stats agg."/abs-".WLK[i].".tsv" using (column(3 * j + 2) - column(3 * j + 1)) nooutput; SPR = STATS_max > SPR ? STATS_max : SPR
+} }
 set multiplot layout ROWS, COLS margins 0.07, 0.99, 0.15, 0.84 spacing 0.06, 0.15 \
-    title "sysbench, ".desc.": queries per second by client threads, median of runs, min to max as error bars" font ",12"
+    title "sysbench, ".desc.": queries per second by client threads, median of runs".(SPR > 0 ? ", min to max as error bars" : ", one run, so no spread") font ",12"
 set key at screen 0.99, 0.925 right top horizontal
 set xrange [-0.3:NT - 0.7]
 set xtics () scale 0.6; do for [k = 1:NT] { set xtics add (sprintf("%d", THR[k]) k - 1) }
