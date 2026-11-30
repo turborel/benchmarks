@@ -50,7 +50,7 @@ class VuErrors(unittest.TestCase):
 class Checkpoints(unittest.TestCase):
     def run_ckpt(self, count, a, b, writes, period, minimum=0):
         work = tempfile.mkdtemp()
-        man = os.path.join(work, 'manifest.txt')
+        man = self.man = os.path.join(work, 'manifest.txt')
         return bash('''
             SYSTEM=test; sys_ckpt_count() { echo "%s"; }
             ckpt_into %s %s %s "test window" %s
@@ -66,9 +66,11 @@ class Checkpoints(unittest.TestCase):
 
     def test_a_window_that_only_reads_is_not_planned(self):
         self.assertEqual(self.run_ckpt('0', 100, 160, 'no', 30)[0], 0)
+        self.assertIn('checkpoint_planned: no, the window writes nothing', text(self.man))
 
     def test_a_window_shorter_than_the_system_minimum_is_not_planned(self):
         self.assertEqual(self.run_ckpt('0 wal 0', 100, 110, 'yes', 5, minimum=30)[0], 0)
+        self.assertIn("checkpoint_planned: no, the window's 10 s are shorter than the 30 s checkpoint period", text(self.man))
 
 
 class Durability(unittest.TestCase):

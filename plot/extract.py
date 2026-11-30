@@ -84,6 +84,7 @@ if man.get('checkpoints'):
     if not m:
         die('manifest.txt checkpoints line is not "N" or "N wal W": ' + man['checkpoints'])
     summary.append(('checkpoints', m.group(1)))
+    summary.append(('checkpoint_planned', man.get('checkpoint_planned', '')))
     if m.group(2) is not None:
         summary.append(('checkpoints_wal', m.group(2)))
 failures = []

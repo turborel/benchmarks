@@ -295,8 +295,12 @@ def checkpoint_table(items):
             continue
         n, w = int(k['checkpoints']), k.get('checkpoints_wal', '')
         body.append((case, sysn, run, n, w))
-        if n == 0:
-            flags.append((case, sysn, 'no checkpoint in the timed window', '0', run))
+        # A window that writes nothing needs no checkpoint, and one planned
+        # to hold one fails its unit without it, so only a writing window
+        # shorter than the checkpoint period is flagged.
+        planned = k.get('checkpoint_planned', '')
+        if n == 0 and 'writes nothing' not in planned:
+            flags.append((case, sysn, 'no checkpoint in the timed window', '0', run + ('; ' + planned[4:] if planned.startswith('no, ') else '')))
         if w not in ('', '0'):
             flags.append((case, sysn, 'checkpoints begun by the log size trigger', w, run))
     table('checkpoints.tsv', 'case system run checkpoints wal_triggered; checkpoints in each timed window, '

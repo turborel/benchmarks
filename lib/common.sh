@@ -182,7 +182,10 @@ ckpt_into() {
   [[ "$c" == *"wal 0"* || "$c" != *wal* ]] || echo "warning: $SYSTEM $4: a checkpoint began by the size trigger ($c)" >&2
   p=${CKPT_PERIOD:-0}; [ "${SYS_CKPT_MIN_PERIOD:-0}" -gt "$p" ] && p=$SYS_CKPT_MIN_PERIOD
   len=$(awk -v a="$2" -v b="$3" 'BEGIN {printf "%d", b - a}')
-  [ "${5:-no}" = yes ] && [ "$p" -gt 0 ] && [ "$len" -ge "$p" ] && planned=yes
+  if [ "${5:-no}" != yes ]; then planned='no, the window writes nothing'
+  elif [ "$p" -gt 0 ] && [ "$len" -ge "$p" ]; then planned=yes
+  else planned="no, the window's $len s are shorter than the $p s checkpoint period"
+  fi
   echo "checkpoint_planned: $planned" >> "$1"
   if [ "$planned" = yes ] && [ "${c%% *}" = 0 ]; then
     echo "$SYSTEM $4: no checkpoint in a $len s window that writes, with a checkpoint every $p s" >&2
