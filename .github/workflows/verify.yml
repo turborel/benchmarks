@@ -47,6 +47,10 @@ jobs:
         run: |
           mapfile -t f < <({ git ls-files '*.py'; echo bench; } | sort -u)
           python3 -m py_compile "${f[@]}"
+      # gnuplot, which the plots of a run or a comparison are drawn with, so
+      # the tests that draw them run here too.
+      - name: gnuplot
+        run: sudo apt-get update -q && sudo apt-get install -y -q gnuplot-nox && gnuplot --version
       # The unit tests, the host collector's redaction test among them. It
       # runs the collector on the runner and fails if the runner's host
       # name, addresses, MACs, machine id or serials appear in its output.

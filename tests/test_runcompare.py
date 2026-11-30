@@ -2,7 +2,7 @@
 of its own with the plots and tables a run makes, and refuses runs that
 did not measure alike with the reason. The runs here are made up, in the
 raw layout of the native TPC-H runner, so no server is needed."""
-import importlib.machinery, json, os, sys, tempfile, unittest
+import importlib.machinery, json, os, shutil, sys, tempfile, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -59,6 +59,7 @@ class Compare(unittest.TestCase):
         ch = dict(system='clickhouse', version='26.1', display='ClickHouse', reused_from='a', reused_label='clickhouse')
         self.made_run('b', {'turborel': ('turborel', '0.2.0'), 'clickhouse': ch}, 'clickhouse', rows=rows_b)
 
+    @unittest.skipUnless(shutil.which('gnuplot'), 'no gnuplot to draw the plots')
     def test_two_versions_side_by_side(self):
         self.two_versions()
         self.b.compare(['a', 'b'], 'turborel-0.1.0', 'cmp')
