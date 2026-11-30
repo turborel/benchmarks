@@ -14,7 +14,7 @@ client_cpus = ""
 disk = ""
 
 [systems]
-turborel = "0.1.0"
+turborel = "0.0.0"
 clickhouse = "26.10.12.13"
 
 [params]

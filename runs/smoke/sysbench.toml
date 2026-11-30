@@ -13,7 +13,7 @@ client_cpus = ""
 disk = ""
 
 [systems]
-turborel = "0.1.0"
+turborel = "0.0.0"
 postgresql = "19.0"
 
 [params]
