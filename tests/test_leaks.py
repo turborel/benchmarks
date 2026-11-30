@@ -38,6 +38,19 @@ class Mounts(unittest.TestCase):
 
 
 class UnitLog(unittest.TestCase):
+    def test_the_kept_log_shows_no_machine_paths(self):
+        import importlib.machinery
+        sys.argv = ['bench']
+        b = importlib.machinery.SourceFileLoader('bench_leaks', os.path.join(ROOT, 'bench')).load_module()
+        d = tempfile.mkdtemp()
+        b.WORK, run_dir = os.path.join(d, 'w'), os.path.join(d, 'res', 'r1')
+        p = os.path.join(d, 'u.log')
+        with open(p, 'w') as f:
+            f.write('see %s/raw/x/client.log, data %s/data/y, %s/lib/x.sh\n' % (run_dir, b.WORK, b.ROOT))
+        b.public_log(p, run_dir)
+        self.assertEqual(open(p).read(), 'see results/r1/raw/x/client.log, data work/data/y, ./lib/x.sh\n')
+        shutil.rmtree(d, ignore_errors=True)
+
     def test_log_lines_show_public_paths(self):
         work = tempfile.mkdtemp()
         r = subprocess.run(['bash', '-c', 'source "$BENCH_ROOT/lib/common.sh"; log "restored $WORK/data/x, config $BENCH_ROOT/systems/x/c.toml"'],

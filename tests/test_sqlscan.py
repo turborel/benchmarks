@@ -12,7 +12,12 @@ from lib import sqlscan  # noqa: E402
 class Exact(unittest.TestCase):
     def test_order_by_every_output_column(self):
         q = 'SELECT UserID, SearchPhrase, COUNT(*) FROM hits GROUP BY UserID, SearchPhrase LIMIT 10;'
-        self.assertEqual(sqlscan.exact_text(q), 'SELECT UserID, SearchPhrase, COUNT(*) FROM hits GROUP BY UserID, SearchPhrase ORDER BY UserID, SearchPhrase, COUNT(*) LIMIT 10;')
+        self.assertEqual(sqlscan.exact_text(q), 'SELECT UserID, SearchPhrase, COUNT(*) AS sqlscan_c3 FROM hits GROUP BY UserID, SearchPhrase '
+                                                'ORDER BY UserID, SearchPhrase, sqlscan_c3 LIMIT 10;')
+
+    def test_names_are_kept(self):
+        q = 'SELECT t.a, b + 1 AS x, count(*) n FROM t GROUP BY t.a, b LIMIT 10'
+        self.assertEqual(sqlscan.exact_text(q), 'SELECT t.a, b + 1 AS x, count(*) n FROM t GROUP BY t.a, b ORDER BY t.a, x, n LIMIT 10')
 
     def test_an_ordered_text_needs_none(self):
         self.assertIsNone(sqlscan.exact_text('SELECT a FROM t ORDER BY a LIMIT 10'))

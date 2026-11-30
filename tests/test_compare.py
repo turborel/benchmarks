@@ -280,5 +280,24 @@ class Cuts(unittest.TestCase):
         self.assertFalse(same('1,9\n2,8', '1,9\n2,7', sql, tied))
 
 
+
+class Scale(unittest.TestCase):
+    E = 'a b q01 * scale 2 3 a=4 the scale of an AVG is implementation-defined\n'
+
+    def test_the_named_side_may_print_fewer_digits_at_its_scale(self):
+        rc, out = compare('x,0.0499', 'x,0.049985', expected=self.E)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(compare('x,0.0500', 'x,0.049985', expected=self.E)[0], 0)
+
+    def test_not_another_value_scale_or_side(self):
+        self.assertEqual(compare('x,0.0498', 'x,0.049985', expected=self.E)[0], 1)
+        self.assertEqual(compare('x,0.050', 'x,0.049985', expected=self.E)[0], 1)
+        self.assertEqual(compare('x,0.049985', 'x,0.0499', expected=self.E)[0], 1)
+        self.assertEqual(compare('y,0.0499', 'x,0.049985', expected=self.E)[0], 1)
+
+    def test_without_the_entry_it_differs(self):
+        self.assertEqual(compare('x,0.0499', 'x,0.049985')[0], 1)
+
+
 if __name__ == '__main__':
     unittest.main()

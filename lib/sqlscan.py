@@ -127,9 +127,14 @@ def cut_of(sql):
 
 
 
-def select_items(sql):
+IDENT = re.compile(r'^(?:[A-Za-z_][A-Za-z0-9_$]*|"(?:[^"]|"")+")$')
+
+
+def select_items(sql, spans=False):
     """The text of each output column of the last query, its alias where it
-    has one, else its expression."""
+    has one, else its expression. With spans, each is (name, end, named),
+    where named says whether ORDER BY may use the name as it is, an alias or
+    a column reference, and end is where an alias would go."""
     full = tokens_at(sql)
     keep = {id(x): x for x in full}
     lq = last_query([(t, d, id(x)) for x, (t, d, _, _) in zip(full, full)])
@@ -153,10 +158,11 @@ def select_items(sql):
     for it in items:
         if any(x[0] == '*' and x[1] == ts[sel][1] and (len(it) == 1 or it[-2][0] == '.') for x in it[-1:]):
             return None
-        if len(it) >= 3 and it[-2][0].upper() == 'AS':
-            out.append(it[-1][0])
-        else:
-            out.append(sql[it[0][2]:it[-1][3]])
+        alias = (len(it) >= 3 and it[-2][0].upper() == 'AS') or (
+            len(it) >= 2 and IDENT.match(it[-1][0]) and (it[-2][0] == ')' or IDENT.match(it[-2][0])))
+        column = all(IDENT.match(x[0]) or x[0] == '.' for x in it) and len(it) % 2 == 1
+        name = it[-1][0] if alias else sql[it[0][2]:it[-1][3]]
+        out.append((name, it[-1][3], alias or column) if spans else name)
     return out
 
 
@@ -201,9 +207,18 @@ def exact_text(sql):
     keys, ordered, limit, _ = order_info(sql)
     if not limit or ordered:
         return None
-    items = select_items(sql)
+    items = select_items(sql, spans=True)
     if not items:
         raise ValueError('its output columns cannot be named, so no ORDER BY can be added')
+    # A sort key must name an output column (ISO/IEC 9075-2:2023, 7.17), so
+    # an expression without a name gets one. The values stay as they are.
+    edits, names = [], []
+    for k, (name, end, named) in enumerate(items, 1):
+        if named:
+            names.append(name)
+        else:
+            names.append('sqlscan_c%d' % k)
+            edits.append((end, end, ' AS sqlscan_c%d' % k))
     cuts, ts = cut_tokens(sql)
     first = min((t for t, _ in cuts), key=lambda x: x[2], default=None)
     at = next((x for x in ts if x[1] == ts[0][1] and x[0].upper() in ('LIMIT', 'FETCH', 'OFFSET') and x[2] <= (first[2] if first else 0)), None)
@@ -211,7 +226,7 @@ def exact_text(sql):
         raise ValueError('its LIMIT could not be found')
     if any(x[0].upper() == 'TOP' for x in ts):
         raise ValueError('TOP cannot take an ORDER BY here')
-    return replace(sql, [(at[2], at[2], 'ORDER BY %s ' % ', '.join(items))])
+    return replace(sql, edits + [(at[2], at[2], 'ORDER BY %s ' % ', '.join(names))])
 
 
 def next_text(sql):

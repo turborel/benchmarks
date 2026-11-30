@@ -66,4 +66,5 @@ def units(p, systems, caps):
 
 def plots(p):
     by = ', HammerDB TPROC-H driver' if p['driver'] == 'hammerdb' else ''
-    return [dict(kind='olap', case='sf%d' % sf, name='sf%d' % sf, desc='TPC-H SF%d%s' % (sf, by)) for sf in p['scale_factors']]
+    return [dict(kind='olap', case='sf%d' % sf, name='sf%d' % sf, desc='TPC-H SF%d%s' % (sf, by), expected='benchmarks/tpch/expected.txt')
+            for sf in p['scale_factors']]

@@ -91,8 +91,8 @@ def parse_expected(path):
                 continue
             x = l.split()
             where = '%s line %d' % (path, n)
-            if len(x) < 6 or x[4] not in ('multiset', 'value', 'rows', 'check'):
-                sys.exit('compare.py: %s is not SYSTEM SYSTEM QUERY CASE SCOPE ... REASON with a scope of multiset, value, rows or check' % where)
+            if len(x) < 6 or x[4] not in ('multiset', 'value', 'rows', 'check', 'scale'):
+                sys.exit('compare.py: %s is not SYSTEM SYSTEM QUERY CASE SCOPE ... REASON with a scope of multiset, value, rows, check or scale' % where)
             sys_a, sys_b, q, case, scope = x[:5]
             e = dict(scope=scope)
             if scope == 'multiset':
@@ -113,6 +113,11 @@ def parse_expected(path):
                     sys.exit('compare.py: %s is not SYSTEM SYSTEM QUERY CASE check mean SYSTEM CHECK ROW,COLUMN REASON '
                              'or SYSTEM SYSTEM QUERY CASE check regex SYSTEM CHECK KEYS COLUMN REASON' % where)
                 e.update(kind=x[5], owner=x[6], check=x[7])
+            elif scope == 'scale':
+                if len(x) < 8 or not x[5].isdigit() or not x[6].isdigit() or x[7].split('=', 1)[0] not in (sys_a, sys_b) or '=' not in x[7]:
+                    sys.exit('compare.py: %s is not SYSTEM SYSTEM QUERY CASE scale COLUMN DIGITS SYSTEM=DECIMALS REASON' % where)
+                e.update(column=int(x[5]), digits=int(x[6]), short=x[7].split('=', 1)[0], decimals=int(x[7].split('=', 1)[1]))
+                rest = x[8:]
             elif scope == 'value':
                 m = re.match(r'^(\d+),(\d+)$', x[5]) if len(x) > 8 else None
                 pins = dict(v.split('=', 1) for v in x[6:8] if '=' in v)
@@ -387,6 +392,8 @@ def as_expected(e, q, case, a, b):
         return False, 'the expected entry allows another order of the same rows, but the rows differ'
     if e['scope'] == 'check':
         return as_checked(e, q, a, b)
+    if e['scope'] == 'scale':
+        return as_scaled(e, q, a, b)
     if e['scope'] == 'value':
         r, c = e['cell']
         for name, rows in ((tname, a), (oname, b)):
@@ -411,6 +418,41 @@ def as_expected(e, q, case, a, b):
     if why:
         return False, 'beside the named rows, ' + why
     return True, 'only the named rows differ'
+
+
+def scaled_same(x, y, decimals, digits):
+    """Whether x, printed with exactly decimals places and at least digits
+    significant digits, is y rounded either way or truncated to them."""
+    if not NUM.match(x) or not NUM.match(y) or 'e' in x.lower():
+        return False
+    a, b = Decimal(x), Decimal(y)
+    if a.as_tuple().exponent != -decimals or sig_digits(a) < digits:
+        return False
+    q = Decimal(1).scaleb(-decimals)
+    return a in (b.quantize(q, ROUND_HALF_EVEN), b.quantize(q, ROUND_HALF_UP), b.quantize(q, ROUND_DOWN))
+
+
+def as_scaled(e, q, a, b):
+    """A scale entry. In one column, the system that prints a fixed scale
+    gives the other's value at that scale, with fewer significant digits
+    than the usual rules ask for, though no fewer than the entry's. Every
+    other value must match."""
+    col, short = e['column'], e['short']
+    rows = {tname: a, oname: b}
+    x, y = rows[short], rows[oname if short == tname else tname]
+    if len(x) != len(y):
+        return False, 'the systems give %d and %d rows' % (len(x), len(y))
+    for k, (r, t) in enumerate(zip(x, y), 1):
+        if len(r) < col or len(t) < col:
+            return False, 'row %d has no column %d' % (k, col)
+        if not same(r[col - 1], t[col - 1]) and not scaled_same(r[col - 1], t[col - 1], e['decimals'], e['digits']):
+            return False, '%s gives %s at row %d column %d, which is not %s at %d decimals with %d significant digits' % (
+                short, r[col - 1], k, col, t[col - 1], e['decimals'], e['digits'])
+    blank = lambda rs: [[v if n + 1 != col else '' for n, v in enumerate(row)] for row in rs]
+    why, _ = judge(q, blank(a), blank(b))
+    if why:
+        return False, 'beside column %d, ' % col + why
+    return True, '%s gives column %d at %d decimals' % (short, col, e['decimals'])
 
 
 def check_rows(owner, name):

@@ -1,0 +1,16 @@
+# Differences expected between two systems in TPC-H, read by
+# plot/compare.py, for both drivers. Each line is SYSTEM SYSTEM QUERY CASE
+# SCOPE, then the scope's arguments, then the reason, for that pair in
+# either order. CASE is the dataset case, such as sf1, or * for every case.
+# A difference in a case no line names fails. An entry never covers a
+# failed query or a missing rows file, and a query listed twice for a pair
+# and case is an error. The one scope used here is this.
+#
+# scale COLUMN DIGITS SYSTEM=DECIMALS allows that system to print the
+# column of every row at DECIMALS places, with no fewer than DIGITS
+# significant digits, where the usual rules ask for 4. Its value must be
+# the other system's rounded either way or truncated to those places.
+# Every other value must match under the usual rules.
+turborel postgresql q01 * scale 9 3 turborel=4 avg_disc, the AVG of DECIMAL(15,2) discounts near 0.05. The result's scale is implementation-defined, no less than the argument's (ISO/IEC 9075-2:2023, 10.9 SR 7)g)iii)), and Turborel keeps 4 places, so 3 significant digits
+turborel clickhouse q01 * scale 9 3 turborel=4 avg_disc, the AVG of DECIMAL(15,2) discounts near 0.05. The result's scale is implementation-defined, no less than the argument's (ISO/IEC 9075-2:2023, 10.9 SR 7)g)iii)), and Turborel keeps 4 places, so 3 significant digits
+turborel clickhouse q08 * scale 2 3 clickhouse=4 mkt_share, a quotient of two decimal sums near 0.04. The scale of a division is implementation-defined (ISO/IEC 9075-2:2023, 6.30 SR 1)c)iv)), and ClickHouse keeps the 4 places of its dividend, so 3 significant digits

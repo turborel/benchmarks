@@ -822,6 +822,18 @@ def show(plan, units, run_dir):
     print('# %d units' % len(units))
 
 
+def public_log(path, run_dir):
+    """A unit's log with the paths of the run, the work directory and the
+    suite written as the run's files name them (lib/common.sh public_path),
+    so the kept log does not show where the machine keeps them."""
+    with open(path, errors='replace') as f:
+        text = f.read()
+    for d, name in ((run_dir, 'results/%s' % os.path.basename(run_dir)), (WORK, 'work'), (ROOT, '.')):
+        text = text.replace(os.path.join(d, ''), name + '/')
+    with open(path, 'w') as f:
+        f.write(text)
+
+
 def clean_check(env, log):
     r = subprocess.run(['bash', os.path.join(ROOT, 'lib', 'clean.sh')], env=env, capture_output=True, text=True)
     log.write(r.stdout + r.stderr)
@@ -881,6 +893,7 @@ def run(plan, run_id, resume):
         t0 = time.time()
         with open(lp, 'w') as lf:
             rc = subprocess.run(unit_command(plan, u, run_dir), env=env, stdout=lf, stderr=subprocess.STDOUT).returncode
+        public_log(lp, run_dir)
         rec = dict(name=u['name'], system=u['system'], kind=u['kind'], dataset=u['dataset'], cap=u['cap'], rc=rc,
                    seconds=round(time.time() - t0, 1), log=os.path.relpath(lp, run_dir), status='ok' if rc == 0 else 'failed')
         m['units'].append(rec)
