@@ -16,6 +16,9 @@ copy of them.
         Match each text of a set's log (HAMMERDB_QUERY_LOG, "-- seed S" and
         "-- qN" headers) against the driver's templates and write the seed
         and each query's parameters. A text that matches no template fails.
+    hdbsql.py split LOG OUT_DIR
+        Write each text of a set's log to OUT_DIR/qNN.sql, as the set ran it,
+        for the untimed rows pass after the set.
     hdbsql.py same RAW SF
         Fail unless every system's sets of scale factor SF drew the same
         parameters, set by set (RAW/SYSTEM/sfSF/runR/SET/params.json).
@@ -148,6 +151,18 @@ def params(src, log, out):
         json.dump(dict(seed=seed.group(1) if seed else None, params=got), f, indent=1, sort_keys=True)
 
 
+def split(log, out):
+    with open(log, encoding='utf-8') as f:
+        parts = re.split(r'^-- q(\d+)\s*$', f.read(), flags=re.M)
+    n = 0
+    for i in range(1, len(parts), 2):
+        with open(os.path.join(out, 'q%02d.sql' % int(parts[i])), 'w', encoding='utf-8') as f:
+            f.write(parts[i + 1].strip() + '\n')
+        n += 1
+    if n != 22:
+        sys.exit('hdbsql.py: %s holds %d queries, not 22' % (log, n))
+
+
 def same(raw, sf):
     sets = {}
     for p in glob.glob(os.path.join(raw, '*', 'sf%s' % sf, 'run*', '*', 'params.json')):
@@ -202,7 +217,7 @@ def columns(schema, table):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    cmds = {'check': (check, 3), 'params': (params, 3), 'same': (same, 2), 'columns': (columns, 2)}
+    cmds = {'check': (check, 3), 'params': (params, 3), 'split': (split, 2), 'same': (same, 2), 'columns': (columns, 2)}
     if not a or a[0] not in cmds or len(a) - 1 != cmds[a[0]][1]:
         sys.exit(__doc__)
     cmds[a[0]][0](*a[1:])

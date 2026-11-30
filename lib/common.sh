@@ -44,7 +44,9 @@ SYSBENCH=${SYSBENCH:-$(command -v sysbench 2>/dev/null || echo sysbench)}
 TCLSH=${TCLSH:-tclsh}
 
 ts() { date +%s.%N; }
-log() { echo "$(date -u +%H:%M:%S) $*"; }
+# A line for a unit's log, which the run keeps, its paths under the suite
+# and the work directory written as public_path writes them.
+log() { local m="$*"; m=${m//"$WORK"\//work/}; echo "$(date -u +%H:%M:%S) ${m//"$BENCH_ROOT"\//}"; }
 die() { echo "$(basename "$0"): $*" >&2; exit 1; }
 # A system's version as a file name part.
 vkey() { tr -c 'A-Za-z0-9.\n' '_' <<<"$1"; }
@@ -62,6 +64,21 @@ mon() { setpriv --pdeathsig TERM "$LIB/mon.sh" "$@"; }
 # A side client beside a measured step (NOPM sampler, checkpoint pacer), on
 # the client cores, killed if its caller dies.
 side() { setpriv --pdeathsig KILL taskset -c "$CLIENT_CPUS" "$@"; }
+# An untimed rows pass over a directory of query texts, after the timed
+# one, each query once on the client cores, its rows to OUT/rows and its
+# log to OUT/client.log. It fails unless every text gave its rows.
+#   rows_pass QUERY_DIR OUT [TIMEOUT_S]
+rows_pass() {
+  local n got
+  mkdir -p "$2/rows"
+  if ! on_clients "$LIB/rows.sh" "$1" "$DB" "$2/rows" "${3:-600}" > "$2/client.log" 2>&1; then
+    echo "$SYSTEM: the rows pass over $1 failed; see $2/client.log" >&2; return 1
+  fi
+  n=$(find "$1" -maxdepth 1 -name 'q*.sql' | wc -l); got=$(find "$2/rows" -maxdepth 1 -name 'q*.p1' | wc -l)
+  if [ "$n" != "$got" ] || grep -qE '^Q [^ ]+ pass [0-9]+ (ERROR|TIMEOUT) | failed$' "$2/client.log"; then
+    echo "$SYSTEM: the rows pass over $1 gave $got of $n rows files, or an error; see $2/client.log" >&2; return 1
+  fi
+}
 # Wait for every job given, failing if any failed (a bare wait does not).
 waitall() { local p rc=0; for p in "$@"; do wait "$p" || rc=1; done; return $rc; }
 wait_port() {
@@ -107,14 +124,16 @@ relation_bytes() {
   xargs -d '\n' du -cb <<<"$files" | tail -1 | cut -f1
 }
 
-# The run's prewarm choice for a dataset, made by the first unit that asks,
-# and the path of the file that holds it.
+# The run's prewarm choice for a dataset, and the path of the file that
+# holds it. The runner makes it before the first measured unit, with no
+# server running, so the memory available is the same for every system.
 #   prewarm_choose DS
 prewarm_choose() {
   local ds=$1 f s v n big=0 who='' avail
   f=${RUN_DIR:-$WORK}/prewarm/$ds.txt
   mkdir -p "$(dirname "$f")"
   if [ ! -s "$f" ]; then
+    compgen -G "$RUN/*.state" > /dev/null && die "a server runs ($(basename "$(compgen -G "$RUN/*.state" | head -1)" .state)), so the memory available for the prewarm choice of $ds is not the machine's"
     {
       for s in ${BENCH_SYSTEMS:-$SYSTEM=$SYSTEM_VERSION}; do
         v=${s#*=} s=${s%%=*}
@@ -140,8 +159,9 @@ prewarm_choose() {
 
 # Bring a dataset's relation files into the OS cache before a run, so every
 # run starts the same, or drop the caches when the data cannot be cached
-# whole. The choice is made once per run and dataset, for every system
-# alike, from the largest of the systems' relation files. snap.sh save
+# whole. The choice is made once per run and dataset, before the first
+# measured unit (lib/prewarm-choose.sh), for every system alike, from the
+# largest of the systems' relation files. snap.sh save
 # keeps each system's size beside its snapshot, and a system reused from
 # another run brings its size in BENCH_REUSED_BYTES ("DATASET=BYTES ...").
 # The data must fit in 0.8 of the memory available when the choice is made.
@@ -149,7 +169,8 @@ prewarm_choose() {
 #   prewarm DS DIR
 prewarm() {
   local ds=$1 d=$2 f
-  f=$(prewarm_choose "$ds")
+  f=${RUN_DIR:-$WORK}/prewarm/$ds.txt
+  [ -s "$f" ] || die "no prewarm choice for $ds; the runner makes it before the first measured unit"
   if grep -q '^decision: drop' "$f"; then
     sync; echo 3 > /proc/sys/vm/drop_caches
     echo "dropped caches, by the run's choice for $ds" > "$RUN/$SYSTEM.prewarm"

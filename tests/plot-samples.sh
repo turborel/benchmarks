@@ -73,6 +73,10 @@ run tpch "$T/tpch.log" olap "$T/tpch/raw" "$T/tpch/plots" --systems "turborel cl
 # The rows gate. Rows that match, and one difference the expected file
 # lists, pass; a difference it does not list fails the plots.
 printf '1948194877894919561.61\n' > "$T/cb/raw/turborel/rows1000000/run1/rows/q03.p1"; printf '%s\n' -2657217693603.6587 > "$T/cb/raw/clickhouse/rows1000000/run1/rows/q03.p1"
+# ClickHouse's exact check of q03, a sum and a count whose quotient is
+# Turborel's mean, as the untimed checks pass writes it.
+mkdir -p "$T/cb/raw/clickhouse/rows1000000/run1/checks/rows"
+printf '194819487789491956161,100\n' > "$T/cb/raw/clickhouse/rows1000000/run1/checks/rows/q03.p1"
 run clickbench "$T/cb.log" olap "$T/cb/raw" "$T/cb/plots" --systems "turborel clickhouse" --base clickhouse --desc "ClickBench, first 1M rows" \
     --expected "$ROOT/benchmarks/clickbench/expected.txt" --host "sample host" &&
   expect clickbench "$T/cb/plots" relative seconds over-time

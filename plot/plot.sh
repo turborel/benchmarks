@@ -18,8 +18,9 @@
 # is extracted to PLOTS/data, the tables go to PLOTS/agg, and the plots to
 # PLOTS as NAME.png and NAME.svg. For olap the rows of each system are
 # compared with the base's first, and any difference the expected file
-# does not list stops the plots. Any failure ends this script with status
-# 1 and names its cause. Without the base's results, or with the base's
+# does not list stops the plots, removes PLOTS/agg and leaves the
+# comparison as PLOTS/results-compared.txt, with status 3. Any other
+# failure ends this script with status 1 and names its cause. Without the base's results, or with the base's
 # alone (a baseline), each system's own plots are made and the relative
 # plots and the rows comparison are left out, which is said and is not a
 # failure.
@@ -112,7 +113,12 @@ olap)
         >> "$PLOTS/agg/results-compared.txt"
       rc=$?; set -e
       tail -1 "$PLOTS/agg/results-compared.txt" | sed "s/^/$s against $BASE, /"
-      [ $rc -eq 0 ] || die "the rows of $s and $BASE differ; see $PLOTS/agg/results-compared.txt"
+      # Rows that differ leave no tables or plots to report, only the
+      # comparison, and exit 3, which the runner records as the rows check.
+      if [ $rc -ne 0 ]; then
+        mv "$PLOTS/agg/results-compared.txt" "$PLOTS/results-compared.txt"; rm -rf "$PLOTS/agg"
+        echo "plot.sh: the rows of $s and $BASE differ; see $PLOTS/results-compared.txt" >&2; exit 3
+      fi
     done
   fi;;
 esac

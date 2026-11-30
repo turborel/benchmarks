@@ -28,15 +28,25 @@ sys_version() { "$TURBOREL_BIN/turboreld" --version; }
 # The commit the binaries were built from. The binary does not print it
 # (its --version and the product it names to clients are "turborel VERSION
 # (CODENAME)"), so it is TURBOREL_SRC's HEAD, taken only when the server
-# binary is newer than that commit and agrees with a BUILD file beside the
-# binaries where there is one. Otherwise the binary may be from another
-# commit, and this fails.
+# binary is newer than that commit, the checkout has no changes, and a
+# BUILD file beside the binaries agrees where there is one. A plan that
+# pins a commit (PINNED) needs the BUILD file. Otherwise the binary may be
+# from another tree, and this fails.
+#   sys_commit [PINNED]
 sys_commit() {
   local c t m b
   c=$(git -C "$TURBOREL_SRC" rev-parse HEAD 2>/dev/null) || return 1
+  if [ -n "$(git -C "$TURBOREL_SRC" status --porcelain --untracked-files=no 2>/dev/null)" ]; then
+    echo "TURBOREL_SRC has changes beside its HEAD $c, so the binaries may hold code no commit has" >&2
+    return 1
+  fi
   t=$(git -C "$TURBOREL_SRC" log -1 --format=%ct HEAD) m=$(stat -c %Y "$TURBOREL_BIN/turboreld") || return 1
   if [ "$m" -le "$t" ]; then
     echo "$TURBOREL_BIN/turboreld is older than $c, the HEAD of TURBOREL_SRC, so it was built from an earlier commit" >&2
+    return 1
+  fi
+  if [ -n "${1:-}" ] && [ ! -f "$TURBOREL_BIN/BUILD" ]; then
+    echo "the plan pins commit $1, which needs a BUILD file beside the binaries naming the commit they were built from" >&2
     return 1
   fi
   if [ -f "$TURBOREL_BIN/BUILD" ]; then
@@ -71,7 +81,7 @@ sys_start() {
     head -c 24 /dev/urandom | base64 | "$TURBOREL_BIN/turboreld" --dir "$D" user add "$TR_OWNER" --owner > /dev/null 2>&1
     "$TURBOREL_BIN/turboreld" --dir "$D" user list 2>/dev/null | grep -q "^$TR_OWNER (owner)" || { echo "could not make $TR_OWNER the owner of $D" >&2; return 1; }
   fi
-  C=$(sys_commit) || { echo "set TURBOREL_SRC to the Turborel checkout the binaries were built from, and build them after its HEAD" >&2; return 1; }
+  C=$(sys_commit "") || { echo "set TURBOREL_SRC to the Turborel checkout the binaries were built from, and build them after its HEAD" >&2; return 1; }
   nohup taskset -c "$SERVER_CPUS" "$TURBOREL_BIN/turboreld" --dir "$D" --config "$CONF" \
     --set SERVER.HOST=127.0.0.1 --set SERVER.PORT="$TR_PORT" --set SERVER.TRUST_LOCAL=ON \
     --log "$WORK/logs/turborel.log" >>"$WORK/logs/turborel.out" 2>&1 </dev/null &
@@ -103,7 +113,7 @@ sys_versions() {
   b=$(trq -U "${DB:-SYSTEM}" < /dev/null 2>&1 | sed -n 's/^Connected to \(.*\) at .*/\1/p' | head -1)
   echo "product over the protocol: ${b:-not printed by the client}"
   echo "client: $("$TURBOREL_BIN/turborel" --version 2>&1 | head -1)"
-  c=$(sys_commit) || return 1
+  c=$(sys_commit "") || return 1
   echo "commit (TURBOREL_SRC's HEAD, older than the binary): $c"
   echo "source tree clean (from TURBOREL_SRC): $([ -z "$(git -C "$TURBOREL_SRC" status --porcelain 2>/dev/null)" ] && echo yes || echo no)"
   echo "server binary modified: $(date -u -d "@$(stat -c %Y "$exe")" +%Y-%m-%dT%H:%M:%SZ)"
@@ -208,4 +218,4 @@ sys_ckpt_count() {
 sys_pass() { TURBOREL_TM_DIR=$HAMMERDB/modules exec "$TCLSH" "$BENCH_ROOT/systems/turborel/qsession.tcl" "$TR_PORT" "$2" "$1" "$3" "$4" "$5"; }
 # Each query once, untimed, its rows to RESULT_DIR/NAME.p1.
 #   sys_rows QUERY_DIR DB RESULT_DIR TIMEOUT_S
-sys_rows() { TURBOREL_TM_DIR=$HAMMERDB/modules "$TCLSH" "$BENCH_ROOT/systems/turborel/qsession.tcl" "$TR_PORT" "$2" "$1" 1 "$3" "$4"; }
+sys_rows() { TURBOREL_TM_DIR=$HAMMERDB/modules "$TCLSH" "$BENCH_ROOT/systems/turborel/qsession.tcl" "$TR_PORT" "$2" "$1" 0 "$3" "$4"; }

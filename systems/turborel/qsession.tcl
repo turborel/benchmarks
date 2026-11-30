@@ -8,7 +8,9 @@
 # kept as the server sent them and decoded after the clock stops, the same
 # rule as for every system (RULES.md). The commit that ends its
 # transaction comes after, and a commit that fails fails the query.
-# Pass 1's rows go to RESULT_DIR/NAME.p1 as CSV, for plot/compare.py. A
+# Pass 1's rows go to RESULT_DIR/NAME.p1 as CSV, for plot/compare.py, or
+# pass 0's when PASSES is 0, the untimed rows passes. NULL is written \N
+# and the empty string "", as every runner writes them. A
 # file of several statements runs them in order in the one transaction,
 # timed together, and its rows are those of its last query.
 #   tclsh qsession.tcl PORT USER QUERY_DIR PASSES RESULT_DIR TIMEOUT_SECONDS
@@ -19,7 +21,7 @@ file mkdir $res
 proc csv {row} {
   set out {}
   foreach v $row {
-    if {[regexp {[,"\n\r]} $v]} { set v "\"[string map {\" \"\"} $v]\"" }
+    if {$v eq "" || [regexp {[,"\n\r]} $v]} { set v "\"[string map {\" \"\"} $v]\"" }
     lappend out $v
   }
   return [join $out ,]
@@ -79,7 +81,8 @@ proc run {h sql} {
   }
   return $batches
 }
-set h [turborel::connect -host 127.0.0.1 -port $port -user $user]
+set h [turborel::connect -host 127.0.0.1 -port $port -user $user -nullvalue "\\N"]
+set rp [expr {min($passes, 1)}]
 turborel::exec $h "SET STATEMENT.TIMEOUT_MS = [expr {$to * 1000}]"
 set qs [lsort [glob -directory $qd q*.sql]]
 for {set p 0} {$p <= $passes} {incr p} {
@@ -99,12 +102,12 @@ for {set p 0} {$p <= $passes} {incr p} {
       if {[catch {turborel::commit $h} msg]} {
         set t ERROR
         puts stderr "$n pass $p: its commit failed: $msg"
-      } elseif {$p == 1} {
+      } elseif {$p == $rp} {
         set rows [decode $h $batches]
       }
     }
     puts "Q $n pass $p $t [format %.6f $start]"; flush stdout
-    if {$p == 1} {
+    if {$p == $rp} {
       set o [open [file join $res $n.p1] w]; fconfigure $o -encoding utf-8
       foreach r $rows { puts $o [csv $r] }
       close $o

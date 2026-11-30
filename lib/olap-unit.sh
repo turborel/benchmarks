@@ -2,7 +2,12 @@
 # One measured analytic run. Start the server on the loaded data, read its
 # files once, then a warm-up pass and one timed pass over the queries in one
 # session, under the monitors. Each run is its own unit with its own server
-# start and warm-up. The data is not changed by the queries, so it is not
+# start and warm-up. Untimed rows passes follow the timed one for
+# plot/compare.py. A LIMIT with no ORDER BY runs again with ORDER BY every
+# output column (exact), a LIMIT under an ORDER BY with the row past each
+# end of its window (next), both written by lib/sqlscan.py, and the
+# benchmark's check texts for the system, where it has any, run too
+# (checks). The data is not changed by the queries, so it is not
 # restored when it is still in place. TPC-H's Q11 FRACTION is 0.0001 / SF,
 # put in for the data's SF (FRACTION_SF, 0 for a benchmark without it).
 #   olap-unit.sh DS CASE RUN
@@ -30,4 +35,12 @@ GOT=$(grep -c '^Q ' "$OUT/client.log" || true)
 BAD=$(awk '$1 == "Q" && $5 !~ /^[0-9.]+$/ {print $2 " pass " $4 " " $5}' "$OUT/client.log")
 [ -z "$BAD" ] || { echo "$SYSTEM $CASE run $RUNN: queries failed or timed out:" >&2; echo "$BAD" >&2; exit 1; }
 awk '$1=="Q" && $4>0 {n++; s+=$5} END {printf "%d timed queries, sum %.2f s\n", n, s}' "$OUT/client.log" | sed "s/^/$SYSTEM $CASE run $RUNN /"
+python3 -I "$LIB/sqlscan.py" rewrite "$QD" "$OUT"
+for k in exact next; do
+  [ ! -d "$OUT/$k/queries" ] || rows_pass "$OUT/$k/queries" "$OUT/$k"
+done
+if CK=$(queries_dir checks 2>/dev/null); then
+  mkdir -p "$OUT/checks/queries"; cp "$CK"/q*.sql "$OUT/checks/queries/"
+  rows_pass "$OUT/checks/queries" "$OUT/checks"
+fi
 "$LIB/srv.sh" stop

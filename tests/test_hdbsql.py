@@ -57,6 +57,24 @@ class Hdbsql(unittest.TestCase):
                 f.write('-- q3\nselect y from u;\n')
             self.assertNotEqual(run('params', src, log, os.path.join(d, 'p.json')).returncode, 0)
 
+    def test_split(self):
+        # A set's log splits into one text per query, as the set ran it,
+        # Q15's three statements kept together, for the untimed rows pass.
+        with tempfile.TemporaryDirectory() as d:
+            log = os.path.join(d, 'set1-vu0.sql')
+            with open(log, 'w') as f:
+                f.write('-- seed 7\n')
+                for n in range(1, 23):
+                    body = 'create view revenue0 as select 1;\nselect * from revenue0;\ndrop view revenue0;' if n == 15 else 'select %d;' % n
+                    f.write('-- q%d\n%s\n' % (n, body))
+            r = run('split', log, d)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(open(os.path.join(d, 'q03.sql')).read(), 'select 3;\n')
+            self.assertEqual(open(os.path.join(d, 'q15.sql')).read().count(';'), 3)
+            with open(log, 'a') as f:
+                f.write('-- q23\nselect 23;\n')
+            self.assertIn('not 22', run('split', log, d).stderr)
+
     def test_same(self):
         with tempfile.TemporaryDirectory() as d:
             for s, v in (('a', '1'), ('b', '1')):

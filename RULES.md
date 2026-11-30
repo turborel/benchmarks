@@ -251,5 +251,7 @@ TPROC-H driver turns each row into Tcl values inside its timer, and the
 Turborel driver does the same with its rows, so the two are alike there.
 In its Q15 the PostgreSQL driver stops the clock inside the callback of
 each row, so a Q15 that returns no rows reports the time of the query
-before it. The driver stays as upstream has it, and the row check, which
-fails a query whose rows differ, catches such a set.
+before it. The driver stays as upstream has it. After each timed set its
+logged texts run again untimed (benchmarks/tpch/hammerdb/unit.sh), and
+the rows check fails a set whose rows differ between the systems, so a
+Q15 that returned no rows fails its run.

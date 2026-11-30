@@ -9,7 +9,10 @@ same rule as for every system (RULES.md). The server sends a reply only
 when the query has ended (wait_end_of_query), so an error that comes after
 the first rows still reaches the status. A reply that carries
 X-ClickHouse-Exception-Code, or DB::Exception in its body, is an error
-even with status 200. Pass 1's rows go to RESULT_DIR/NAME.p1 as CSV.
+even with status 200. Pass 1's rows go to RESULT_DIR/NAME.p1 as CSV, or
+pass 0's when PASSES is 0, the untimed rows passes. ClickHouse's CSV writes
+NULL as \\N and quotes every string, the empty one as "", as every runner
+writes them.
     qsession.py PORT DB QUERY_DIR PASSES RESULT_DIR TIMEOUT_SECONDS"""
 import glob, http.client, os, sys, time, urllib.parse
 port, db, qd, passes, res, to = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5], int(sys.argv[6])
@@ -38,5 +41,5 @@ for p in range(passes + 1):
             print('%s pass %d: %s' % (n, p, e), file=sys.stderr)
             conn.close(); conn = http.client.HTTPConnection('127.0.0.1', int(port), timeout=to + 30)
         print('Q %s pass %d %s %.6f' % (n, p, t, start), flush=True)
-        if p == 1:
+        if p == min(passes, 1):
             open(os.path.join(res, n + '.p1'), 'wb').write(body)

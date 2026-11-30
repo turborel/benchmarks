@@ -5,7 +5,8 @@ difference the expected file does not allow for that pair.
     compare.py DIR_A DIR_B --names A B [--queries QUERY_DIR] [--expected FILE] [--case CASE]
 
 A and B are the systems' names, as the run calls them. Every directory
-named rows under DIR_A or DIR_B (runN/rows, or check/rows) is paired with
+named rows under DIR_A or DIR_B (runN/rows, runN/exact/rows, check/rows or
+runN/setN/rows) is paired with
 the one at the same place under the other, and a directory one side lacks
 is a difference. Each file NAME.p1 in it (CSV, the rows of the first timed
 pass) is paired with its namesake. A client.log beside a rows directory
@@ -13,7 +14,9 @@ gives each query's pass 1 status. A query that failed or timed out on
 either side, or on both, is a difference, and so is a rows file one side
 lacks or both lack. Every query of the texts beside the rows counts, so a
 query with no rows and no status on either side is a difference too. No
-rows directory at all is a difference.
+rows directory at all is a difference. The rows of a run's untimed
+passes beside the timed one, runN/next/rows and runN/checks/rows, are not
+paired, as the rules below read them.
 
 Values are compared exactly, with these rules.
   Integers (digits only) must be equal. An integer against a number with
@@ -22,26 +25,31 @@ Values are compared exactly, with these rules.
   to the digits the other printed gives the other. The SQL standard leaves
   it to the implementation whether an inexact result such as an AVG is
   rounded or truncated (ISO/IEC 9075-2:2023, 4.5.2), and the systems differ.
-  0.1235 matches 0.124, 0.123 and 0.12350, not 0.122. A number in E
-  notation, or one whose last printed digit is left of the point, must
-  carry at least 6 significant digits for that, so 1.5e10 is not
-  15999999999 while 1.50000e10 is 15000001234.
+  0.1235 matches 0.124, 0.123 and 0.12350, not 0.122. Where the two
+  print different scales, the less precise must carry at least 4
+  significant digits for that, in any notation, so 0.1 is not 0.149 and
+  1.5e10 is not 15999999999, while 25.51 is 25.5075.
   Text must be equal after trailing spaces are dropped, since a CHAR(n)
   value comes back padded to n and the standard compares such values as
   if the shorter were padded with spaces under a PAD SPACE collation
-  (ISO/IEC 9075-2:2023, 4.3.2). The two spellings of NULL (an empty field
-  and \\N) are one value, and so are a timestamp with a zero fraction and
-  the same timestamp without one. A timestamp at midnight is the date it
+  (ISO/IEC 9075-2:2023, 4.3.2). Every runner writes NULL as \\N and the
+  empty string as "", so the two differ. A timestamp with a zero fraction
+  is the same timestamp without one. A timestamp at midnight is the date it
   falls on, since some schemas keep the TPC-H dates in TIMESTAMP columns
   where others have DATE (HammerDB's schemas differ so by system).
 Rows are compared in order. When the same rows come back in another order,
 the reorder is allowed only where the query's ORDER BY leaves the order
 open, that is among rows with equal sort keys or when there is no ORDER BY.
 Where a LIMIT really cut the rows, as the query returned as many rows as
-the LIMIT asks for, the rows tied at the cut may differ, and a LIMIT with
-no ORDER BY at all may return any rows of that count. Rows tied at the
-start of a window with an OFFSET above 0 may differ too. A LIMIT that
-returned fewer rows cut nothing, and then every row must match. The sort
+the LIMIT asks for, the rows tied at the cut may differ only when a tie
+crosses it, that is when the row past the cut has the last row's sort
+keys on both systems. The untimed rows pass gives that row
+(runN/next/rows, from lib/sqlscan.py's texts), and the row before an
+OFFSET window the same way for the ties at its start. A LIMIT with no
+ORDER BY may return any rows of that count, and its exact rows come from
+the untimed pass that adds ORDER BY every output column (runN/exact/rows),
+which must be there and match. A LIMIT that returned fewer rows cut
+nothing, and then every row must match. The sort
 keys and the LIMIT are found in NAME.sql of the queries directory beside
 the rows directory (the texts the run used), or else of QUERY_DIR. A
 reorder that cannot be judged, for want of the query text or of a sort
@@ -51,12 +59,15 @@ Differences the systems are expected to show are listed in the expected
 file, each with a scope that says how far the rows may differ, for that
 pair of systems in either order and for one case or every case. The
 expected file itself describes its lines. An entry never covers a failed
-query or a missing rows file. The case is CASE, or else the first part of
+query or a missing rows file, and a query listed twice for one pair and
+case is an error. The case is CASE, or else the first part of
 CASE/runN/rows under each system's directory, or else the name of the
 directory given.
 """
 import argparse, csv, os, re, sys
-from decimal import Decimal, InvalidOperation, ROUND_DOWN, ROUND_HALF_EVEN, ROUND_HALF_UP
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from lib.sqlscan import cut_of, order_info  # noqa: E402
+from decimal import Decimal, InvalidOperation, ROUND_DOWN, ROUND_HALF_EVEN, ROUND_HALF_UP, getcontext
 
 ap = argparse.ArgumentParser(usage='compare.py DIR_A DIR_B --names A B [--queries QUERY_DIR] [--expected FILE] [--case CASE]')
 ap.add_argument('dir_a')
@@ -73,19 +84,35 @@ tname, oname = A.names
 
 def parse_expected(path):
     """The entries of an expected file for this pair, by (query, case)."""
-    out = {}
+    out, seen = {}, {}
     with open(path) as f:
         for n, l in enumerate(f, 1):
             if not l.strip() or l.startswith('#'):
                 continue
             x = l.split()
             where = '%s line %d' % (path, n)
-            if len(x) < 6 or x[4] not in ('multiset', 'value', 'rows'):
-                sys.exit('compare.py: %s is not SYSTEM SYSTEM QUERY CASE SCOPE ... REASON with a scope of multiset, value or rows' % where)
+            if len(x) < 6 or x[4] not in ('multiset', 'value', 'rows', 'check'):
+                sys.exit('compare.py: %s is not SYSTEM SYSTEM QUERY CASE SCOPE ... REASON with a scope of multiset, value, rows or check' % where)
             sys_a, sys_b, q, case, scope = x[:5]
             e = dict(scope=scope)
             if scope == 'multiset':
                 rest = x[5:]
+            elif scope == 'check':
+                ok = len(x) > 9 and x[5] in ('mean', 'regex') and x[6] in (sys_a, sys_b)
+                if ok and x[5] == 'mean':
+                    m = re.match(r'^(\d+),(\d+)$', x[8])
+                    ok = bool(m)
+                    if ok:
+                        e.update(cell=(int(m.group(1)), int(m.group(2))))
+                    rest = x[9:]
+                elif ok:
+                    ok = x[9].isdigit() and len(x) > 10
+                    e.update(keys=x[8], column=int(x[9]) if x[9].isdigit() else 0)
+                    rest = x[10:]
+                if not ok:
+                    sys.exit('compare.py: %s is not SYSTEM SYSTEM QUERY CASE check mean SYSTEM CHECK ROW,COLUMN REASON '
+                             'or SYSTEM SYSTEM QUERY CASE check regex SYSTEM CHECK KEYS COLUMN REASON' % where)
+                e.update(kind=x[5], owner=x[6], check=x[7])
             elif scope == 'value':
                 m = re.match(r'^(\d+),(\d+)$', x[5]) if len(x) > 8 else None
                 pins = dict(v.split('=', 1) for v in x[6:8] if '=' in v)
@@ -101,6 +128,10 @@ def parse_expected(path):
             if not rest:
                 sys.exit('compare.py: %s gives no reason' % where)
             e['reason'] = ' '.join(rest)
+            key = (frozenset((sys_a, sys_b)), q, case)
+            if key in seen:
+                sys.exit('compare.py: %s lists %s %s %s %s again, after line %d' % (where, sys_a, sys_b, q, case, seen[key]))
+            seen[key] = n
             if {sys_a, sys_b} == {tname, oname}:
                 out[(q, case)] = e
     return out
@@ -115,13 +146,12 @@ if A.expected:
 NUM = re.compile(r'^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$')
 TSZ = re.compile(r'^(\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d)\.0+$')
 MIDNIGHT = re.compile(r'^(\d{4}-\d\d-\d\d)[ T]00:00:00$')
-# The fewest significant digits a number in E notation may agree to.
-FLOAT_DIGITS = 6
+# The fewest significant digits the less precise of two numbers printed at
+# different scales may agree to.
+MIN_DIGITS = 4
 
 
 def norm_text(x):
-    if x == '\\N':
-        return ''
     return MIDNIGHT.sub(r'\1', TSZ.sub(r'\1', x.rstrip(' ')))
 
 
@@ -150,14 +180,14 @@ def same(x, y):
             return False
         if a == b:
             return True
-        sa = x
+        if a.as_tuple().exponent == b.as_tuple().exponent:
+            return False
         if a.as_tuple().exponent < b.as_tuple().exponent:
-            a, b, sa = b, a, y
-        # a, printed as sa, is the less precise side. A side printed in E
-        # notation, or one whose last digit falls left of the point, must
-        # carry at least FLOAT_DIGITS significant digits, so 1.5e10 is not
-        # 15999999999.
-        if ('e' in sa.lower() or a.as_tuple().exponent > 0) and sig_digits(a) < FLOAT_DIGITS:
+            a, b = b, a
+        # a is the less precise side, at another scale than b, as equal
+        # scales and unequal values differ. It must carry at least
+        # MIN_DIGITS significant digits, so 0.1 is not 0.149.
+        if sig_digits(a) < MIN_DIGITS:
             return False
         # Then b rounded to a's digits, either way of breaking a tie, or
         # truncated to them, must give a.
@@ -186,106 +216,26 @@ def read_rows(p):
 
 
 def statuses(rowsdir):
-    """Pass 1 status of each query, from a client.log beside the rows directory."""
-    p = os.path.join(os.path.dirname(rowsdir), 'client.log')
+    """The status of each query in the pass that kept its rows, pass 1 of a
+    timed run or pass 0 of an untimed one, from the log beside the rows
+    directory, rows.log where an untimed pass followed a timed set of
+    another client, else client.log."""
+    p = os.path.join(os.path.dirname(rowsdir), 'rows.log')
+    if not os.path.exists(p):
+        p = os.path.join(os.path.dirname(rowsdir), 'client.log')
     out = {}
     if os.path.exists(p):
         with open(p, errors='replace') as f:
             for l in f:
                 x = l.split()
-                if len(x) == 6 and x[0] == 'Q' and x[2] == 'pass' and x[3] == '1':
-                    out[x[1]] = 'ok' if NUM.match(x[4]) else x[4]
+                if len(x) == 6 and x[0] == 'Q' and x[2] == 'pass' and x[3] in ('0', '1'):
+                    if x[3] == '1' or x[1] not in out:
+                        out[x[1]] = 'ok' if NUM.match(x[4]) else x[4]
     return out
 
 
 # --- the sort keys of a query ---------------------------------------------
-
-def tokens(sql):
-    """Words and symbols at their parenthesis depth, comments and strings kept whole."""
-    sql = re.sub(r'--[^\n]*', ' ', sql)
-    sql = re.sub(r'/\*.*?\*/', ' ', sql, flags=re.S)
-    out, depth = [], 0
-    for m in re.finditer(r"'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|`[^`]*`|\w+|[^\s\w]", sql):
-        t = m.group(0)
-        if t == ')':
-            depth -= 1
-        out.append((t, depth))
-        if t == '(':
-            depth += 1
-    return out
-
-
-def split_commas(ts):
-    parts, cur = [], []
-    for t, dpt in ts:
-        if t == ',' and dpt == ts[0][1]:
-            parts.append(cur)
-            cur = []
-        else:
-            cur.append((t, dpt))
-    parts.append(cur)
-    return [p for p in parts if p]
-
-
-def text(ts):
-    return ''.join(t.strip('"`').lower() for t, _ in ts)
-
-
-def last_query(ts):
-    """The tokens of a text's last query, as a text of several statements
-    (a view made, read and dropped) returns the rows of that one."""
-    parts, cur = [], []
-    for t in ts:
-        if t[0] == ';' and t[1] == 0:
-            parts.append(cur)
-            cur = []
-        else:
-            cur.append(t)
-    parts.append(cur)
-    qs = [p for p in parts if p and p[0][0].upper() in ('SELECT', 'WITH', 'VALUES', '(')]
-    return qs[-1] if qs else ts
-
-
-def order_info(sql):
-    """(sort keys as output column indexes or None, has ORDER BY, has LIMIT, unmapped key text)."""
-    ts = last_query(tokens(sql))
-    up = [(t.upper(), dp) for t, dp in ts]
-    top = [i for i, (t, dp) in enumerate(up) if dp == 0]
-    limit = any(t in ('LIMIT', 'FETCH', 'TOP') for t, dp in up if dp == 0)
-    ob = [i for i in top if up[i][0] == 'ORDER' and i + 1 < len(up) and up[i + 1][0] == 'BY']
-    if not ob:
-        return [], False, limit, None
-    start = ob[-1] + 2
-    stop = next((i for i in top if i >= start and up[i][0] in ('LIMIT', 'FETCH', 'OFFSET', 'SETTINGS', 'FORMAT', 'UNION')), len(ts))
-    keys = split_commas(ts[start:stop])
-    sel = next((i for i in top if up[i][0] == 'SELECT'), None)
-    frm = next((i for i in top if sel is not None and i > sel and up[i][0] == 'FROM'), len(ts))
-    items = split_commas([x for x in ts[sel + 1:frm] if x[0].upper() not in ('DISTINCT',)]) if sel is not None else []
-    names = []
-    for it in items:
-        alias = None
-        if len(it) >= 2 and it[-2][0].upper() == 'AS':
-            alias, expr = it[-1][0].strip('"`').lower(), it[:-2]
-        elif len(it) >= 2 and re.match(r'^\w+$', it[-1][0]) and re.match(r'^[\w"`]', it[-2][0]) and it[-2][0] not in ('.',) \
-                and it[-2][0].upper() not in ('CASE', 'END', 'NOT', 'AND', 'OR', 'IS', 'NULL'):
-            alias, expr = it[-1][0].strip('"`').lower(), it[:-1]
-        else:
-            expr = it
-        e = text(expr)
-        names.append((alias, e, e.split('.')[-1]))
-    out = []
-    for k in keys:
-        k = [x for x in k if x[0].upper() not in ('ASC', 'DESC', 'NULLS', 'FIRST', 'LAST')]
-        kt = text(k)
-        if re.match(r'^\d+$', kt):
-            out.append(int(kt) - 1)
-            continue
-        hit = next((i for i, (a, e, tail) in enumerate(names) if kt in (a, e) or kt.split('.')[-1] in (a, tail) and '(' not in kt), None)
-        if hit is None:
-            return None, True, limit, kt
-        out.append(hit)
-    return out, True, limit, None
-
+# The scanning lives in lib/sqlscan.py, shared with the rows texts.
 
 def query_text(name):
     p = os.path.join(qdir or '', name + '.sql')
@@ -293,24 +243,6 @@ def query_text(name):
         return None
     with open(p, encoding='utf-8') as f:
         return f.read()
-
-
-def cut_of(sql):
-    """(row count, offset) the query's last LIMIT, FETCH FIRST or TOP and
-    OFFSET give, each None where the text has none or not as a number."""
-    ts = [t.upper() for t, dp in last_query(tokens(sql)) if dp == 0]
-    n = off = None
-    for i, t in enumerate(ts):
-        nxt = ts[i + 1] if i + 1 < len(ts) else ''
-        if t in ('LIMIT', 'TOP') and nxt.isdigit():
-            n = int(nxt)
-            if t == 'LIMIT' and ts[i + 2:i + 3] == [','] and ts[i + 3:i + 4] and ts[i + 3].isdigit():
-                off, n = n, int(ts[i + 3])
-        elif t == 'FETCH' and nxt in ('FIRST', 'NEXT'):
-            n = int(ts[i + 2]) if i + 2 < len(ts) and ts[i + 2].isdigit() else 1
-        elif t == 'OFFSET' and nxt.isdigit():
-            off = int(nxt)
-    return n, off
 
 
 def q_cut(name, rows):
@@ -345,6 +277,37 @@ def q_offset(name):
     return bool(off)
 
 
+# The run directories of the pair being compared, for the rows of the
+# untimed passes beside them.
+RUNS = {}
+
+
+def side_rows(sysname, kind, name):
+    """The rows of an untimed pass (next, exact or checks) of one system's
+    run, or None when that pass has no rows of the query."""
+    p = os.path.join(RUNS.get(sysname, ''), kind, 'rows', name + '.p1')
+    return read_rows(p) if os.path.exists(p) else None
+
+
+def tie_crosses(name, end, keys, ka, kb):
+    """Whether a tie really crosses an end of the LIMIT window on both
+    systems, as the row past it (end 'last') or before it (end 'first') in
+    the next pass has the sort keys of the window's row at that end."""
+    sql = query_text(name)
+    n, off = cut_of(sql) if sql else (None, None)
+    if n is None:
+        return False
+    for sysname, k in ((tname, ka), (oname, kb)):
+        rows = side_rows(sysname, 'next', name)
+        want = n + (2 if off else 1)
+        if rows is None or len(rows) != want or any(max(keys) >= len(r) for r in rows):
+            return False
+        r = rows[-1] if end == 'last' else rows[0]
+        if not row_same([r[c] for c in keys], k[-1] if end == 'last' else k[0]):
+            return False
+    return True
+
+
 def judge_reorder(name, a, b):
     """None if the reorder is allowed, else why not."""
     if not qdir or not os.path.exists(os.path.join(qdir, name + '.sql')):
@@ -372,8 +335,10 @@ def judge_reorder(name, a, b):
         ga, gb = sorted(a[i:j + 1], key=sort_key), sorted(b[i:j + 1], key=sort_key)
         # Ties cross the cut only where the group reaches it, at the last
         # row of a LIMIT that returned all it asked for, or at the first row
-        # of an OFFSET window.
-        cut = limit and ((j == len(a) - 1 and q_cut(name, len(a))) or (i == 0 and q_offset(name)))
+        # of an OFFSET window, and only where the next pass shows the row
+        # past that end tied on both systems.
+        cut = limit and ((j == len(a) - 1 and q_cut(name, len(a)) and tie_crosses(name, 'last', keys, ka, kb))
+                         or (i == 0 and q_offset(name) and tie_crosses(name, 'first', keys, ka, kb)))
         if not all(row_same(r, s) for r, s in zip(ga, gb)) and not cut:
             return 'rows %d to %d share their sort keys but differ' % (i + 1, j + 1)
         i = j + 1
@@ -395,6 +360,12 @@ def judge(q, a, b):
     why = '%d of %d rows differ, first row %d: %s %s, %s %s' % (len(diff), len(a), i + 1, tname, a[i], oname, b[i])
     multiset = all(row_same(r, s) for r, s in zip(sorted(a, key=sort_key), sorted(b, key=sort_key)))
     j = judge_reorder(q, a, b)
+    # A LIMIT with no ORDER BY may return any rows of its count, which the
+    # exact pass, ordered by every column, then checks.
+    if j is None and not multiset and q_limit(q, len(a)) and not order_info(query_text(q))[1]:
+        missing = [n for n in (tname, oname) if side_rows(n, 'exact', q) is None]
+        if missing:
+            return 'the LIMIT has no ORDER BY, and %s has no rows of the exact pass to check' % ' and '.join(missing), False
     if j is None and (multiset or q_limit(q, len(a))):
         return None, 'same rows in an order the query leaves open%s' % (
             '' if multiset else ', rows tied at the LIMIT or OFFSET, or cut by a LIMIT with no ORDER BY, differ')
@@ -414,6 +385,8 @@ def as_expected(e, q, case, a, b):
         if multiset_same(a, b):
             return True, 'the same %d rows, the order unchecked' % len(a)
         return False, 'the expected entry allows another order of the same rows, but the rows differ'
+    if e['scope'] == 'check':
+        return as_checked(e, q, a, b)
     if e['scope'] == 'value':
         r, c = e['cell']
         for name, rows in ((tname, a), (oname, b)):
@@ -440,6 +413,63 @@ def as_expected(e, q, case, a, b):
     return True, 'only the named rows differ'
 
 
+def check_rows(owner, name):
+    """The rows of the owner's check text NAME, or (None, why)."""
+    st = statuses(os.path.join(RUNS.get(owner, ''), 'checks', 'rows')).get(name, 'ok')
+    rows = side_rows(owner, 'checks', name)
+    if st != 'ok' or rows is None:
+        return None, '%s\'s check %s gave %s' % (owner, name, st if st != 'ok' else 'no rows')
+    return rows, None
+
+
+def as_checked(e, q, a, b):
+    """A check entry, the owner's untimed check texts giving the answer the
+    other system's timed rows must match. The owner's own timed rows then
+    differ from it only where the entry allows."""
+    own = e['owner']
+    other = oname if own == tname else tname
+    rows = {tname: a, oname: b}
+    chk, why = check_rows(own, e['check'])
+    if chk is None:
+        return False, why
+    if e['kind'] == 'mean':
+        # The check gives the exact sum and the count, so the mean of the
+        # cell comes from their quotient at full precision.
+        r, c = e['cell']
+        if not chk or len(chk[0]) < 2 or not INT.match(chk[0][0]) or not INT.match(chk[0][1]) or int(chk[0][1]) == 0:
+            return False, '%s\'s check %s gives no integer sum and count' % (own, e['check'])
+        ctx = getcontext().copy()
+        ctx.prec = 60
+        mean = ctx.divide(Decimal(chk[0][0]), Decimal(chk[0][1]))
+        x = rows[other]
+        if len(x) < r or len(x[r - 1]) < c:
+            return False, '%s has no row %d column %d' % (other, r, c)
+        if not same(x[r - 1][c - 1], format(mean, 'f')):
+            return False, '%s gives %s at row %d column %d, the exact mean is %s' % (other, x[r - 1][c - 1], r, c, format(mean, 'f'))
+        blank = lambda rs: [[v if (k + 1, n + 1) != (r, c) else '' for n, v in enumerate(row)] for k, row in enumerate(rs)]
+        why, _ = judge(q, blank(a), blank(b))
+        if why:
+            return False, 'beside the mean, ' + why
+        return True, '%s gives the exact mean of %s\'s check, and %s\'s own cell is not checked' % (other, own, own)
+    # regex: the other system must give the check's rows, and the owner's
+    # timed rows may differ from them only in the rows the keys text names.
+    why, _ = judge(q, rows[other], chk)
+    if why:
+        return False, '%s against %s\'s check %s, %s' % (other, own, e['check'], why)
+    keys, why = check_rows(own, e['keys'])
+    if keys is None:
+        return False, why
+    keys = [k[0] for k in keys if k]
+    col = e['column']
+    named = lambda row: len(row) >= col and any(same(row[col - 1], k) for k in keys)
+    x, y = [r for r in rows[own] if not named(r)], [r for r in chk if not named(r)]
+    dropped = len(rows[own]) - len(x) + len(chk) - len(y)
+    if abs(len(x) - len(y)) > dropped or not all(row_same(r, t) for r, t in zip(x, y)):
+        return False, '%s\'s rows differ from its check %s beyond the %d keys of %s' % (own, e['check'], len(keys), e['keys'])
+    return True, '%s matches %s\'s check %s, and %s differs from it only in the rows of the %d keys of %s' % (
+        other, own, e['check'], own, len(keys), e['keys'])
+
+
 def case_of(rel):
     """The case a rows directory belongs to, CASE/runN/rows under a
     system's directory, or the system's case directory itself."""
@@ -450,7 +480,14 @@ def case_of(rel):
 
 
 def rows_dirs(d):
-    return {os.path.relpath(root, d) for root, _, _ in os.walk(d) if os.path.basename(root) == 'rows'}
+    """The rows directories to pair, all but those of the next and checks
+    passes, which the rules read beside the timed rows."""
+    out = set()
+    for root, _, _ in os.walk(d):
+        rel = os.path.relpath(root, d)
+        if os.path.basename(root) == 'rows' and not {'next', 'checks'} & set(rel.split(os.sep)[:-1]):
+            out.add(rel)
+    return out
 
 
 pairs = sorted(rows_dirs(tdir) | rows_dirs(odir))
@@ -463,6 +500,8 @@ for rel in pairs:
     # The query texts the run used sit beside its rows; else QUERY_DIR.
     qdir = os.path.join(os.path.dirname(ta), 'queries') if os.path.isdir(os.path.join(os.path.dirname(ta), 'queries')) else qarg
     case = case_of(rel)
+    RUNS.clear()
+    RUNS.update({tname: os.path.dirname(ta), oname: os.path.dirname(ob)})
     print('== %s: %s against %s' % (rel, tname, oname))
     missing = [n for n, d in ((tname, ta), (oname, ob)) if not os.path.isdir(d)]
     if missing:

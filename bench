@@ -29,6 +29,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import tempfile
 import sys
 import time
 import tomllib
@@ -268,6 +269,48 @@ def reused_bytes(plan):
     return out
 
 
+def reused_mode_problem(plan, ds, mode):
+    """Why a reused system cannot stand beside this run's prewarm choice
+    for a dataset, or None."""
+    for s, rid in plan['reuse'].items():
+        e = prewarm_choices(os.path.join(RESULTS, rid)).get(ds)
+        if e and e.get('mode') != mode:
+            return '%s reused from %s chose %s for %s, this run %s; measure it again' % (s, rid, e.get('mode'), ds, mode)
+    return None
+
+
+def choose_prewarm(plan, ds, run_dir, m, ulog):
+    """Make the run's prewarm choice for a dataset before its first measured
+    unit, with no server running, and fail the run when a reused system
+    chose otherwise."""
+    env = dict(os.environ, **unit_env(plan, dict(system=None), run_dir))
+    r = subprocess.run(['bash', os.path.join(ROOT, 'lib', 'prewarm-choose.sh'), ds], env=env, capture_output=True, text=True)
+    ulog.write(r.stdout + r.stderr)
+    why = r.stderr.strip() if r.returncode else reused_mode_problem(plan, ds, prewarm_choices(run_dir).get(ds, {}).get('mode'))
+    if why:
+        m['status'] = 'failed'
+        save_manifest(run_dir, m)
+        die('the prewarm choice for %s: %s' % (ds, why))
+    print('%s prewarm %s' % (stamp(), r.stdout.strip()), flush=True)
+
+
+def prewarm_preview(plan):
+    """The problems of the prewarm choice the run would make now, for the
+    datasets whose snapshots are all there, against the reused runs."""
+    probs = []
+    if not plan['reuse']:
+        return probs
+    with tempfile.TemporaryDirectory() as d:
+        env = dict(os.environ, **unit_env(plan, dict(system=None), d))
+        for ds in sorted({u['dataset'] for u in unit_list(plan) if u['kind'] == 'unit'}):
+            r = subprocess.run(['bash', os.path.join(ROOT, 'lib', 'prewarm-choose.sh'), ds], env=env, capture_output=True, text=True)
+            if r.returncode == 0:
+                why = reused_mode_problem(plan, ds, prewarm_choices(d).get(ds, {}).get('mode'))
+                if why:
+                    probs.append(why)
+    return probs
+
+
 def unit_command(plan, u, run_dir):
     wrap = shlex.split(os.environ.get('BENCH_UNIT_WRAP', ''))
     env = unit_env(plan, u, run_dir)
@@ -369,7 +412,11 @@ def check(plan, quiet=False):
             c = dep_commit('hammerdb', hd)
             if c != deps['hammerdb']['commit']:
                 probs.append('HammerDB is at %s, the pin is %s' % (c or 'an unknown commit', deps['hammerdb']['commit']))
-            differ = hammerdb_differ(hd, hammerdb_src())
+            src = hammerdb_src()
+            why = hammerdb_src_problem(src, deps['hammerdb']['commit'])
+            if why:
+                probs.append(why)
+            differ = hammerdb_differ(hd, src)
             if differ:
                 probs.append('the installed HammerDB files differ from the fork at its pin: %s' % ', '.join(differ[:5]))
         elif t == 'TCLSH':
@@ -396,7 +443,7 @@ def check(plan, quiet=False):
             probs.append('%s: installed version is %r, the plan wants %s' % (s, v, spec['version']))
         # A system that cannot say which commit its binaries were built
         # from, or finds them older than that commit, fails here.
-        r = hook_run(s, spec['version'], bench, 'sys_commit', driver=plan['params'].get('driver'))
+        r = hook_run(s, spec['version'], bench, 'sys_commit', spec.get('commit', ''), driver=plan['params'].get('driver'))
         c = r.stdout.strip()
         if r.returncode != 0:
             probs.append('%s: %s' % (s, r.stderr.strip()[:500] or 'its commit cannot be read'))
@@ -409,6 +456,7 @@ def check(plan, quiet=False):
         why = reuse_problem(plan, s, rid, None)
         if why:
             probs.append(why)
+    probs += prewarm_preview(plan)
     if not quiet:
         for p in probs:
             print('problem: ' + p)
@@ -544,6 +592,16 @@ def hammerdb_differ(hd, src):
     if not tree:
         differ.append('no git tree in HAMMERDB_SRC to check against')
     return differ
+
+
+def hammerdb_src_problem(src, pin):
+    """Why the fork's checkout the installed files are checked against is
+    not the pin, or None. Its HEAD must be the pin, or the files would be
+    checked against another tree."""
+    head = git('rev-parse', 'HEAD', cwd=src) if os.path.isdir(os.path.join(src, '.git')) else ''
+    if head != pin:
+        return 'HAMMERDB_SRC %s is at %s, the pin is %s' % (src, head or 'no commit', pin)
+    return None
 
 
 def hammerdb_src():
@@ -814,6 +872,8 @@ def run(plan, run_id, resume):
             m['status'] = 'stopped'
             save_manifest(run_dir, m)
             die('the machine is not clean before %s; see results/%s/units.log' % (u['name'], run_id))
+        if u['kind'] == 'unit' and not os.path.exists(os.path.join(run_dir, 'prewarm', u['dataset'] + '.txt')):
+            choose_prewarm(plan, u['dataset'], run_dir, m, ulog)
         lp = os.path.join(run_dir, 'logs', '%03d-%s.log' % (i, re.sub(r'[^A-Za-z0-9.]+', '-', u['name'])))
         ulog.write('%s START %s\n' % (stamp(), u['name']))
         ulog.flush()
@@ -844,31 +904,50 @@ def run(plan, run_id, resume):
         m['tools'].setdefault('dbgen', {})['data_sha256'] = data_checksums()
     # One prewarm choice per dataset for every system, the reused ones too.
     m['prewarm'] = prewarm_choices(run_dir)
-    for s, rid in plan['reuse'].items():
-        for ds, e in prewarm_choices(os.path.join(RESULTS, rid)).items():
-            if ds in m['prewarm'] and e.get('mode') != m['prewarm'][ds].get('mode'):
-                m['status'] = 'failed'
-                save_manifest(run_dir, m)
-                die('%s reused from %s chose %s for %s, this run %s; measure it again' % (s, rid, e.get('mode'), ds, m['prewarm'][ds].get('mode')))
     m['version_label'] = versions_label(m)
     write_settings(plan, run_dir, m['host_label'], m['version_label'])
-    m['status'] = 'done'
+    save_manifest(run_dir, m)
+    # The rows check (plot/compare.py, inside the plots) decides whether the
+    # run is done, so a run whose rows differ never stands as done.
+    rc = plot(run_id, fail=False)
+    m['rows_check'] = rows_check(run_dir, rc)
+    m['status'] = 'failed' if m['rows_check'] == 'failed' else 'done'
     m['finished_utc'] = stamp()
     save_manifest(run_dir, m)
+    if m['status'] == 'failed':
+        die('run %s failed its rows check; see results/%s/plots/*/results-compared.txt' % (run_id, run_id))
     print('run %s done; results/%s' % (run_id, run_id))
-    plot(run_id)
+    if any(r for _, r in rc):
+        die('the plots of %s failed; see above' % run_id)
 
 
 # --- plot ------------------------------------------------------------------------
 
-def plot(run_id):
+def rows_check(run_dir, rc):
+    """The rows check of a run, from its plots' (kind, exit code) list:
+    failed when a plot found rows that differ (exit 3), passed when every
+    analytic plot compared rows, and otherwise not compared, as for a
+    baseline or a benchmark without rows."""
+    if any(r == 3 for _, r in rc):
+        return 'failed'
+    if not any(k == 'olap' and r == 0 for k, r in rc):
+        return 'not compared'
+    for f in glob.glob(os.path.join(run_dir, 'plots', '*', 'agg', 'results-compared.txt')):
+        if open(f).read().startswith('no system beside the base'):
+            return 'not compared'
+    return 'passed'
+
+
+def plot(run_id, fail=True):
+    """Each plot of the run, by plot/plot.sh. Returns (kind, exit code) of
+    each, 3 for rows that differ, unless fail dies on any failure."""
     run_dir = os.path.join(RESULTS, run_id)
     mp = os.path.join(run_dir, 'manifest.json')
     if not os.path.exists(mp):
         die('no run %s' % run_id)
     m = json.load(open(mp))
     w = workload(m['benchmark'])
-    rc = 0
+    rc = []
     for p in w.plots(m['params']):
         out = os.path.join(run_dir, 'plots', p['name'])
         cmd = [os.path.join(ROOT, 'plot', 'plot.sh'), p['kind'], os.path.join(run_dir, 'raw'), out,
@@ -883,9 +962,10 @@ def plot(run_id):
         if p.get('expected'):
             cmd += ['--expected', os.path.join(ROOT, p['expected'])]
         print('plot %s' % p['name'], flush=True)
-        rc |= subprocess.run(cmd).returncode
-    if rc:
+        rc.append((p['kind'], subprocess.run(cmd).returncode))
+    if fail and any(r for _, r in rc):
         die('the plots of %s failed; see above' % run_id)
+    return rc
 
 
 # --- the rest -----------------------------------------------------------------------

@@ -133,23 +133,98 @@ class Prewarm(unittest.TestCase):
         self.assertIn('(reused, ', out)
 
 
+class NopmAnchor(unittest.TestCase):
+    def test_the_anchor_is_the_first_growth_past_the_first_number(self):
+        # A failed first sample does not stand for the starting sum.
+        awk = re.search(r"A=\$\(awk '([^']*)'", text(os.path.join(ROOT, 'benchmarks', 'tpcc', 'hammerdb', 'unit.sh'))).group(1)
+        log = '10.0 error\n11.0 500\n12.0 500\n13.0 503\n'
+        r = subprocess.run(['awk', awk], input=log, capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), '13.0')
+
+
+class TurborelCommit(unittest.TestCase):
+    """The commit Turborel's binaries are taken to be built from."""
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.src, self.bin = os.path.join(self.d, 'src'), os.path.join(self.d, 'bin')
+        os.makedirs(self.src); os.makedirs(self.bin)
+        g = ['git', '-C', self.src, '-c', 'user.name=t', '-c', 'user.email=t@t']
+        subprocess.run(['git', 'init', '-q', self.src], check=True)
+        with open(os.path.join(self.src, 'f'), 'w') as f:
+            f.write('1\n')
+        subprocess.run(g + ['add', 'f'], check=True)
+        subprocess.run(g + ['commit', '-qm', 'c', '--date', '2000-01-01T00:00:00'], check=True,
+                       env=dict(os.environ, GIT_COMMITTER_DATE='2000-01-01T00:00:00'))
+        self.head = subprocess.run(['git', '-C', self.src, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+        open(os.path.join(self.bin, 'turboreld'), 'w').close()
+        self.env = dict(SYSTEM='turborel', SYSTEM_VERSION='1.0', TURBOREL_SRC=self.src, TURBOREL_BIN=self.bin)
+
+    def commit(self, pin=''):
+        return bash('sys_commit %s' % pin, env=self.env)
+
+    def test_a_clean_tree_gives_its_head(self):
+        rc, out, err = self.commit()
+        self.assertEqual((rc, out.strip()), (0, self.head), err)
+
+    def test_a_dirty_tree_fails(self):
+        with open(os.path.join(self.src, 'f'), 'w') as f:
+            f.write('2\n')
+        rc, _, err = self.commit()
+        self.assertEqual(rc, 1)
+        self.assertIn('has changes beside its HEAD', err)
+
+    def test_a_pinned_commit_needs_the_build_file(self):
+        rc, _, err = self.commit(self.head)
+        self.assertEqual(rc, 1)
+        self.assertIn('needs a BUILD file', err)
+        with open(os.path.join(self.bin, 'BUILD'), 'w') as f:
+            f.write('commit: %s\n' % self.head)
+        rc, out, err = self.commit(self.head)
+        self.assertEqual((rc, out.strip()), (0, self.head), err)
+
+
+class ProcNames(unittest.TestCase):
+    def test_clickhouse_is_matched_by_both_names(self):
+        # The single binary runs as clickhouse server, or as
+        # clickhouse-server through its link, and either is a stray server.
+        m = re.search(r'^PROCNAMES="(.*)"$', text(os.path.join(ROOT, 'systems', 'clickhouse', 'adapter.sh')), re.M)
+        self.assertEqual(set(m.group(1).split()), {'clickhouse', 'clickhouse-server'})
+
+
 class SnapSize(unittest.TestCase):
-    def test_a_size_is_read_beside_the_running_server(self):
-        # An older snapshot has no size kept beside it, and the run's first
-        # prewarm asks for it after its own server has started.
-        work = tempfile.mkdtemp()
-        snap = os.path.join(work, 'snap', 'turborel-1.0-ds')
-        os.makedirs(snap)
-        with open(os.path.join(snap, 'data'), 'wb') as f:
+    def setUp(self):
+        # An older snapshot has no size kept beside it.
+        self.work = tempfile.mkdtemp()
+        self.snap = os.path.join(self.work, 'snap', 'turborel-1.0-ds')
+        os.makedirs(self.snap)
+        with open(os.path.join(self.snap, 'data'), 'wb') as f:
             f.write(b'x' * 4096)
-        os.makedirs(os.path.join(work, 'run'))
-        with open(os.path.join(work, 'run', 'turborel.state'), 'w') as f:
-            f.write('PID=1\n')
-        rc, out, err = bash('f=$(prewarm_choose ds); cat "$f"', env=dict(SYSTEM='turborel', SYSTEM_VERSION='1.0', BENCH_SYSTEMS='turborel=1.0',
-                                                                          RUN_DIR=os.path.join(work, 'r')), work=work)
+        os.makedirs(os.path.join(self.work, 'run'))
+        self.env = dict(SYSTEM='turborel', SYSTEM_VERSION='1.0', BENCH_SYSTEMS='turborel=1.0', RUN_DIR=os.path.join(self.work, 'r'))
+
+    def test_the_choice_reads_an_older_snapshot(self):
+        rc, out, err = bash('f=$(prewarm_choose ds); cat "$f"', env=self.env, work=self.work)
         self.assertEqual(rc, 0, err)
         self.assertIn('bytes turborel 4096', out)
-        self.assertTrue(os.path.exists(snap + '.relbytes'))
+        self.assertTrue(os.path.exists(self.snap + '.relbytes'))
+
+    def test_a_size_is_read_beside_the_running_server(self):
+        with open(os.path.join(self.work, 'run', 'turborel.state'), 'w') as f:
+            f.write('PID=1\n')
+        rc, out, err = bash('"$LIB/snap.sh" size ds', env=self.env, work=self.work)
+        self.assertEqual((rc, out.strip()), (0, '4096'), err)
+
+    def test_no_choice_while_a_server_runs(self):
+        with open(os.path.join(self.work, 'run', 'turborel.state'), 'w') as f:
+            f.write('PID=1\n')
+        rc, _, err = bash('"$LIB/prewarm-choose.sh" ds', env=self.env, work=self.work)
+        self.assertEqual(rc, 1)
+        self.assertIn('a server runs (turborel)', err)
+
+    def test_prewarm_needs_the_runner_choice(self):
+        rc, _, err = bash('prewarm ds "$WORK/data"', env=self.env, work=self.work)
+        self.assertEqual(rc, 1)
+        self.assertIn('no prewarm choice for ds', err)
 
 
 class PublicPath(unittest.TestCase):

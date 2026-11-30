@@ -57,6 +57,37 @@ class Reuse(unittest.TestCase):
         self.old(tools={'hammerdb': {'commit': 'e' * 40}, 'dbgen': {'commit': 'b' * 40}})
         self.assertIn('hammerdb', self.problem())
 
+    def test_a_reused_prewarm_choice_must_match(self):
+        d = os.path.join(self.b.RESULTS, 'old', 'prewarm')
+        os.makedirs(d)
+        with open(os.path.join(d, 'sf10.txt'), 'w') as f:
+            f.write('bytes postgresql 100\ndecision: whole, the largest fits\n')
+        self.plan['reuse'] = {'postgresql': 'old'}
+        self.assertIsNone(self.b.reused_mode_problem(self.plan, 'sf10', 'whole'))
+        self.assertIn('chose whole for sf10, this run sample', self.b.reused_mode_problem(self.plan, 'sf10', 'sample'))
+
+    def test_rows_differ_fail_the_run(self):
+        d = os.path.join(self.b.RESULTS, 'r')
+        os.makedirs(os.path.join(d, 'plots', 'sf10', 'agg'))
+        self.assertEqual(self.b.rows_check(d, [('olap', 3)]), 'failed')
+        self.assertEqual(self.b.rows_check(d, [('tpcc', 0)]), 'not compared')
+        with open(os.path.join(d, 'plots', 'sf10', 'agg', 'results-compared.txt'), 'w') as f:
+            f.write('22 queries, 22 match\n')
+        self.assertEqual(self.b.rows_check(d, [('olap', 0)]), 'passed')
+        with open(os.path.join(d, 'plots', 'sf10', 'agg', 'results-compared.txt'), 'w') as f:
+            f.write('no system beside the base has results, so no rows were compared\n')
+        self.assertEqual(self.b.rows_check(d, [('olap', 0)]), 'not compared')
+
+    def test_the_hammerdb_checkout_must_be_at_the_pin(self):
+        src = tempfile.mkdtemp()
+        self.assertIn('is at no commit', self.b.hammerdb_src_problem(src, 'a' * 40))
+        import subprocess
+        subprocess.run(['git', 'init', '-q', src], check=True)
+        subprocess.run(['git', '-C', src, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'c'], check=True)
+        head = subprocess.run(['git', '-C', src, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+        self.assertIsNone(self.b.hammerdb_src_problem(src, head))
+        self.assertIn('the pin is ' + 'a' * 40, self.b.hammerdb_src_problem(src, 'a' * 40))
+
     def test_other_data(self):
         self.old()
         self.data = {'sf10': 'sha256 2 sf 10'}

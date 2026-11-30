@@ -13,7 +13,9 @@
 # to HAMMERDB_QUERY_LOG, and the unit keeps each query's parameters, read
 # by matching the driver's templates, in params.json beside the set's
 # manifest. A set without its log fails the unit, and so does a query
-# error (raise_query_error) or fewer than 22 completed queries.
+# error (raise_query_error) or fewer than 22 completed queries. After each
+# timed set its logged texts run again untimed, one file each, their rows
+# to SET/rows for plot/compare.py, so every timed set's answers are checked.
 #   unit.sh SF RUN SEED_BASE
 set -euo pipefail
 source "$(dirname "$0")/../../../lib/common.sh"
@@ -49,5 +51,10 @@ for s in warmup set1; do
   { echo "hammerdb_set_seed: $seed"; echo "seed: $(( seed + 1 ))"
     echo "query_log: ${logf#"$OUT/"}"; echo "data_sha256: $(cut -d' ' -f2 "$WORK/tpch/sf$SF/SHA256" 2>/dev/null || echo unknown)"; } >> "$d/manifest.txt"
   grep -E "Completed 1 query set" "$d/client.log" | sed "s/^/$SYSTEM sf$SF run$RUNN $s /"
+  if [ "$s" != warmup ]; then
+    python3 -I "$BENCH_ROOT/benchmarks/tpch/hammerdb/hdbsql.py" split "$logf" "$d/queries"
+    rows_pass "$d/queries" "$d/untimed" 3600
+    mv "$d/untimed/rows" "$d/rows"; mv "$d/untimed/client.log" "$d/rows.log"; rmdir "$d/untimed"
+  fi
 done
 "$LIB/srv.sh" stop

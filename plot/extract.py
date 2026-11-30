@@ -13,7 +13,6 @@ Writes, as the inputs exist,
                sec tps qps p50 p95 p99 max err_s reconn_s
   nopm.tsv     TPC-C, one row for each step of nopm.log in the timed window
                sec (from the window start) nopm
-               sec (from the window start) p95_ms p99_ms
   xtprof.tsv   TPC-C, the end-of-run summary of HammerDB's time profile
                transaction calls p50_ms p95_ms p99_ms
   queries.tsv  analytic runs, query pass seconds start_sec status
@@ -371,12 +370,13 @@ if kind == 'tpcc':
     summary += [('vu_errors', vu_err), ('calls', calls),
                 ('error_rate', '%.6g' % (vu_err / calls if calls else (1 if vu_err else 0)))]
 
-    # The ramp-up begins at the first nopm.log sample that grew, when the
-    # virtual users, logged in, placed their first orders (nopm.sh), and the
-    # timed window is the duration_min minutes after it, as unit.sh takes it
-    # for the checkpoints. It must have a sample near its start and end. NOPM over each step is HammerDB's own definition,
-    # new orders (the growth of SUM(D_NEXT_O_ID)) a minute; with steps of
-    # 10 s it is 6 times the growth.
+    # The ramp-up begins at the first nopm.log sample that grew past the
+    # first numeric one, when the virtual users, logged in, placed their
+    # first orders (nopm.sh), and the timed window is the duration_min
+    # minutes after it, as unit.sh takes it for the checkpoints. It must have
+    # a sample near its start and end. NOPM over each step is HammerDB's own
+    # definition, new orders (the growth of SUM(D_NEXT_O_ID)) a minute; with
+    # steps of 10 s it is 6 times the growth.
     for k in ('rampup_min', 'duration_min'):
         if not man.get(k):
             die('manifest.txt has no %s' % k)

@@ -3,7 +3,8 @@
 # scope's arguments, then the reason, for that pair in either order. CASE is
 # the dataset case, such as rows1000000 or full, or * for every case. A
 # difference in a case no line names fails. An entry never covers a failed
-# query or a missing rows file. The scopes are these.
+# query or a missing rows file, and a query listed twice for a pair and case
+# is an error. The scopes are these.
 #
 # multiset allows the same rows in any order, with the same row count. It
 # takes no argument.
@@ -16,7 +17,18 @@
 # of the keys to differ, for one case. Each system must return each named
 # row once, and the other rows must match under the usual rules. A key holds
 # no space.
-turborel clickhouse q03 rows1000000 value 1,1 turborel=1948194877894919561.61 clickhouse=-2657217693603.6587 AVG(UserID) of 64-bit ids. Turborel sums exactly, while ClickHouse's result for this column wraps; an independent mean of the data matches Turborel's
-turborel clickhouse q28 rows1000000 rows 1 state=19945206 the regular expression's . matches none of CR, VT, FF, U+0085, U+2028 or U+2029 in Turborel, as SQL:2023 9.28 GR 9a i requires through UTS #18 RL1.6, while ClickHouse's . excludes only LF, so the Referers of this key group differently
+#
+# check mean OWNER CHECK ROW,COLUMN takes the owner's untimed check text
+# CHECK (checks/OWNER/CHECK.sql, run after the timed pass), whose one row
+# gives an exact sum and a count. The other system's cell must be their
+# quotient under the usual rules, and the owner's own timed cell is not
+# compared, though its query must succeed. Every other value must match.
+#
+# check regex OWNER CHECK KEYS COLUMN takes the owner's check text CHECK,
+# the query as the standard defines it, which the other system's timed rows
+# must match. The owner's timed rows may differ from it only in the rows
+# whose value in COLUMN is one the check text KEYS returns.
+turborel clickhouse q03 * check mean clickhouse q03 1,1 AVG(UserID) of 64-bit ids. Turborel sums exactly, while ClickHouse's Int64 sum for the mean wraps, so the mean comes from ClickHouse's own exact Int128 sum and count
+turborel clickhouse q28 * check regex clickhouse q28 q28lt 1 the regular expression's . matches none of LF, CR, VT, FF, U+0085, U+2028 or U+2029 in SQL, as SQL:2023 9.28 GR 9a i requires through UTS #18 RL1.6, while ClickHouse's . excludes only LF, so ClickHouse's own check spells that class out, and its timed rows differ only for the keys of Referers that hold such a character
 turborel clickhouse q23 * multiset SELECT * orders by EventTime, which the comparison cannot find among the output columns of *, so the order of the same rows is not judged
 turborel clickhouse q24 * multiset the query orders by EventTime, which is not among its output columns, so the order of the same rows is not judged

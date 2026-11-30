@@ -1,0 +1,1 @@
+SELECT DISTINCT k FROM (SELECT REGEXP_REPLACE(Referer, '^https?://(?:www\.)?([^/]+)/.*$', '\1') AS k FROM hits WHERE match(Referer, '[\\r\\v\\f\\x{85}\\x{2028}\\x{2029}]') UNION ALL SELECT REGEXP_REPLACE(Referer, '^https?://(?:www\.)?([^/]+)/[^\\n\\r\\v\\f\\x{85}\\x{2028}\\x{2029}]*$', '\1') AS k FROM hits WHERE match(Referer, '[\\r\\v\\f\\x{85}\\x{2028}\\x{2029}]')) ORDER BY k

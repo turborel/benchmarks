@@ -36,7 +36,7 @@ grep -q "TEST RESULT" "$OUT/client.log" || { echo "$SYSTEM w$W v$V run$RUNN: Ham
 # first NOPM sample that grew (nopm.sh), not when the sampler or HammerDB
 # started, as the users log in first. The timed window is the DURATION_MIN
 # minutes after the ramp-up.
-A=$(awk 'NR == 1 {v0 = $2} $2 ~ /^[0-9]+$/ && $2 > v0 {print $1; exit}' "$OUT/nopm.log")
+A=$(awk '$2 !~ /^[0-9]+$/ {next} v0 == "" {v0 = $2; next} $2 > v0 {print $1; exit}' "$OUT/nopm.log")
 [ -n "$A" ] || { echo "$SYSTEM w$W v$V run$RUNN: no new order in nopm.log" >&2; exit 1; }
 WA=$(echo "$A + $R * 60" | bc); WB=$(echo "$WA + $M * 60" | bc)
 printf 'window_start: %s\nwindow_end:   %s\n' "$WA" "$WB" >> "$OUT/manifest.txt"

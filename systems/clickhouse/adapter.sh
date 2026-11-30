@@ -10,7 +10,7 @@ CH_PORT=${CH_PORT:-19000}
 CH_HTTP_PORT=${CH_HTTP_PORT:-18123}
 # The server's process name. The kernel keeps 15 characters of it, so
 # clean.sh matches that much.
-PROCNAMES="clickhouse-server"
+PROCNAMES="clickhouse clickhouse-server"
 # Every run is fully durable. The tables sync each insert, part directory
 # and merge by their own settings (the DDL), read from each table.
 SYS_DURABILITY="table.fsync_after_insert=1 table.fsync_part_directory=1 table.min_rows_to_fsync_after_merge=1"
@@ -101,4 +101,4 @@ sys_ckpt_count() { echo 0; }
 # The analytic session runner, one HTTP connection kept alive.
 #   sys_pass QUERY_DIR DB PASSES RESULT_DIR TIMEOUT_S
 sys_pass() { exec python3 -I "$BENCH_ROOT/systems/clickhouse/qsession.py" "$CH_HTTP_PORT" "$2" "$1" "$3" "$4" "$5"; }
-sys_rows() { python3 -I "$BENCH_ROOT/systems/clickhouse/qsession.py" "$CH_HTTP_PORT" "$2" "$1" 1 "$3" "$4"; }
+sys_rows() { python3 -I "$BENCH_ROOT/systems/clickhouse/qsession.py" "$CH_HTTP_PORT" "$2" "$1" 0 "$3" "$4"; }

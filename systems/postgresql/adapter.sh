@@ -120,14 +120,15 @@ sys_ckpt_count() {
     | awk -v a="$1" -v b="$2" '$1 >= a && $1 <= b {n++; w += $2} END {print n + 0, "wal", w + 0}'
 }
 
-# Each query once, untimed, its rows to RESULT_DIR/NAME.p1 as CSV.
+# Each query once, untimed, its rows to RESULT_DIR/NAME.p1 as CSV, NULL as
+# \N and the empty string as "", as every runner writes them.
 #   sys_rows QUERY_DIR DB RESULT_DIR TIMEOUT_S
 sys_rows() {
   local f n rc=0
   mkdir -p "$3"
   for f in "$1"/q*.sql; do
     n=$(basename "$f" .sql)
-    { echo "set statement_timeout = '${4}s';"; cat "$f"; echo ";"; } | pgq -d "$2" --csv -q > "$3/$n.p1" || { echo "$n failed"; rc=1; }
+    { echo "set statement_timeout = '${4}s';"; cat "$f"; echo ";"; } | pgq -d "$2" --csv -P 'null=\N' -q > "$3/$n.p1" || { echo "$n failed"; rc=1; }
   done
   return $rc
 }
