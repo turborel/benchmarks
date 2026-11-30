@@ -30,7 +30,7 @@ kill -0 "$PID" 2>/dev/null || { echo "mon.sh: the $SYSTEM server (pid $PID) is g
   echo "governor:    $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)"
   echo "mem_gb:      $(free -g | awk '/Mem:/{print $2}')"
   echo "hugepages:   $(awk '/HugePages_Total/{t=$2} /HugePages_Free/{f=$2} END{print t" reserved, "t-f" in use"}' /proc/meminfo)"
-  echo "fs:          $(findmnt -no FSTYPE,OPTIONS -T "$WORK")"
+  echo "fs:          $(python3 -I "$BENCH_ROOT/hosts/collect.py" --mount "$WORK")"
   echo "disk:        $DISK $(xargs < "/sys/block/$DISK/device/model" 2>/dev/null)"
   echo "prewarm:     $(cat "$RUN/$SYSTEM.prewarm" 2>/dev/null || echo none)"
   sys_settings

@@ -20,8 +20,30 @@ class Cmdline(unittest.TestCase):
                 'hostname=box7 nfsroot=10.1.2.4:/srv resume=/dev/sda2 quiet isolcpus=0-7 nohz_full=0-7 Root=/dev/x')
         self.assertEqual(collect.cmdline(line), 'quiet isolcpus=0-7 nohz_full=0-7')
 
+    def test_only_tuning_parameters_are_kept(self):
+        line = ('systemd.hostname=box7 rd.lvm.vg=vg-box7 BOOTIF=01-aa-bb-cc-dd-ee-ff netroot=iscsi:10.1.2.5::::iqn.2026-01.box:disk '
+                'rd.iscsi.initiator=iqn.2026-01.box:init nameserver=10.1.2.1 mitigations=off transparent_hugepage=never '
+                'intel_pstate=disable hugepages=1024 rcu_nocbs=0-7 console=ttyS0 somevendor.flag=1')
+        self.assertEqual(collect.cmdline(line), 'mitigations=off transparent_hugepage=never intel_pstate=disable hugepages=1024 rcu_nocbs=0-7')
+
     def test_any_uuid_is_dropped(self):
-        self.assertEqual(collect.cmdline('rd.lvm.uuid=x foo=UUID=1 bar'), 'bar')
+        self.assertEqual(collect.cmdline('rd.lvm.uuid=x foo=UUID=1 quiet'), 'quiet')
+        self.assertEqual(collect.cmdline('isolcpus=0123abcd-0123-0123-0123-0123456789ab quiet'), 'quiet')
+
+
+class Mounts(unittest.TestCase):
+    def test_options_that_name_a_server_are_dropped(self):
+        opts = 'rw,relatime,vers=4.2,addr=10.1.2.3,clientaddr=10.1.2.9,server=nas7,uuid=0123,proto=tcp,x=10.0.0.1'
+        self.assertEqual(collect.mount_options(opts), 'rw,relatime,vers=4.2,proto=tcp')
+
+
+class UnitLog(unittest.TestCase):
+    def test_log_lines_show_public_paths(self):
+        work = tempfile.mkdtemp()
+        r = subprocess.run(['bash', '-c', 'source "$BENCH_ROOT/lib/common.sh"; log "restored $WORK/data/x, config $BENCH_ROOT/systems/x/c.toml"'],
+                           env=dict(os.environ, BENCH_ROOT=ROOT, BENCH_WORK=work), capture_output=True, text=True)
+        self.assertRegex(r.stdout, r'^\d\d:\d\d:\d\d restored work/data/x, config systems/x/c.toml$')
+        shutil.rmtree(work, ignore_errors=True)
 
 
 class ManifestPaths(unittest.TestCase):
@@ -73,6 +95,8 @@ class MonManifest(unittest.TestCase):
         self.assertIsNone(collect.IPV4.search(text))
         self.assertIn('conf_file:   systems/fake/adapter.sh', text)
         self.assertIn('data_dir:    work/data/fake-1.0-ds', text)
+        fs = next(l for l in text.splitlines() if l.startswith('fs:'))
+        self.assertEqual(fs.split(None, 1)[1], collect.scrub('%(path_fs)s %(mount_options)s' % collect.mount(work)))
         self.assertIn('command:     echo lib/clean.sh work/x', text)
         shutil.rmtree(t, ignore_errors=True)
 

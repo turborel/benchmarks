@@ -229,24 +229,44 @@ def raid():
 
 
 def mount(path):
+    """The file system and mount options of the mount that holds path, the
+    same rule for the host record and mon.sh's manifest."""
     r = run('findmnt', '-no', 'FSTYPE,OPTIONS', '-T', path)
     if not r:
         return None
     fs, _, opts = r.strip().partition(' ')
-    # Network mounts name their server in their options; those are dropped.
-    keep = [o for o in opts.strip().split(',') if not re.match(r'^(addr|clientaddr|mountaddr|server|host)=', o)]
-    return {'path_fs': fs, 'mount_options': ','.join(keep)}
+    return {'path_fs': fs, 'mount_options': mount_options(opts)}
+
+
+def mount_options(opts):
+    """Mount options without those that name a server or an address, as
+    network mounts do, or a device by id."""
+    keep = [o for o in opts.strip().split(',') if not re.match(r'^(addr|clientaddr|mountaddr|server|host|source|uuid|label)=', o, re.I)
+            and not IPV4.search(o) and not UUID.search(o)]
+    return ','.join(keep)
 
 
 # Kernel parameters that name a disk, an address, a host or a network root.
-CMDLINE_DROP = re.compile(r'^(root|boot_image|resume|cryptdevice|rd\.luks\.[\w.]+|initrd|ip|hostname|nfsroot|nfsaddrs)=', re.I)
+# The kernel parameters that tune what a benchmark measures, the only ones
+# the command line keeps. Any other may name the machine, its disks or its
+# network (root=, ip=, systemd.hostname=, rd.lvm.vg=, BOOTIF= and so on),
+# so it is dropped, whatever it is.
+CMDLINE_KEEP = {
+    'isolcpus', 'nohz', 'nohz_full', 'rcu_nocbs', 'rcu_nocb_poll', 'irqaffinity', 'skew_tick', 'nosoftlockup',
+    'mitigations', 'nosmt', 'pti', 'nopti', 'spectre_v2', 'nospectre_v1', 'nospectre_v2', 'spec_store_bypass_disable',
+    'mds', 'tsx', 'tsx_async_abort', 'l1tf', 'retbleed', 'srbds',
+    'transparent_hugepage', 'hugepages', 'hugepagesz', 'default_hugepagesz', 'numa_balancing',
+    'intel_pstate', 'amd_pstate', 'cpufreq.default_governor', 'intel_idle.max_cstate', 'processor.max_cstate', 'idle',
+    'iommu', 'intel_iommu', 'amd_iommu', 'preempt', 'threadirqs', 'clocksource', 'tsc', 'elevator', 'audit',
+    'nvme_core.io_timeout', 'nvme_core.default_ps_max_latency_us', 'pcie_aspm', 'quiet', 'splash', 'ro', 'rw',
+}
 
 
 def cmdline(text=None):
-    """The kernel command line without the parameters that name the
-    machine, the same rule for the host record and mon.sh's manifest."""
+    """The kernel command line, its tuning parameters alone (CMDLINE_KEEP),
+    the same rule for the host record and mon.sh's manifest."""
     toks = (read('/proc/cmdline') if text is None else text or '').split()
-    return ' '.join(t for t in toks if not CMDLINE_DROP.match(t) and 'uuid' not in t.lower() and not UUID.search(t))
+    return ' '.join(t for t in toks if t.split('=', 1)[0] in CMDLINE_KEEP and not UUID.search(t))
 
 
 def distro():
@@ -386,6 +406,10 @@ def label(info):
 def main(argv):
     if '--cmdline' in argv:
         print(scrub(cmdline()))
+        return
+    if '--mount' in argv:
+        m = mount(argv[argv.index('--mount') + 1]) or {}
+        print(scrub('%s %s' % (m.get('path_fs', ''), m.get('mount_options', ''))).strip())
         return
     path = argv[argv.index('--path') + 1] if '--path' in argv else None
     info = collect(path=path)
