@@ -131,6 +131,25 @@ class Prewarm(unittest.TestCase):
         self.assertIn('(reused, ', out)
 
 
+class SnapSize(unittest.TestCase):
+    def test_a_size_is_read_beside_the_running_server(self):
+        # An older snapshot has no size kept beside it, and the run's first
+        # prewarm asks for it after its own server has started.
+        work = tempfile.mkdtemp()
+        snap = os.path.join(work, 'snap', 'turborel-1.0-ds')
+        os.makedirs(snap)
+        with open(os.path.join(snap, 'data'), 'wb') as f:
+            f.write(b'x' * 4096)
+        os.makedirs(os.path.join(work, 'run'))
+        with open(os.path.join(work, 'run', 'turborel.state'), 'w') as f:
+            f.write('PID=1\n')
+        rc, out, err = bash('f=$(prewarm_choose ds); cat "$f"', env=dict(SYSTEM='turborel', SYSTEM_VERSION='1.0', BENCH_SYSTEMS='turborel=1.0',
+                                                                          RUN_DIR=os.path.join(work, 'r')), work=work)
+        self.assertEqual(rc, 0, err)
+        self.assertIn('bytes turborel 4096', out)
+        self.assertTrue(os.path.exists(snap + '.relbytes'))
+
+
 class PublicPath(unittest.TestCase):
     def test_paths_are_made_public(self):
         work = tempfile.mkdtemp()

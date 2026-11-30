@@ -11,7 +11,8 @@ set -euo pipefail
 source "$(dirname "$0")/common.sh"
 act=$1 DS=$2
 D=$(ddir "$SYSTEM" "$SYSTEM_VERSION" "$DS"); S=$WORK/snap/$(basename "$D")
-[ "$act" = has ] || [ ! -f "$RUN/$SYSTEM.state" ] || { echo "stop $SYSTEM first" >&2; exit 1; }
+# has and size only read the snapshot, so they may run beside the server.
+case "$act" in has|size) ;; *) [ ! -f "$RUN/$SYSTEM.state" ] || { echo "stop $SYSTEM first" >&2; exit 1; };; esac
 case "$act" in
 save) [ -d "$D" ] || { echo "no $D" >&2; exit 1; }
   rm -rf "$S" "$S.relbytes"; cp -a --reflink=auto "$D" "$S"; sync; relation_bytes "$S" > "$S.relbytes"; log "saved $S";;
