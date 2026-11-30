@@ -1,0 +1,22 @@
+# A short ClickBench plan to try the suite at a larger size, the first ten
+# million rows and one run.
+id = "smoke-clickbench-10m"
+benchmark = "clickbench"
+base = "clickhouse"
+
+[host]
+# Empty values are found on the machine. The server gets the isolated
+# cores, else half the cores, the clients the rest, and the data goes in
+# work/ of the checkout. A label = "..." here would replace the detected
+# host label.
+server_cpus = ""
+client_cpus = ""
+disk = ""
+
+[systems]
+turborel = "0.0.0"
+clickhouse = "26.10.12.13"
+
+[params]
+rows = 10000000
+runs = 1
