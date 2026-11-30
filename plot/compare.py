@@ -30,7 +30,9 @@ Values are compared exactly, with these rules.
 Rows are compared in order. When the same rows come back in another order,
 the reorder is allowed only where the query's ORDER BY leaves the order
 open, that is among rows with equal sort keys or when there is no ORDER BY.
-With a LIMIT, rows tied at the cut may differ. The sort keys are found in
+With a LIMIT, rows tied at the cut may differ, and so may rows tied at
+the start of an OFFSET window; a LIMIT with no ORDER BY at all may return
+any rows of the right count. The sort keys are found in
 NAME.sql of the queries directory beside the rows directory (the texts
 the run used), or else of QUERY_DIR. A reorder that cannot be judged, for
 want of the query text or of a sort key among the output columns, counts
@@ -218,13 +220,25 @@ def order_info(sql):
 
 
 def q_limit(name):
-    """Whether the query orders its rows and cuts them with a LIMIT."""
+    """Whether the query cuts its rows with a LIMIT, either after ordering
+    them or with no ORDER BY at all, when any rows of the right count are
+    a right answer."""
     p = os.path.join(qdir or '', name + '.sql')
     if not qdir or not os.path.exists(p):
         return False
     with open(p, encoding='utf-8') as f:
         keys, ordered, limit, _ = order_info(f.read())
-    return bool(keys) and ordered and limit
+    return limit and (not ordered or bool(keys))
+
+
+def q_offset(name):
+    """Whether the query skips rows with OFFSET, so rows tied at the start
+    of its window may differ too."""
+    p = os.path.join(qdir or '', name + '.sql')
+    if not qdir or not os.path.exists(p):
+        return False
+    with open(p, encoding='utf-8') as f:
+        return re.search(r'\bOFFSET\b', f.read(), re.I) is not None
 
 
 def judge_reorder(name, a, b):
@@ -240,7 +254,8 @@ def judge_reorder(name, a, b):
     if not ordered:
         return None
     # The sort keys must come in the same sequence on both sides; rows may
-    # differ only inside a run of equal keys, and in the last run under LIMIT.
+    # differ only inside a run of equal keys, and in the last run under LIMIT
+    # (and the first, under OFFSET).
     ka, kb = [[r[k] for k in keys] for r in a], [[r[k] for k in keys] for r in b]
     for i, (x, y) in enumerate(zip(ka, kb)):
         if not row_same(x, y):
@@ -251,7 +266,8 @@ def judge_reorder(name, a, b):
         while j + 1 < len(a) and row_same(ka[j + 1], ka[i]):
             j += 1
         ga, gb = sorted(a[i:j + 1], key=sort_key), sorted(b[i:j + 1], key=sort_key)
-        if not all(row_same(r, s) for r, s in zip(ga, gb)) and not (limit and j == len(a) - 1):
+        cut = limit and (j == len(a) - 1 or (i == 0 and q_offset(name)))
+        if not all(row_same(r, s) for r, s in zip(ga, gb)) and not cut:
             return 'rows %d to %d share their sort keys but differ' % (i + 1, j + 1)
         i = j + 1
     return None
@@ -299,7 +315,7 @@ for rel in pairs:
                     multiset = all(row_same(r, s) for r, s in zip(sorted(a, key=sort_key), sorted(b, key=sort_key)))
                     j = judge_reorder(q, a, b)
                     if j is None and (multiset or q_limit(q)):
-                        print('%s same rows in an order the query leaves open%s' % (q, '' if multiset else ', rows tied at the LIMIT differ'))
+                        print('%s same rows in an order the query leaves open%s' % (q, '' if multiset else ', rows tied at the LIMIT or OFFSET, or cut by a LIMIT with no ORDER BY, differ'))
                         reord += 1
                         continue
                     if multiset:
