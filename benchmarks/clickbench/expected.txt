@@ -2,4 +2,4 @@
 turborel clickhouse q03 AVG(UserID) of 64-bit ids. Turborel sums exactly, while ClickHouse's result for this column wraps; an independent mean of the data matches Turborel's
 turborel clickhouse q28 the regular expression's . matches none of CR, VT, FF, U+0085, U+2028 or U+2029 in Turborel, as SQL:2023 9.28 GR 9a i requires through UTS #18 RL1.6, while ClickHouse's . excludes only LF, so three Referers group differently
 turborel clickhouse q23 SELECT * orders by EventTime, which the comparison cannot find among the output columns of *, so a reorder of the same rows is reported here rather than judged
-turborel clickhouse q24 SELECT * orders by EventTime, which the comparison cannot find among the output columns of *, so a reorder of the same rows is reported here rather than judged
+turborel clickhouse q24 the query orders by EventTime, which is not among its output columns, so a reorder of the same rows is reported here rather than judged
