@@ -1,7 +1,12 @@
 CREATE COLLATION BYTES FOR SQL_TEXT FROM UCS_BASIC NO PAD;
+-- Columns that ClickHouse keeps as Int64 are BIGINT NOT NULL here, but for
+-- the five whose values are random 64-bit hashes and ids, which reach 19
+-- digits. Turborel's BIGINT has a decimal precision of 18, the most digits
+-- every 64-bit value holds (ISO/IEC 9075-2:2023 6.1 SR30), so those five
+-- are NUMERIC(19) NOT NULL, which holds every 64-bit value.
 CREATE TABLE hits
 (
-    WatchID BIGINT NOT NULL,
+    WatchID NUMERIC(19) NOT NULL,
     JavaEnable SMALLINT NOT NULL,
     Title VARCHAR(32767) COLLATE CB.BYTES NOT NULL,
     GoodEvent SMALLINT NOT NULL,
@@ -10,7 +15,7 @@ CREATE TABLE hits
     CounterID INTEGER NOT NULL,
     ClientIP INTEGER NOT NULL,
     RegionID INTEGER NOT NULL,
-    UserID BIGINT NOT NULL,
+    UserID NUMERIC(19) NOT NULL,
     CounterClass SMALLINT NOT NULL,
     OS SMALLINT NOT NULL,
     UserAgent SMALLINT NOT NULL,
@@ -56,7 +61,7 @@ CREATE TABLE hits
     IsLink SMALLINT NOT NULL,
     IsDownload SMALLINT NOT NULL,
     IsNotBounce SMALLINT NOT NULL,
-    FUniqID BIGINT NOT NULL,
+    FUniqID NUMERIC(19) NOT NULL,
     OriginalURL VARCHAR(32767) COLLATE CB.BYTES NOT NULL,
     HID INTEGER NOT NULL,
     IsOldCounter SMALLINT NOT NULL,
@@ -103,7 +108,7 @@ CREATE TABLE hits
     UTMTerm VARCHAR(32767) COLLATE CB.BYTES NOT NULL,
     FromTag VARCHAR(32767) COLLATE CB.BYTES NOT NULL,
     HasGCLID SMALLINT NOT NULL,
-    RefererHash BIGINT NOT NULL,
-    URLHash BIGINT NOT NULL,
+    RefererHash NUMERIC(19) NOT NULL,
+    URLHash NUMERIC(19) NOT NULL,
     CLID INTEGER NOT NULL
 ) USING columnstore WITH (COLUMNSTORE.ORDER = 'CounterID, EventDate, UserID, EventTime, WatchID');
