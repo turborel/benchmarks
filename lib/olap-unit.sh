@@ -14,7 +14,7 @@ OUT=$RAW/$SYSTEM/$CASE/run$RUNN
 rm -rf "$OUT"; mkdir -p "$OUT"
 "$LIB/clean.sh" > "$OUT/clean.txt" || { cat "$OUT/clean.txt"; exit 1; }
 QD=$OUT/queries; mkdir -p "$QD"
-FR=$(awk -v sf="${FRACTION_SF:-0}" 'BEGIN {printf "%.12f", sf > 0 ? 0.0001 / sf : 0}')
+FR=$(awk -v sf="${FRACTION_SF:-0}" 'BEGIN {printf "%.12f", (sf > 0 ? 0.0001 / sf : 0)}')
 for f in "$(queries_dir)"/q*.sql; do sed "s/@FRACTION@/$FR/g" "$f" > "$QD/$(basename "$f")"; done
 NQ=$(find "$QD" -name 'q*.sql' | wc -l)
 export MON_CAP=$(( 2 * NQ * 600 + 300 ))
