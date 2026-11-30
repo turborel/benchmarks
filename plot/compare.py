@@ -24,7 +24,9 @@ Values are compared exactly, with these rules.
   if the shorter were padded with spaces under a PAD SPACE collation
   (ISO/IEC 9075-2:2023, 4.3.2). The two spellings of NULL (an empty field
   and \\N) are one value, and so are a timestamp with a zero fraction and
-  the same timestamp without one.
+  the same timestamp without one. A timestamp at midnight is the date it
+  falls on, since HammerDB's PostgreSQL schema keeps the TPC-H dates in
+  TIMESTAMP columns where the other schemas have DATE.
 Rows are compared in order. When the same rows come back in another order,
 the reorder is allowed only where the query's ORDER BY leaves the order
 open, that is among rows with equal sort keys or when there is no ORDER BY.
@@ -66,12 +68,13 @@ if A.expected:
 
 NUM = re.compile(r'^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$')
 TSZ = re.compile(r'^(\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d)\.0+$')
+MIDNIGHT = re.compile(r'^(\d{4}-\d\d-\d\d)[ T]00:00:00$')
 
 
 def norm_text(x):
     if x == '\\N':
         return ''
-    return TSZ.sub(r'\1', x.rstrip(' '))
+    return MIDNIGHT.sub(r'\1', TSZ.sub(r'\1', x.rstrip(' ')))
 
 
 def same(x, y):
