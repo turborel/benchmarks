@@ -20,7 +20,29 @@ sys_tools() {
 }
 # The installed version, without a server.
 sys_version() { "$TURBOREL_BIN/turboreld" --version; }
-sys_commit() { git -C "$TURBOREL_SRC" rev-parse HEAD 2>/dev/null; }
+# The commit the binaries were built from. The binary does not print it
+# (its --version and the product it names to clients are "turborel VERSION
+# (CODENAME)"), so it is TURBOREL_SRC's HEAD, taken only when the server
+# binary is newer than that commit and agrees with a BUILD file beside the
+# binaries where there is one. Otherwise the binary may be from another
+# commit, and this fails.
+sys_commit() {
+  local c t m b
+  c=$(git -C "$TURBOREL_SRC" rev-parse HEAD 2>/dev/null) || return 1
+  t=$(git -C "$TURBOREL_SRC" log -1 --format=%ct HEAD) m=$(stat -c %Y "$TURBOREL_BIN/turboreld") || return 1
+  if [ "$m" -le "$t" ]; then
+    echo "$TURBOREL_BIN/turboreld is older than $c, the HEAD of TURBOREL_SRC, so it was built from an earlier commit" >&2
+    return 1
+  fi
+  if [ -f "$TURBOREL_BIN/BUILD" ]; then
+    b=$(awk '$1 == "commit:" {print $2}' "$TURBOREL_BIN/BUILD")
+    if [ -n "$b" ] && [ "$b" != "$c" ]; then
+      echo "$TURBOREL_BIN/BUILD names commit $b, but TURBOREL_SRC is at $c" >&2
+      return 1
+    fi
+  fi
+  echo "$c"
+}
 # The config of a benchmark. TPC-H and ClickBench share one.
 # The config of a benchmark, by its driver where it has several
 # (BENCH_DRIVER). The native analytic runs share one config.
@@ -45,7 +67,7 @@ sys_start() {
     head -c 24 /dev/urandom | base64 | "$TURBOREL_BIN/turboreld" --dir "$D" user add "$TR_OWNER" --owner > /dev/null 2>&1
     "$TURBOREL_BIN/turboreld" --dir "$D" user list 2>/dev/null | grep -q "^$TR_OWNER (owner)" || { echo "could not make $TR_OWNER the owner of $D" >&2; return 1; }
   fi
-  C=$(sys_commit) || { echo "set TURBOREL_SRC to the Turborel checkout the binaries were built from" >&2; return 1; }
+  C=$(sys_commit) || { echo "set TURBOREL_SRC to the Turborel checkout the binaries were built from, and build them after its HEAD" >&2; return 1; }
   nohup taskset -c "$SERVER_CPUS" "$TURBOREL_BIN/turboreld" --dir "$D" --config "$CONF" \
     --set SERVER.HOST=127.0.0.1 --set SERVER.PORT="$TR_PORT" --set SERVER.TRUST_LOCAL=ON \
     --log "$WORK/logs/turborel.log" >>"$WORK/logs/turborel.out" 2>&1 </dev/null &
@@ -64,10 +86,11 @@ sys_health() { [[ "$(sys_scalar "${DB:-SYSTEM}" "SELECT SETTING_VALUE FROM INFOR
 # The versions, read from the running server and its binary, as "key: value"
 # lines (lib/srv.sh). version is what the plan's version must match, label
 # is the short form on plots. The binary prints no build information, so
-# the commit, profile, toolchain and allocator come from TURBOREL_SRC and
-# are marked as such.
+# the commit is checked against the binary as sys_commit says, and the
+# profile, toolchain and allocator come from a BUILD file beside the
+# binaries or from TURBOREL_SRC, each marked with where it came from.
 sys_versions() {
-  local pid exe c b
+  local pid exe c b f
   pid=$(awk -F= '/^PID=/{print $2}' "$RUN/turborel.state"); exe=$(readlink -f "/proc/$pid/exe")
   echo "version: $("$exe" --version | awk '{print $2}')"
   echo "server binary: $exe"
@@ -77,13 +100,24 @@ sys_versions() {
   b=$(trq -U "${DB:-SYSTEM}" < /dev/null 2>&1 | sed -n 's/^Connected to \(.*\) at .*/\1/p' | head -1)
   echo "product over the protocol: ${b:-not printed by the client}"
   echo "client: $("$TURBOREL_BIN/turborel" --version 2>&1 | head -1)"
-  c=$(sys_commit)
-  echo "commit (from TURBOREL_SRC): ${c:-unknown}"
-  [ -n "$c" ] && echo "source tree clean (from TURBOREL_SRC): $([ -z "$(git -C "$TURBOREL_SRC" status --porcelain 2>/dev/null)" ] && echo yes || echo no)"
-  case "$exe" in */target/release/*) echo "profile (from the binary's path): release";; */target/*/*) echo "profile (from the binary's path): $(basename "$(dirname "$exe")")";; *) echo "profile: unknown, the binary's path does not say";; esac
-  echo "rustc (from TURBOREL_SRC's rust-toolchain.toml): $(sed -n 's/^channel = "\(.*\)"/\1/p' "$TURBOREL_SRC/rust-toolchain.toml" 2>/dev/null)"
+  c=$(sys_commit) || return 1
+  echo "commit (TURBOREL_SRC's HEAD, older than the binary): $c"
+  echo "source tree clean (from TURBOREL_SRC): $([ -z "$(git -C "$TURBOREL_SRC" status --porcelain 2>/dev/null)" ] && echo yes || echo no)"
+  echo "server binary modified: $(date -u -d "@$(stat -c %Y "$exe")" +%Y-%m-%dT%H:%M:%SZ)"
+  echo "server build id: $(readelf -n "$exe" 2>/dev/null | awk '/Build ID/ {print $3}')"
+  f="$(dirname "$exe")/BUILD"
+  if [ -f "$f" ] && grep -q '^profile:' "$f"; then
+    echo "profile (from BUILD): $(sed -n 's/^profile: *//p' "$f")"
+  else
+    case "$exe" in */target/release/*) echo "profile (from the binary's path): release";; */target/*/*) echo "profile (from the binary's path): $(basename "$(dirname "$exe")")";; *) echo "profile: unknown, the binary's path does not say";; esac
+  fi
+  if [ -f "$f" ] && grep -q '^rustc:' "$f"; then
+    echo "rustc (from BUILD): $(sed -n 's/^rustc: *//p' "$f")"
+  else
+    echo "rustc (from TURBOREL_SRC's rust-toolchain.toml): $(sed -n 's/^channel = "\(.*\)"/\1/p' "$TURBOREL_SRC/rust-toolchain.toml" 2>/dev/null)"
+  fi
   echo "allocator (from TURBOREL_SRC, the binary does not say): ${TURBOREL_ALLOCATOR:-the default features of turboreld/Cargo.toml}"
-  echo "label: Turborel $("$exe" --version | awk '{print $2}')${c:+ (${c:0:7})}"
+  echo "label: Turborel $("$exe" --version | awk '{print $2}') (${c:0:7})"
 }
 
 sys_relation_files() { find "$1" -maxdepth 1 -type f \( -name 'catalog.*' -o -name data \); find "$1/groups" -type f 2>/dev/null || true; }

@@ -231,12 +231,17 @@ def unit_command(plan, u, run_dir):
 
 # --- adapters from Python -------------------------------------------------
 
-def hook(system, version, bench, fn, *args, driver=None, env_extra=None, check=True):
-    """Run one adapter hook in bash and return its output."""
+def hook_run(system, version, bench, fn, *args, driver=None, env_extra=None):
+    """Run one adapter hook in bash, its completed process."""
     env = dict(os.environ, BENCH_ROOT=ROOT, BENCH_WORK=WORK, SYSTEM=system, SYSTEM_VERSION=version, BENCHMARK=bench, BENCH_DRIVER=driver or '')
     env.update(env_extra or {})
-    r = subprocess.run(['bash', '-c', 'source "$BENCH_ROOT/lib/common.sh" >/dev/null; "$@"', '_', fn] + list(args),
-                       env=env, capture_output=True, text=True)
+    return subprocess.run(['bash', '-c', 'source "$BENCH_ROOT/lib/common.sh" >/dev/null; "$@"', '_', fn] + list(args),
+                          env=env, capture_output=True, text=True)
+
+
+def hook(system, version, bench, fn, *args, driver=None, env_extra=None, check=True):
+    """Run one adapter hook in bash and return its output."""
+    r = hook_run(system, version, bench, fn, *args, driver=driver, env_extra=env_extra)
     if check and r.returncode != 0:
         die('%s %s failed: %s' % (system, fn, r.stderr.strip()[:500]))
     return r.stdout.strip()
@@ -340,8 +345,13 @@ def check(plan, quiet=False):
         v = hook(s, spec['version'], bench, 'sys_version', check=False, driver=plan['params'].get('driver'))
         if not re.search(r'(^|[^0-9.])' + re.escape(spec['version']) + r'($|[^0-9])', v):
             probs.append('%s: installed version is %r, the plan wants %s' % (s, v, spec['version']))
-        if spec.get('commit'):
-            c = hook(s, spec['version'], bench, 'sys_commit', check=False, driver=plan['params'].get('driver'))
+        # A system that cannot say which commit its binaries were built
+        # from, or finds them older than that commit, fails here.
+        r = hook_run(s, spec['version'], bench, 'sys_commit', driver=plan['params'].get('driver'))
+        c = r.stdout.strip()
+        if r.returncode != 0:
+            probs.append('%s: %s' % (s, r.stderr.strip()[:500] or 'its commit cannot be read'))
+        elif spec.get('commit'):
             if not c.startswith(spec['commit']):
                 probs.append('%s: built from commit %s, the plan wants %s' % (s, c or 'unknown', spec['commit']))
     for s, rid in plan['reuse'].items():
