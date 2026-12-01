@@ -121,12 +121,32 @@ queries_dir() {
 need() { local f; for f in "$@"; do declare -F "$f" >/dev/null || die "systems/$SYSTEM has no $f for $BENCHMARK"; done; }
 
 # The bytes of a data directory's table and index files, never its logs.
+# A running server removes some files of its own as it starts, such as a
+# cache it rebuilds, so a file gone between the listing and the count is
+# passed over. Any other failure to read one ends the step.
 #   relation_bytes DIR
 relation_bytes() {
-  local files
+  local files p n total=0
   files=$(sys_relation_files "$1")
   [ -n "$files" ] || die "the $SYSTEM adapter names no relation files in $1"
-  xargs -d '\n' du -cb <<<"$files" | tail -1 | cut -f1
+  while IFS= read -r p; do
+    if n=$(stat -c %s -- "$p" 2>/dev/null); then
+      total=$(( total + n ))
+    elif [ -e "$p" ]; then
+      die "could not size $p"
+    fi
+  done <<<"$files"
+  echo "$total"
+}
+
+# Read each relation file of a data directory into the OS cache, passing
+# over a file gone since the listing, as relation_bytes does.
+#   read_relation_files DIR
+read_relation_files() {
+  local p
+  while IFS= read -r p; do
+    cat -- "$p" > /dev/null 2>&1 || [ ! -e "$p" ] || die "could not read $p for the prewarm"
+  done <<<"$(sys_relation_files "$1")"
 }
 
 # The run's prewarm choice for a dataset, and the path of the file that
@@ -184,7 +204,7 @@ prewarm() {
     sync; echo 3 > /proc/sys/vm/drop_caches
     echo "dropped caches, by the run's choice for $ds" > "$RUN/$SYSTEM.prewarm"
   else
-    xargs -d '\n' cat <<<"$(sys_relation_files "$d")" > /dev/null
+    read_relation_files "$d"
     echo "read $(( $(relation_bytes "$d") >> 20 )) MiB of relation files, by the run's choice for $ds" > "$RUN/$SYSTEM.prewarm"
   fi
 }

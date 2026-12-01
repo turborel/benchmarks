@@ -106,6 +106,33 @@ class SideStop(unittest.TestCase):
         self.assertEqual(rc, 0, err)
 
 
+class RelationFiles(unittest.TestCase):
+    """A file listed and then removed by the running server, as PostgreSQL
+    removes global/pg_internal.init when it starts, is passed over; a file
+    that is there and cannot be read still fails the step."""
+
+    def run_with(self, script):
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, 'a'), 'wb') as f:
+            f.write(b'x' * 1000)
+        return bash('SYSTEM=test; sys_relation_files() { printf "%s\\n" "$1/a" "$1/gone"; }\n' + script.replace('DIR', d))
+
+    def test_a_vanished_file_is_passed_over_when_sized(self):
+        rc, out, err = self.run_with('relation_bytes DIR')
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(out.strip(), '1000')
+
+    def test_a_vanished_file_is_passed_over_when_read(self):
+        rc, _, err = self.run_with('read_relation_files DIR')
+        self.assertEqual(rc, 0, err)
+
+    @unittest.skipIf(os.geteuid() == 0, 'root reads any file')
+    def test_an_unreadable_file_fails(self):
+        rc, _, err = self.run_with('chmod 000 DIR/a; read_relation_files DIR')
+        self.assertNotEqual(rc, 0)
+        self.assertIn('could not read', err)
+
+
 class Prewarm(unittest.TestCase):
     def choose(self, sizes, reused=''):
         work = tempfile.mkdtemp()
