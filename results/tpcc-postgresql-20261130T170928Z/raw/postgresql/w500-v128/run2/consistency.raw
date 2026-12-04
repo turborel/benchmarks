@@ -1,0 +1,4 @@
+condition 1 (W_YTD = sum of D_YTD) | 0
+condition 2 (D_NEXT_O_ID - 1 = max O_ID = max NO_O_ID) | 0
+condition 3 (max NO_O_ID - min NO_O_ID + 1 = new orders) | 0
+condition 4 (sum of O_OL_CNT = order lines) | 0

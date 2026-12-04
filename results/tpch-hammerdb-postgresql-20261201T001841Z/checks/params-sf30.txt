@@ -1,0 +1,1 @@
+sf30: 6 sets of postgresql compared, 0 differ

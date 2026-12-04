@@ -1,0 +1,721 @@
+
+
+2026-12-01T06:06:04+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           0.79    0.00    6.19    1.59    0.00   91.43
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 29175.00    591.82     0.00   0.00    1.98    20.77    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   57.78  54.00
+
+
+2026-12-01T06:06:05+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    1.84    0.79    0.00   96.11
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 23014.00    364.04     0.00   0.00    0.33    16.20    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    7.60  36.90
+
+
+2026-12-01T06:06:06+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           0.54    0.00    2.00    3.00    0.00   94.45
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 22407.00    602.52     0.00   0.00   10.92    27.53    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00  244.64  71.00
+
+
+2026-12-01T06:06:07+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           0.50    0.00    4.38    2.05    0.00   93.07
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 43062.00    745.44     0.00   0.00    4.98    17.73    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00  214.64  68.40
+
+
+2026-12-01T06:06:08+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           0.46    0.00    3.46    3.01    0.00   93.07
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30591.00    800.27     0.00   0.00    8.62    26.79    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00  263.65  74.80
+
+
+2026-12-01T06:06:09+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           0.75    0.00    3.30    1.96    0.00   93.99
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30413.00    609.31     0.00   0.00    5.26    20.52    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00  160.04  55.30
+
+
+2026-12-01T06:06:10+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    1.92    0.71    0.00   96.15
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 31195.00    266.72     0.00   0.00    0.32     8.76    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   10.05  32.40
+
+
+2026-12-01T06:06:11+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.63    0.00    2.30    0.84    0.00   95.24
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 32076.00    312.40     0.00   0.00    0.74     9.97    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   23.76  36.80
+
+
+2026-12-01T06:06:12+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.13    0.00    3.05    1.00    0.00   94.82
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 45352.00    430.52     0.00   0.00    1.20     9.72    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   54.58  44.90
+
+
+2026-12-01T06:06:13+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    2.59    0.79    0.00   95.41
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 36940.00    374.93     0.00   0.00    0.79    10.39    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   29.31  40.50
+
+
+2026-12-01T06:06:14+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    2.38    0.75    0.00   95.65
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 34464.00    368.23     0.00   0.00    0.85    10.94    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   29.38  40.00
+
+
+2026-12-01T06:06:15+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    1.84    0.75    0.00   96.16
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 25967.00    348.09     0.00   0.00    0.59    13.73    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   15.40  39.00
+
+
+2026-12-01T06:06:16+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.38    0.00    2.05    0.79    0.00   95.78
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30072.00    355.06     0.00   0.00    0.98    12.09    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   29.40  39.00
+
+
+2026-12-01T06:06:17+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.29    0.00    2.38    0.79    0.00   95.53
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 33722.00    364.73     0.00   0.00    0.97    11.08    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   32.83  37.70
+
+
+2026-12-01T06:06:18+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.29    0.00    2.51    0.88    0.00   95.32
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 36943.00    374.06     0.00   0.00    1.05    10.37    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   38.76  40.40
+
+
+2026-12-01T06:06:19+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    2.51    0.84    0.00   95.44
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 34876.00    360.84     0.00   0.00    1.06    10.59    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   36.95  42.00
+
+
+2026-12-01T06:06:20+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    2.26    0.79    0.00   95.74
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30575.00    347.32     0.00   0.00    0.87    11.63    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   26.52  38.80
+
+
+2026-12-01T06:06:21+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.34    0.00    1.80    0.75    0.00   96.12
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 25056.00    324.79     0.00   0.00    0.49    13.27    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   12.29  35.70
+
+
+2026-12-01T06:06:22+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.34    0.00    2.47    0.71    0.00   95.49
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 35272.00    363.57     0.00   0.00    0.59    10.56    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   20.98  38.10
+
+
+2026-12-01T06:06:23+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.30    0.00    2.51    0.79    0.00   95.40
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 36296.00    363.51     0.00   0.00    0.91    10.26    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   32.87  39.70
+
+
+2026-12-01T06:06:24+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    2.63    0.84    0.00   95.32
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 35067.00    353.42     0.00   0.00    1.04    10.32    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   36.60  40.90
+
+
+2026-12-01T06:06:25+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    2.30    0.92    0.00   95.53
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 33550.00    336.06     0.00   0.00    1.20    10.26    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   40.36  42.90
+
+
+2026-12-01T06:06:26+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.17    0.00    1.59    0.96    0.00   96.28
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 23914.00    325.99     0.00   0.00    1.11    13.96    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   26.61  42.80
+
+
+2026-12-01T06:06:27+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    2.34    0.88    0.00   95.57
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 32776.00    343.67     0.00   0.00    1.35    10.74    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   44.27  42.80
+
+
+2026-12-01T06:06:28+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    2.59    0.79    0.00   95.41
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 35201.00    353.98     0.00   0.00    0.97    10.30    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   34.32  38.90
+
+
+2026-12-01T06:06:29+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    2.68    0.75    0.00   95.36
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 35642.00    364.43     0.00   0.00    0.66    10.47    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   23.50  39.70
+
+
+2026-12-01T06:06:30+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    2.76    0.79    0.00   95.20
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 36325.00    368.18     0.00   0.00    0.73    10.38    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   26.53  39.30
+
+
+2026-12-01T06:06:31+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.38    0.00    1.84    0.67    0.00   96.12
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 27931.00    334.41     0.00   0.00    0.59    12.26    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   16.50  36.50
+
+
+2026-12-01T06:06:32+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.13    0.00    2.46    0.84    0.00   95.57
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 32929.00    365.88     0.00   0.00    0.91    11.38    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   29.98  39.20
+
+
+2026-12-01T06:06:33+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.13    0.00    2.59    0.79    0.00   95.48
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 35859.00    377.34     0.00   0.00    1.02    10.78    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   36.51  44.10
+
+
+2026-12-01T06:06:34+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.13    0.00    2.72    0.79    0.00   95.36
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 34540.00    361.80     0.00   0.00    0.88    10.73    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   30.26  39.20
+
+
+2026-12-01T06:06:35+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.13    0.00    2.72    0.84    0.00   95.32
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 35459.00    352.57     0.00   0.00    1.20    10.18    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   42.45  41.90
+
+
+2026-12-01T06:06:36+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    1.75    0.75    0.00   96.28
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 26025.00    321.75     0.00   0.00    1.23    12.66    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   31.90  41.20
+
+
+2026-12-01T06:06:37+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.09    0.00    2.38    1.05    0.00   95.48
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 33114.00    328.78     0.00   0.00    1.67    10.17    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   55.27  45.30
+
+
+2026-12-01T06:06:38+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.13    0.00    2.42    1.00    0.00   95.44
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 33309.00    340.50     0.00   0.00    1.49    10.47    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   49.48  47.80
+
+
+2026-12-01T06:06:39+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    2.72    0.79    0.00   95.28
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 35428.00    369.86     0.00   0.00    1.02    10.69    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   36.04  40.60
+
+
+2026-12-01T06:06:40+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.13    0.00    2.84    0.92    0.00   95.11
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 34748.00    395.53     0.00   0.00    0.77    11.66    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   26.70  41.90
+
+
+2026-12-01T06:06:41+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.30    0.00    2.13    0.75    0.00   95.82
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 31111.00    352.78     0.00   0.00    0.93    11.61    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   28.80  39.00
+
+
+2026-12-01T06:06:42+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.29    0.00    2.84    0.84    0.00   95.03
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 36736.00    377.93     0.00   0.00    0.88    10.53    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   32.41  39.80
+
+
+2026-12-01T06:06:43+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.13    0.00    2.72    0.79    0.00   95.36
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 35429.00    366.81     0.00   0.00    0.85    10.60    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   30.25  39.60
+
+
+2026-12-01T06:06:44+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.17    0.00    2.76    0.79    0.00   95.28
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 34705.00    360.22     0.00   0.00    0.82    10.63    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   28.31  40.50
+
+
+2026-12-01T06:06:45+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.17    0.00    2.13    0.88    0.00   95.82
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 32855.00    356.48     0.00   0.00    1.33    11.11    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   43.82  40.10
+
+
+2026-12-01T06:06:46+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           0.80    0.00    5.58    1.80    0.00   91.82
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 47848.00    578.23     0.00   0.00    1.29    12.37    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   61.75  55.80
+
+
+2026-12-01T06:06:47+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    2.76    0.84    0.00   95.20
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 34357.00    353.17     0.00   0.00    0.86    10.53    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   29.64  39.70
+
+
+2026-12-01T06:06:48+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.17    0.00    2.80    1.00    0.00   95.03
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 40846.00    369.84     0.00   0.00    1.61     9.27    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   65.68  46.50
+
+
+2026-12-01T06:06:49+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.05    0.00    1.84    1.21    0.00   95.90
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30629.00    338.23     0.00   0.00    2.10    11.31    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   64.20  45.80
+
+
+2026-12-01T06:06:50+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.13    0.00    1.75    1.46    0.00   95.66
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 33415.00    332.47     0.00   0.00    2.75    10.19    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   91.74  46.00
+
+
+2026-12-01T06:06:51+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           0.63    0.00    3.09    2.09    0.00   94.20
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 51320.00    617.57     0.00   0.00    4.42    12.32    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00  226.99  66.50
+
+
+2026-12-01T06:06:52+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           0.67    0.00    3.42    1.88    0.00   94.03
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 48059.00    592.12     0.00   0.00    4.16    12.62    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00  199.77  61.10
+
+
+2026-12-01T06:06:53+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.42    0.00    1.75    0.58    0.00   96.24
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 25272.00    278.11     0.00   0.00    0.02    11.27    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.46  29.00
+
+
+2026-12-01T06:06:54+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.13    0.00    1.76    0.88    0.00   96.23
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 33704.00    296.73     0.00   0.00    1.07     9.02    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   36.20  35.50
+
+
+2026-12-01T06:06:55+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    1.84    0.59    0.00   96.32
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 26898.00    269.11     0.00   0.00    0.28    10.24    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    7.55  31.90
+
+
+2026-12-01T06:06:56+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.46    0.00    1.92    1.00    0.00   95.61
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 33249.00    292.01     0.00   0.00    2.17     8.99    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   72.19  42.20
+
+
+2026-12-01T06:06:57+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.09    0.00    2.09    0.79    0.00   96.03
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30911.00    303.16     0.00   0.00    1.88    10.04    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   58.04  44.70
+
+
+2026-12-01T06:06:58+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    2.09    0.71    0.00   95.95
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30826.00    308.25     0.00   0.00    0.95    10.24    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   29.25  37.00
+
+
+2026-12-01T06:06:59+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.34    0.00    1.71    0.67    0.00   96.28
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 28566.00    330.25     0.00   0.00    0.51    11.84    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   14.56  35.90
+
+
+2026-12-01T06:07:00+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.34    0.00    1.88    0.67    0.00   96.11
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 31011.00    328.39     0.00   0.00    0.55    10.84    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   17.13  35.50
+
+
+2026-12-01T06:07:01+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.34    0.00    2.09    0.67    0.00   95.90
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 33335.00    322.23     0.00   0.00    0.48     9.90    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   16.01  34.30
+
+
+2026-12-01T06:07:02+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.34    0.00    2.09    0.71    0.00   95.86
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 32020.00    317.71     0.00   0.00    0.49    10.16    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   15.64  34.40
+
+
+2026-12-01T06:07:03+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.30    0.00    1.96    0.75    0.00   95.99
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 31008.00    314.35     0.00   0.00    0.69    10.38    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   21.25  36.90
+
+
+2026-12-01T06:07:04+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    1.71    0.71    0.00   96.32
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 26953.00    308.93     0.00   0.00    0.80    11.74    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   21.61  36.20
+
+
+2026-12-01T06:07:05+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.38    0.00    1.96    0.71    0.00   95.95
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 31474.00    302.22     0.00   0.00    1.11     9.83    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   35.06  39.80
+
+
+2026-12-01T06:07:06+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    1.96    0.67    0.00   96.11
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30929.00    302.04     0.00   0.00    1.08    10.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   33.44  38.60
+
+
+2026-12-01T06:07:07+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    2.01    0.79    0.00   95.99
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 31968.00    304.70     0.00   0.00    1.21     9.76    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   38.54  39.60
+
+
+2026-12-01T06:07:08+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.34    0.00    1.71    0.79    0.00   96.16
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 28732.00    299.27     0.00   0.00    0.97    10.67    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   27.97  38.00
+
+
+2026-12-01T06:07:09+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.17    0.00    2.01    0.84    0.00   95.99
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30045.00    323.77     0.00   0.00    0.91    11.03    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   27.43  39.90
+
+
+2026-12-01T06:07:10+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.09    0.00    2.05    0.75    0.00   96.11
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 31614.00    325.54     0.00   0.00    0.94    10.54    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   29.57  40.00
+
+
+2026-12-01T06:07:11+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.13    0.00    2.13    0.71    0.00   96.03
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 31717.00    327.68     0.00   0.00    0.88    10.58    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   27.80  41.10
+
+
+2026-12-01T06:07:12+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.17    0.00    1.80    0.96    0.00   96.07
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 28631.00    329.46     0.00   0.00    1.00    11.78    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   28.72  41.00
+
+
+2026-12-01T06:07:13+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.17    0.00    1.96    0.79    0.00   96.07
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 31607.00    331.85     0.00   0.00    0.94    10.75    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   29.81  39.20
+
+
+2026-12-01T06:07:14+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    2.17    0.79    0.00   95.82
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 31673.00    326.95     0.00   0.00    0.85    10.57    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   26.81  38.60
+
+
+2026-12-01T06:07:15+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    2.05    0.75    0.00   95.99
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30907.00    324.16     0.00   0.00    0.82    10.74    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   25.48  39.90
+
+
+2026-12-01T06:07:16+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.29    0.00    1.84    0.75    0.00   96.12
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30848.00    325.96     0.00   0.00    0.60    10.82    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   18.49  34.70
+
+
+2026-12-01T06:07:17+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    2.05    0.71    0.00   95.98
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 32443.00    332.53     0.00   0.00    0.60    10.50    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   19.37  38.20
+
+
+2026-12-01T06:07:18+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.29    0.00    2.13    0.79    0.00   95.78
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 34117.00    332.78     0.00   0.00    0.84     9.99    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   28.77  38.20
+
+
+2026-12-01T06:07:19+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.17    0.00    2.21    0.75    0.00   95.87
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 31263.00    322.62     0.00   0.00    0.86    10.57    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   27.00  38.10
+
+
+2026-12-01T06:07:20+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    1.59    0.96    0.00   96.20
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 28038.00    309.31     0.00   0.00    1.13    11.30    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   31.55  40.90
+
+
+2026-12-01T06:07:21+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.29    0.00    1.96    0.84    0.00   95.91
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30478.00    315.24     0.00   0.00    1.29    10.59    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   39.16  41.20
+
+
+2026-12-01T06:07:22+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    2.09    0.79    0.00   95.87
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 31068.00    303.92     0.00   0.00    0.87    10.02    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   26.90  39.20
+
+
+2026-12-01T06:07:23+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.17    0.00    2.13    0.71    0.00   95.98
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 33159.00    325.59     0.00   0.00    0.57    10.05    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   18.74  37.70
+
+
+2026-12-01T06:07:24+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.34    0.00    1.71    0.75    0.00   96.20
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30158.00    308.40     0.00   0.00    0.68    10.47    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   20.49  37.10
+
+
+2026-12-01T06:07:25+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    2.25    0.75    0.00   95.74
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 32502.00    309.99     0.00   0.00    0.66     9.77    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   21.31  37.20
+
+
+2026-12-01T06:07:26+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.17    0.00    2.09    0.79    0.00   95.94
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 32834.00    306.27     0.00   0.00    0.88     9.55    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   29.00  39.10
+
+
+2026-12-01T06:07:27+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    1.84    0.79    0.00   96.11
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 29919.00    295.83     0.00   0.00    0.86    10.13    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   25.70  39.80
+
+
+2026-12-01T06:07:28+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.25    0.00    1.84    0.92    0.00   95.99
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 30040.00    305.12     0.00   0.00    0.94    10.40    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   28.29  38.50
+
+
+2026-12-01T06:07:29+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.13    0.00    1.71    0.88    0.00   96.28
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 28066.00    306.46     0.00   0.00    0.99    11.18    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   27.82  40.20
+
+
+2026-12-01T06:07:30+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    1.63    0.88    0.00   96.28
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 28674.00    313.89     0.00   0.00    1.04    11.21    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   29.91  40.80
+
+
+2026-12-01T06:07:31+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.09    0.00    1.76    0.92    0.00   96.24
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 29581.00    319.45     0.00   0.00    1.10    11.06    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   32.54  39.60
+
+
+2026-12-01T06:07:32+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.21    0.00    1.67    0.75    0.00   96.36
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 27133.00    310.48     0.00   0.00    0.66    11.72    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   17.89  38.50
+
+
+2026-12-01T06:07:33+0100
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           1.09    0.00    1.63    1.13    0.00   96.15
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00 28305.00    324.71     0.00   0.00    1.32    11.75    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00   37.48  48.30
+

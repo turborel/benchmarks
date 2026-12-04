@@ -1,0 +1,309 @@
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:09      108   4175330    0.00    0.00    0.00    0.00    0.00     6     28.71      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:09      108   4175334    0.00    0.00    0.00    0.00    0.00    14      1.98      0.00 34540164    5416   0.00      0.00      0.00      0.00       0  postgres
+02:54:09      108   4180455   47.52   15.84    0.00    0.00   63.37     0  10144.55      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:10      108   4175334    0.00    0.00    0.00    0.00    0.00    14      1.00      0.00 34540164    5416   0.00      0.00      0.00      0.00       0  postgres
+02:54:10      108   4180455   49.00   17.00    0.00    0.00   66.00     0      3.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:11      108   4175334    1.00    0.00    0.00    0.00    1.00     2      1.00      0.00 34540164    5416   0.00      0.00      0.00      0.00       0  postgres
+02:54:11      108   4180455   48.00   17.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:12      108   4175334    0.00    0.00    0.00    0.00    0.00     2      1.00      0.00 34540164    5416   0.00      0.00      0.00      0.00       0  postgres
+02:54:12      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:13      108   4175330    0.00    0.00    0.00    0.00    0.00     6     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:13      108   4175334    0.00    0.00    0.00    0.00    0.00     4      1.00      0.00 34540164    5416   0.00      0.00      0.00      0.00       0  postgres
+02:54:13      108   4180455   49.00   16.00    0.00    0.00   65.00     2      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:14      108   4175334    0.00    0.00    0.00    0.00    0.00     4      1.00      0.00 34540164    5416   0.00      0.00      0.00      0.00       0  postgres
+02:54:14      108   4180455   50.00   16.00    0.00    0.00   66.00     2      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:15      108   4175334    0.00    0.00    0.00    0.00    0.00     2      1.00      0.00 34540164    5416   0.00      0.00      0.00      0.00       0  postgres
+02:54:15      108   4180455   48.00   17.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:16      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:16      108   4175334    0.00    0.00    0.00    0.00    0.00     2      1.00      0.00 34540164    5416   0.00      0.00      0.00      0.00       0  postgres
+02:54:16      108   4180455   48.00   17.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:17      108   4175334    0.00    0.00    0.00    0.00    0.00     2      1.00      0.00 34540164    5416   0.00      0.00      0.00      0.00       0  postgres
+02:54:17      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:18      108   4175334    0.00    0.00    0.00    0.00    0.00     2      1.00      0.00 34540164    5416   0.00      0.00      0.00      0.00       0  postgres
+02:54:18      108   4180455   48.00   17.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:19      108   4175330    0.00    0.00    0.00    0.00    0.00     6     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:19      108   4175334    1.00    0.00    0.00    0.00    1.00     4      1.00      0.00 34540164    5416   0.00      0.00      0.00      0.00       0  postgres
+02:54:19      108   4180455   50.00   15.00    0.00    0.00   65.00     2      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:20      108   4175334    3.00    0.00    0.00    0.00    3.00     4      1.00      0.00 34540164    5416   0.00      0.00      0.00      0.00       0  postgres
+02:54:20      108   4180455   50.00   17.00    0.00    0.00   67.00     2      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:21      108   4180455   49.00   16.00    0.00    0.00   65.00     2      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:22      108   4180455   49.00   16.00    0.00    0.00   65.00     2      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:23      108   4175330    0.00    0.00    0.00    0.00    0.00     6     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:23      108   4180455   50.00   16.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:24      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:25      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:26      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:26      108   4180455   51.00   15.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:27      108   4180455   49.00   15.00    0.00    0.00   64.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:28      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:29      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:29      108   4180455   50.00   16.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:30      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:31      108   4180455   50.00   16.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:32      108   4180455   51.00   13.00    0.00    0.00   64.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:33      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:33      108   4180455   49.00   17.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:34      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:35      108   4180455   50.00   16.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:36      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:36      108   4180455   49.00   15.00    0.00    0.00   64.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:37      108   4180455   49.00   17.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:38      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:39      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:39      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:40      108   4180455   48.00   17.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:41      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:42      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:43      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:43      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:44      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:45      108   4180455   51.00   15.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:46      108   4175330    0.00    0.00    0.00    0.00    0.00     2     17.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:46      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:47      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:48      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:49      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:49      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:50      108   4180455   49.00   17.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:51      108   4180455   50.00   16.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:52      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:53      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:53      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:54      108   4180455   50.00   14.00    0.00    0.00   64.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:55      108   4180455   50.00   16.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:56      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:56      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:57      108   4180455   48.00   17.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:58      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:54:59      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:54:59      108   4180455   49.00   17.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:00      108   4180455   47.00   18.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:01      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:02      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:03      108   4175330    0.00    1.00    0.00    0.00    1.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:55:03      108   4180455   48.00   17.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:04      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:05      108   4180455   48.00   17.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:06      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:55:06      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:07      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:08      108   4180455   50.00   16.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:09      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:55:09      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:10      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:11      108   4180455   49.00   15.00    0.00    0.00   64.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:12      108   4180455   51.00   15.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:13      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:55:13      108   4180455   47.00   18.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:14      108   4180455   48.00   17.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:15      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:16      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:55:16      108   4180455   51.00   14.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:17      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:18      108   4180455   48.00   17.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:19      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:55:19      108   4180455   51.00   15.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:20      108   4180455   48.00   17.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:21      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:22      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:23      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:55:23      108   4180455   48.00   17.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:24      108   4180455   49.00   17.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:25      108   4180455   49.00   15.00    0.00    0.00   64.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:26      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:55:26      108   4180455   48.00   17.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:27      108   4180455   49.00   17.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:28      108   4180455   48.00   16.00    0.00    0.00   64.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:29      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:55:29      108   4180455   50.00   16.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:30      108   4180455   51.00   14.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:31      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:32      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:33      108   4175337    0.00    0.00    0.00    0.00    0.00     2      2.00      0.00 34541644    8108   0.01      0.00      0.00      0.00       0  postgres
+02:55:33      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:34      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:35      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:36      108   4175330    0.00    0.00    0.00    0.00    0.00     2     16.00      0.00 34540020   20352   0.02      0.00      0.00      0.00       0  postgres
+02:55:36      108   4180455   50.00   15.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:37      108   4180455   49.00   16.00    0.00    0.00   65.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+02:55:38      108   4180455   52.00   14.00    0.00    0.00   66.00     0      0.00      0.00 34543600   13868   0.01      0.00      0.00      0.00       0  postgres

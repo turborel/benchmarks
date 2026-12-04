@@ -1,0 +1,2 @@
+bytes clickhouse 42456211181
+decision: read, the largest relation files (clickhouse, 40489 MiB) fit in 0.8 of the 122 GiB available

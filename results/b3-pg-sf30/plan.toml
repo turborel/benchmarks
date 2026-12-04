@@ -1,0 +1,33 @@
+# TPC-H through HammerDB's TPROC-H driver, Turborel (its tables in the
+# column store, by its config) against PostgreSQL, at SF10 and SF30, three
+# runs each, then the check pass that compares the rows.
+id = "b3-pg-sf30"
+benchmark = "tpch"
+driver = "hammerdb"
+base = "postgresql"
+drop_data = true
+
+[host]
+# The configs are sized for 8 server cores. Empty CPU sets are found on the
+# machine, the server on its isolated cores, else half of them, and the
+# clients on the rest; give lists such as "0-7" and "8-15" to choose. disk is
+# the mount of the data disk, which holds the data and snapshots
+# (bench-work there). A label = "..." here would replace the detected host
+# label. model = "..." names what the machine cannot tell, such as the
+# product line a provider sells a dedicated server under.
+server_cpus = ""
+client_cpus = ""
+disk = "/data"
+
+[systems]
+
+postgresql = "19.0"
+
+[params]
+scale_factors = [30]
+runs = 1
+# Set N of run R seeds with seed_base + 100 * R + N, the same on every system.
+seed_base = 1
+
+[caps]
+unit = 1

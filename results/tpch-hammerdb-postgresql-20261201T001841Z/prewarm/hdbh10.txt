@@ -1,0 +1,2 @@
+bytes postgresql 21786190424
+decision: read, the largest relation files (postgresql, 20776 MiB) fit in 0.8 of the 123 GiB available

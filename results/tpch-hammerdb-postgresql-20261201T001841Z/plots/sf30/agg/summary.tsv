@@ -1,0 +1,23 @@
+# query system runs seconds_median seconds_min seconds_max spread_pct; each run counts the median of its timed passes; host Hetzner dedicated, ASUS W680/MB DC board, Intel Core i9-13900 24c, 126 GB, 2x NVMe; versions PostgreSQL 19.0, HammerDB 6.1.1 (dda274f), dbgen (852ad0a)
+q01	postgresql	3	13.634	13.573	13.671	0.72
+q02	postgresql	3	6.649	6.62	6.672	0.78
+q03	postgresql	3	4.894	4.698	4.9	4.13
+q04	postgresql	3	1.186	1.144	1.191	3.96
+q05	postgresql	3	2.735	2.731	2.785	1.97
+q06	postgresql	3	1.513	1.503	1.535	2.12
+q07	postgresql	3	3.295	3.265	3.297	0.97
+q08	postgresql	3	1.192	1.153	1.215	5.20
+q09	postgresql	3	10.945	10.883	10.95	0.61
+q10	postgresql	3	6.236	6.179	6.24	0.98
+q11	postgresql	3	2.233	2.207	2.236	1.30
+q12	postgresql	3	4.58	3.21	4.625	30.90
+q13	postgresql	3	33.914	33.753	33.941	0.55
+q14	postgresql	3	23.013	22.931	23.037	0.46
+q15	postgresql	3	19.184	17.907	20.423	13.12
+q16	postgresql	3	2.73	2.715	2.733	0.66
+q17	postgresql	3	1.314	1.298	1.314	1.22
+q18	postgresql	3	54.233	54.091	54.311	0.41
+q19	postgresql	3	0.23	0.219	0.264	19.57
+q20	postgresql	3	7.534	7.493	7.564	0.94
+q21	postgresql	3	5.17	5.128	5.184	1.08
+q22	postgresql	3	0.779	0.777	0.823	5.91

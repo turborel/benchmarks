@@ -1,0 +1,25 @@
+# The ClickHouse baseline of runs/tpch.toml, measured once for this version and
+# configuration. A plan with Turborel names this run under [reuse].
+id = "tpch-clickhouse"
+benchmark = "tpch"
+driver = "native"
+base = "clickhouse"
+
+[host]
+# The configs are sized for 8 server cores. Empty CPU sets are found on the
+# machine, the server on its isolated cores, else half of them, and the
+# clients on the rest; give lists such as "0-7" and "8-15" to choose. disk is
+# the mount of the data disk, which holds the data and snapshots
+# (bench-work there). A label = "..." here would replace the detected host
+# label. model = "..." names what the machine cannot tell, such as the
+# product line a provider sells a dedicated server under.
+server_cpus = ""
+client_cpus = ""
+disk = "/data"
+
+[systems]
+clickhouse = "26.10.12.13"
+
+[params]
+scale_factors = [100]
+runs = 3

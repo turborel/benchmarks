@@ -1,0 +1,23 @@
+# query system runs seconds_median seconds_min seconds_max spread_pct; each run counts the median of its timed passes; host Hetzner dedicated, ASUS W680/MB DC board, Intel Core i9-13900 24c, 126 GB, 2x NVMe; versions ClickHouse 26.10.12.13, dbgen (852ad0a)
+q01	clickhouse	3	5.1345	5.1	5.1817	1.59
+q02	clickhouse	3	0.8532	0.8524	0.9023	5.85
+q03	clickhouse	3	3.8899	3.837	3.8952	1.50
+q04	clickhouse	3	2.2551	2.2469	2.3562	4.85
+q05	clickhouse	3	3.7321	3.6967	3.7822	2.29
+q06	clickhouse	3	2.3673	2.3602	2.4114	2.16
+q07	clickhouse	3	3.5083	3.5068	3.5485	1.19
+q08	clickhouse	3	3.5684	3.5441	3.5812	1.04
+q09	clickhouse	3	9.0675	9.0513	9.1009	0.55
+q10	clickhouse	3	4.3359	4.3159	4.4761	3.69
+q11	clickhouse	3	0.711	0.6901	0.7342	6.20
+q12	clickhouse	3	4.0886	4.0443	4.1829	3.39
+q13	clickhouse	3	3.9151	3.8924	3.9458	1.36
+q14	clickhouse	3	2.1864	2.1369	2.1903	2.44
+q15	clickhouse	3	4.0174	3.9694	4.0302	1.51
+q16	clickhouse	3	0.7745	0.7568	0.7901	4.30
+q17	clickhouse	3	3.4234	3.4011	3.4333	0.94
+q18	clickhouse	3	5.0291	5.0221	5.2231	4.00
+q19	clickhouse	3	5.2515	5.2399	5.2621	0.42
+q20	clickhouse	3	2.0988	2.0953	2.1244	1.39
+q21	clickhouse	3	8.1402	8.0749	8.4122	4.14
+q22	clickhouse	3	0.8113	0.7731	0.8137	5.00

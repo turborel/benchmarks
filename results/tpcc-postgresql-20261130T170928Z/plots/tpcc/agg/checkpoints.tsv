@@ -1,0 +1,10 @@
+# case system run checkpoints wal_triggered; checkpoints in each timed window, wal_triggered only for a system whose log size can trigger one (expected 0)
+500 warehouses, 64 VUs	postgresql	run1	2	0
+500 warehouses, 64 VUs	postgresql	run2	2	0
+500 warehouses, 64 VUs	postgresql	run3	2	0
+500 warehouses, 128 VUs	postgresql	run1	2	0
+500 warehouses, 128 VUs	postgresql	run2	2	0
+500 warehouses, 128 VUs	postgresql	run3	2	0
+2000 warehouses, 128 VUs	postgresql	run1	2	0
+2000 warehouses, 128 VUs	postgresql	run2	2	0
+2000 warehouses, 128 VUs	postgresql	run3	2	0

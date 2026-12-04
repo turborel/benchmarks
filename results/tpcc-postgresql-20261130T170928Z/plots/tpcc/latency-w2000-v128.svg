@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"  standalone="no"?>
+<svg 
+ viewBox="0 0 1100 500"
+ xmlns="http://www.w3.org/2000/svg"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+>
+
+<title>Gnuplot</title>
+<desc>Produced by GNUPLOT 6.0 patchlevel 0 </desc>
+
+<g id="gnuplot_canvas">
+
+<rect x="0" y="0" width="1100" height="500" fill="#ffffff"/>
+<defs>
+
+	<circle id='gpDot' r='0.5' stroke-width='0.5' stroke='currentColor'/>
+	<path id='gpPt0' stroke-width='0.267' stroke='currentColor' d='M-1,0 h2 M0,-1 v2'/>
+	<path id='gpPt1' stroke-width='0.267' stroke='currentColor' d='M-1,-1 L1,1 M1,-1 L-1,1'/>
+	<path id='gpPt2' stroke-width='0.267' stroke='currentColor' d='M-1,0 L1,0 M0,-1 L0,1 M-1,-1 L1,1 M-1,1 L1,-1'/>
+	<rect id='gpPt3' stroke-width='0.267' stroke='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<rect id='gpPt4' stroke-width='0.267' stroke='currentColor' fill='currentColor' x='-1' y='-1' width='2' height='2'/>
+	<circle id='gpPt5' stroke-width='0.267' stroke='currentColor' cx='0' cy='0' r='1'/>
+	<use xlink:href='#gpPt5' id='gpPt6' fill='currentColor' stroke='none'/>
+	<path id='gpPt7' stroke-width='0.267' stroke='currentColor' d='M0,-1.33 L-1.33,0.67 L1.33,0.67 z'/>
+	<use xlink:href='#gpPt7' id='gpPt8' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt7' id='gpPt9' stroke='currentColor' transform='rotate(180)'/>
+	<use xlink:href='#gpPt9' id='gpPt10' fill='currentColor' stroke='none'/>
+	<use xlink:href='#gpPt3' id='gpPt11' stroke='currentColor' transform='rotate(45)'/>
+	<use xlink:href='#gpPt11' id='gpPt12' fill='currentColor' stroke='none'/>
+	<path id='gpPt13' stroke-width='0.267' stroke='currentColor' d='M0,1.330 L1.265,0.411 L0.782,-1.067 L-0.782,-1.076 L-1.265,0.411 z'/>
+	<use xlink:href='#gpPt13' id='gpPt14' fill='currentColor' stroke='none'/>
+	<filter id='textbox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='#FFFFFF' flood-opacity='1' result='bgnd'/>
+	  <feComposite in='SourceGraphic' in2='bgnd' operator='atop'/>
+	</filter>
+	<filter id='greybox' filterUnits='objectBoundingBox' x='0' y='0' height='1' width='1'>
+	  <feFlood flood-color='lightgrey' flood-opacity='1' result='grey'/>
+	  <feComposite in='SourceGraphic' in2='grey' operator='atop'/>
+	</filter>
+</defs>
+<g fill="none" color="#FFFFFF" stroke="rgb( 68,  68,  68)" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="gray" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(224, 224, 224)' stroke-dasharray='2,4' class="gridline"  d='M84.00,425.00 L1078.99,425.00  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M84.00,425.00 L79.50,425.00  '/>	<g transform="translate(72.50,428.25)" stroke="none" fill="rgb(68,68,68)" font-family="DejaVu Sans" font-size="10.00"  text-anchor="end">
+		<text> 0</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="gray" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(224, 224, 224)' stroke-dasharray='2,4' class="gridline"  d='M84.00,373.75 L1078.99,373.75  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M84.00,373.75 L79.50,373.75  '/>	<g transform="translate(72.50,377.00)" stroke="none" fill="rgb(68,68,68)" font-family="DejaVu Sans" font-size="10.00"  text-anchor="end">
+		<text> 50</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="gray" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(224, 224, 224)' stroke-dasharray='2,4' class="gridline"  d='M84.00,322.51 L1078.99,322.51  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M84.00,322.51 L79.50,322.51  '/>	<g transform="translate(72.50,325.76)" stroke="none" fill="rgb(68,68,68)" font-family="DejaVu Sans" font-size="10.00"  text-anchor="end">
+		<text> 100</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="gray" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(224, 224, 224)' stroke-dasharray='2,4' class="gridline"  d='M84.00,271.26 L1078.99,271.26  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M84.00,271.26 L79.50,271.26  '/>	<g transform="translate(72.50,274.51)" stroke="none" fill="rgb(68,68,68)" font-family="DejaVu Sans" font-size="10.00"  text-anchor="end">
+		<text> 150</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="gray" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(224, 224, 224)' stroke-dasharray='2,4' class="gridline"  d='M84.00,220.02 L1078.99,220.02  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M84.00,220.02 L79.50,220.02  '/>	<g transform="translate(72.50,223.27)" stroke="none" fill="rgb(68,68,68)" font-family="DejaVu Sans" font-size="10.00"  text-anchor="end">
+		<text> 200</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="gray" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(224, 224, 224)' stroke-dasharray='2,4' class="gridline"  d='M84.00,168.77 L1078.99,168.77  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M84.00,168.77 L79.50,168.77  '/>	<g transform="translate(72.50,172.02)" stroke="none" fill="rgb(68,68,68)" font-family="DejaVu Sans" font-size="10.00"  text-anchor="end">
+		<text> 250</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="gray" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb(224, 224, 224)' stroke-dasharray='2,4' class="gridline"  d='M84.00,117.52 L1078.99,117.52  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M84.00,117.52 L79.50,117.52  '/>	<g transform="translate(72.50,120.77)" stroke="none" fill="rgb(68,68,68)" font-family="DejaVu Sans" font-size="10.00"  text-anchor="end">
+		<text> 300</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M198.81,425.00  '/>	<g transform="translate(198.81,443.25)" stroke="none" fill="rgb(68,68,68)" font-family="DejaVu Sans" font-size="10.00"  text-anchor="middle">
+		<text>new order</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M390.15,425.00  '/>	<g transform="translate(390.15,443.25)" stroke="none" fill="rgb(68,68,68)" font-family="DejaVu Sans" font-size="10.00"  text-anchor="middle">
+		<text>payment</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M581.50,425.00  '/>	<g transform="translate(581.50,443.25)" stroke="none" fill="rgb(68,68,68)" font-family="DejaVu Sans" font-size="10.00"  text-anchor="middle">
+		<text>delivery</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M772.84,425.00  '/>	<g transform="translate(772.84,443.25)" stroke="none" fill="rgb(68,68,68)" font-family="DejaVu Sans" font-size="10.00"  text-anchor="middle">
+		<text>stock level</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M964.18,425.00  '/>	<g transform="translate(964.18,443.25)" stroke="none" fill="rgb(68,68,68)" font-family="DejaVu Sans" font-size="10.00"  text-anchor="middle">
+		<text>order status</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M84.00,82.51 L84.00,425.00 L1078.99,425.00 M1078.99,82.51 M84.00,82.51  '/></g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+	<g id="gnuplot_plot_1"  fill="none"><title>gnuplot_plot_1</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(542.50,70.66)" stroke="none" fill="black" font-family="DejaVu Sans" font-size="10.00"  text-anchor="end">
+		<text>PostgreSQL 19.0 p95</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb( 49, 100, 141)' points = '549.50,71.16 574.50,71.16 574.50,63.66 549.50,63.66 '/>
+		<polygon fill = 'rgb( 49, 100, 141)' points = '126.10,425.00 198.82,425.00 198.82,322.81 126.10,322.81 '/>
+		<polygon fill = 'rgb( 49, 100, 141)' points = '317.44,425.00 390.16,425.00 390.16,382.49 317.44,382.49 '/>
+		<polygon fill = 'rgb( 49, 100, 141)' points = '508.78,425.00 581.51,425.00 581.51,337.10 508.78,337.10 '/>
+		<polygon fill = 'rgb( 49, 100, 141)' points = '700.13,425.00 772.85,425.00 772.85,418.15 700.13,418.15 '/>
+		<polygon fill = 'rgb( 49, 100, 141)' points = '891.47,425.00 964.19,425.00 964.19,402.97 891.47,402.97 '/>
+	</g>
+</g>
+	</g>
+	<g id="gnuplot_plot_2"  fill="none"><title>gnuplot_plot_2</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(714.50,70.66)" stroke="none" fill="black" font-family="DejaVu Sans" font-size="10.00"  text-anchor="end">
+		<text>PostgreSQL 19.0 p99</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g stroke='none' shape-rendering='crispEdges'>
+		<polygon fill = 'rgb(143, 177, 204)' points = '721.50,71.16 746.50,71.16 746.50,63.66 721.50,63.66 '/>
+		<polygon fill = 'rgb(143, 177, 204)' points = '198.81,425.00 271.53,425.00 271.53,187.83 198.81,187.83 '/>
+		<polygon fill = 'rgb(143, 177, 204)' points = '390.15,425.00 462.87,425.00 462.87,249.23 390.15,249.23 '/>
+		<polygon fill = 'rgb(143, 177, 204)' points = '581.50,425.00 654.22,425.00 654.22,203.04 581.50,203.04 '/>
+		<polygon fill = 'rgb(143, 177, 204)' points = '772.84,425.00 845.56,425.00 845.56,410.87 772.84,410.87 '/>
+		<polygon fill = 'rgb(143, 177, 204)' points = '964.18,425.00 1036.90,425.00 1036.90,347.07 964.18,347.07 '/>
+	</g>
+</g>
+	</g>
+	<g id="gnuplot_plot_3"  fill="none"><title>gnuplot_plot_3</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 51,  51,  51)'  d='M162.45,325.87 L162.45,312.14 M353.80,382.60 L353.80,373.19 M545.14,337.47 L545.14,332.72 M736.48,418.20 L736.48,418.01
+		M927.83,403.94 L927.83,401.30  '/></g>
+	</g>
+	<g id="gnuplot_plot_4"  fill="none"><title>gnuplot_plot_4</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 51,  51,  51)'  d='M235.16,193.52 L235.16,127.18 M426.51,266.01 L426.51,247.98 M617.85,207.57 L617.85,183.16 M809.19,411.16 L809.19,408.96
+		M1000.54,354.18 L1000.54,330.39  '/></g>
+	</g>
+	<g id="gnuplot_plot_5"  fill="none"><title>gnuplot_plot_5</title>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<use xlink:href='#gpPt4' transform='translate(198.81,425.00) scale(0.00)' color='rgb(240, 228,  66)'/>
+	<use xlink:href='#gpPt4' transform='translate(390.15,425.00) scale(0.00)' color='rgb(240, 228,  66)'/>
+	<use xlink:href='#gpPt4' transform='translate(581.50,425.00) scale(0.00)' color='rgb(240, 228,  66)'/>
+	<use xlink:href='#gpPt4' transform='translate(772.84,425.00) scale(0.00)' color='rgb(240, 228,  66)'/>
+	<use xlink:href='#gpPt4' transform='translate(964.18,425.00) scale(0.00)' color='rgb(240, 228,  66)'/>
+</g>
+	</g>
+<g fill="none" color="#FFFFFF" stroke="rgb(240, 228,  66)" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="2.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="black" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<path stroke='rgb( 68,  68,  68)'  d='M84.00,82.51 L84.00,425.00 L1078.99,425.00 M1078.99,82.51 M84.00,82.51  '/>	<g transform="translate(27.50,253.76) rotate(270.00)" stroke="none" fill="black" font-family="DejaVu Sans" font-size="10.00"  text-anchor="middle">
+		<text>response time, ms</text>
+	</g>
+	<g transform="translate(42.50,253.76) rotate(270.00)" stroke="none" fill="black" font-family="DejaVu Sans" font-size="10.00"  text-anchor="middle">
+		<text>(median of runs, min to max bars)</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(1093.39,493.60)" stroke="none" fill="rgb(102,102,102)" font-family="DejaVu Sans" font-size="8.00"  text-anchor="end">
+		<text>PostgreSQL 19.0, HammerDB 6.1.1 (dda274f)</text>
+	</g>
+	<g transform="translate(6.60,493.60)" stroke="none" fill="rgb(102,102,102)" font-family="DejaVu Sans" font-size="8.00"  text-anchor="start">
+		<text>Hetzner dedicated, ASUS W680/MB DC board, Intel Core i9-13900 24c, 126 GB, 2x NVMe</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+	<g transform="translate(581.49,20.41)" stroke="none" fill="black" font-family="DejaVu Sans" font-size="12.00"  text-anchor="middle">
+		<text>TPC-C, 2000 warehouses, 128 VUs: p95 and p99 response time by transaction over the whole run</text>
+	</g>
+	<g transform="translate(581.49,38.41)" stroke="none" fill="black" font-family="DejaVu Sans" font-size="12.00"  text-anchor="middle">
+		<text>(HammerDB's time profile, which keeps no times of day, so none over time)</text>
+	</g>
+</g>
+<g fill="none" color="black" stroke="currentColor" stroke-width="1.00" stroke-linecap="butt" stroke-linejoin="miter">
+</g>
+</g>
+</svg>
+

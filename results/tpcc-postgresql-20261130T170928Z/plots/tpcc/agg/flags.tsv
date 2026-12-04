@@ -1,0 +1,5 @@
+# case system what value detail; spreads wider than 10% of the median, error rates above 0.1%
+500 warehouses, 64 VUs	postgresql	new order p99 (time profile) spread	12.3%	median 11.723, min 11.102, max 12.545 over 3 runs
+500 warehouses, 128 VUs	postgresql	new order p99 (time profile) spread	14.5%	median 25.639, min 24.274, max 27.983 over 3 runs
+2000 warehouses, 128 VUs	postgresql	new order p95 (time profile) spread	13.4%	median 99.7, min 96.718, max 110.113 over 3 runs
+2000 warehouses, 128 VUs	postgresql	new order p99 (time profile) spread	28.0%	median 231.39, min 225.846, max 290.575 over 3 runs

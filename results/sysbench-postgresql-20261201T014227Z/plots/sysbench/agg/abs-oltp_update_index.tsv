@@ -1,0 +1,5 @@
+# index threads, then median min max QPS of each of postgresql
+0	1	6770.3	6765.9	6941.8
+1	16	63807.1	63094.4	63931.2
+2	64	81550.3	80524.1	81564.8
+3	256	72237.9	69971.4	73435.9

@@ -1,0 +1,4 @@
+# case system runs exit_codes nopm_median nopm_min nopm_max nopm_spread_pct nopm_sampled_median neword_p95_ms_median min max neword_p99_ms_median min max vu_errors calls error_rate_pct consistency; NOPM is HammerDB's result line, nopm_sampled that of nopm.log over the same window; latencies are HammerDB's time profile at the end of each run; hammerdbcli exits 1 after good runs, so exit codes are only recorded; host Hetzner dedicated, ASUS W680/MB DC board, Intel Core i9-13900 24c, 126 GB, 2x NVMe; versions PostgreSQL 19.0, HammerDB 6.1.1 (dda274f)
+w500-v64	postgresql	3	1,1,1	443804	437690	455114	3.93	443619	7.535	7.346	7.713	11.723	11.102	12.545	0	70996290	0.0000	ok,ok,ok
+w500-v128	postgresql	3	1,1,1	427445	427203	428489	0.30	427267	15.033	14.908	15.228	25.639	24.274	27.983	0	68293151	0.0000	ok,ok,ok
+w2000-v128	postgresql	3	1,1,1	152474	152227	154433	1.45	152289	99.7	96.718	110.113	231.39	225.846	290.575	0	26973812	0.0000	ok,ok,ok

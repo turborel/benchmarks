@@ -1,0 +1,31 @@
+# The PostgreSQL baseline of runs/sysbench.toml, measured once for this version and
+# configuration. A plan with Turborel names this run under [reuse].
+id = "sysbench-postgresql"
+benchmark = "sysbench"
+base = "postgresql"
+
+[host]
+# The configs are sized for 8 server cores. Empty CPU sets are found on the
+# machine, the server on its isolated cores, else half of them, and the
+# clients on the rest; give lists such as "0-7" and "8-15" to choose. disk is
+# the mount of the data disk, which holds the data and snapshots
+# (bench-work there). A label = "..." here would replace the detected host
+# label. model = "..." names what the machine cannot tell, such as the
+# product line a provider sells a dedicated server under.
+server_cpus = ""
+client_cpus = ""
+disk = "/data"
+
+[systems]
+postgresql = "19.0"
+
+[params]
+tables = 8
+rows = 10000000
+threads = [1, 16, 64, 256]
+seconds = 90
+warmup = 60
+runs = 3
+workloads = ["oltp_point_select", "oltp_read_only", "oltp_read_write", "oltp_write_only",
+             "oltp_insert", "oltp_update_index", "oltp_update_non_index", "oltp_delete"]
+

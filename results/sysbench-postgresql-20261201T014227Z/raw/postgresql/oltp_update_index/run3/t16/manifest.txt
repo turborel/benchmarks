@@ -1,0 +1,34 @@
+system:      postgresql
+version:     19.0
+benchmark:   sysbench
+conf_file:   systems/postgresql/conf/sysbench.conf
+data_dir:    work/data/postgresql-19.0-sb8x10000000
+server_cpus: 0,2,4,6,8,10,12,14
+client_cpus: 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+kernel:      6.8.0-136-generic
+cmdline:     ro transparent_hugepage=never intel_idle.max_cstate=1 processor.max_cstate=1 isolcpus=0-15 nohz_full=0-15 rcu_nocbs=0-15 nosmt mitigations=auto
+cpu:         13th Gen Intel(R) Core(TM) i9-13900
+governor:    performance
+mem_gb:      125
+hugepages:   16827 reserved, 7639 in use
+fs:          xfs rw,noatime,nodiratime,attr2,inode64,logbufs=8,logbsize=32k,noquota
+disk:        nvme1n1 Micron_7450_MTFDKCC1T9TFR
+prewarm:     read 20145 MiB of relation files, by the run's choice for sb8x10000000
+setting checkpoint_timeout: 45s
+setting fsync: on
+setting full_page_writes: on
+setting huge_pages: on
+setting huge_pages_status: on
+setting max_parallel_workers_per_gather: 0
+setting max_wal_size: 65536MB
+setting shared_buffers: 41943048kB
+setting synchronous_commit: on
+setting wal_sync_method: fdatasync
+setting work_mem: 4096kB
+command:     benchmarks/sysbench/sb.sh oltp_update_index run --tables=8 --table-size=10000000 --threads=16 --time=90
+started_utc: 2026-12-01T04:51:14Z
+epoch_start: 1796100674.053090191
+epoch_end:   1796100764.108298820
+exit_code:   0
+checkpoints: 2 wal 0
+checkpoint_planned: yes

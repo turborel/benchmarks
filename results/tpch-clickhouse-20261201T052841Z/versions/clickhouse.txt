@@ -1,0 +1,4 @@
+version: 26.10.12.13
+package: not a package, clickhouse
+client: ClickHouse client version 26.10.12.13 (official build).
+label: ClickHouse 26.10.12.13

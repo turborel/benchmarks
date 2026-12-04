@@ -1,0 +1,4 @@
+# case system what value detail; spreads wider than 10% of the median, error rates above 0.1%
+q12	postgresql	seconds spread	30.9%	median 4.58, min 3.21, max 4.625 over 3 runs
+q15	postgresql	seconds spread	13.1%	median 19.184, min 17.907, max 20.423 over 3 runs
+q19	postgresql	seconds spread	19.6%	median 0.23, min 0.219, max 0.264 over 3 runs

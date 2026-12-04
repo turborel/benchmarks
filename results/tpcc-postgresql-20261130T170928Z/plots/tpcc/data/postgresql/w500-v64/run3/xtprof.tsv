@@ -1,0 +1,6 @@
+# transaction calls p50_ms p95_ms p99_ms (HammerDB time profile, end of run, all virtual users)
+neword	10132408	3.751	7.713	11.723
+payment	10118411	3.241	7.505	10.799
+delivery	1010995	5.143	9.804	14.040
+slev	1013597	1.513	4.302	7.023
+ostat	1013585	0.576	2.469	4.669

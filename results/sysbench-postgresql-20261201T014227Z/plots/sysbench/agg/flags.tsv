@@ -1,0 +1,24 @@
+# case system what value detail; spreads wider than 10% of the median, error rates above 0.1%
+oltp_read_only at 64 threads	postgresql	p95 latency (median of the per-second p95s) spread	12.0%	median 4.41, min 3.96, max 4.49 over 3 runs
+oltp_read_only at 64 threads	postgresql	p99 latency (median of the per-second p99s) spread	11.8%	median 4.57, min 4.03, max 4.57 over 3 runs
+oltp_read_write at 1 threads	postgresql	p99 latency (median of the per-second p99s) spread	31.0%	median 2.94, min 2.39, max 3.3 over 3 runs
+oltp_read_write at 16 threads	postgresql	p95 latency (median of the per-second p95s) spread	10.5%	median 2.39, min 2.18, max 2.43 over 3 runs
+oltp_read_write at 16 threads	postgresql	p99 latency (median of the per-second p99s) spread	22.5%	median 5.47, min 5.09, max 6.32 over 3 runs
+oltp_read_write at 64 threads	postgresql	p99 latency (median of the per-second p99s) spread	13.7%	median 21.305, min 18.78, max 21.695 over 3 runs
+oltp_write_only at 1 threads	postgresql	p99 latency (median of the per-second p99s) spread	19.4%	median 1.03, min 0.89, max 1.09 over 3 runs
+oltp_write_only at 64 threads	postgresql	p99 latency (median of the per-second p99s) spread	22.7%	median 9.22, min 8.66, max 10.75 over 3 runs
+oltp_update_index at 1 threads	postgresql	p99 latency (median of the per-second p99s) spread	14.3%	median 0.21, min 0.2, max 0.23 over 3 runs
+oltp_update_index at 16 threads	postgresql	p99 latency (median of the per-second p99s) spread	32.3%	median 1.47, min 1.32, max 1.795 over 3 runs
+oltp_update_index at 64 threads	postgresql	p99 latency (median of the per-second p99s) spread	13.6%	median 4.655, min 4.1, max 4.735 over 3 runs
+oltp_update_non_index at 1 threads	postgresql	p99 latency (median of the per-second p99s) spread	10.5%	median 0.19, min 0.19, max 0.21 over 3 runs
+oltp_update_non_index at 64 threads	postgresql	p99 latency (median of the per-second p99s) spread	27.2%	median 2.3, min 2.11, max 2.735 over 3 runs
+oltp_delete at 1 threads	postgresql	p99 latency (median of the per-second p99s) spread	11.1%	median 0.18, min 0.17, max 0.19 over 3 runs
+oltp_delete at 16 threads	postgresql	QPS spread	59.9%	median 74334.4, min 37674.8, max 82170.9 over 3 runs
+oltp_delete at 16 threads	postgresql	p95 latency (median of the per-second p95s) spread	200.0%	median 0.25, min 0.19, max 0.69 over 3 runs
+oltp_delete at 16 threads	postgresql	p99 latency (median of the per-second p99s) spread	131.8%	median 1.1, min 0.83, max 2.28 over 3 runs
+oltp_delete at 64 threads	postgresql	QPS spread	53.7%	median 130107, min 77800.8, max 147667 over 3 runs
+oltp_delete at 64 threads	postgresql	p95 latency (median of the per-second p95s) spread	101.5%	median 0.97, min 0.82, max 1.805 over 3 runs
+oltp_delete at 64 threads	postgresql	p99 latency (median of the per-second p99s) spread	167.8%	median 2.455, min 2.26, max 6.38 over 3 runs
+oltp_delete at 256 threads	postgresql	QPS spread	76.7%	median 128520, min 40476.9, max 139037 over 3 runs
+oltp_delete at 256 threads	postgresql	p95 latency (median of the per-second p95s) spread	242.0%	median 4.33, min 4.25, max 14.73 over 3 runs
+oltp_delete at 256 threads	postgresql	p99 latency (median of the per-second p99s) spread	192.0%	median 6.85, min 6.67, max 19.825 over 3 runs

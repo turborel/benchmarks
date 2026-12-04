@@ -1,0 +1,882 @@
+HammerDB CLI v6.1.1
+Copyright © HammerDB Ltd hosted by tpc.org 2019-2026
+Type "help" for a list of commands
+Initialized new Jobs on-disk database /data/turborel-bench/suite/results/tpcc-postgresql-20261130T170928Z/raw/postgresql/w500-v128/run2/hammer.DB
+Database set to PostgreSQL
+Changed connection:pg_host from localhost to 127.0.0.1 for PostgreSQL
+Changed connection:pg_port from 5432 to 15432 for PostgreSQL
+Benchmark set to TPC-C for PostgreSQL
+Changed tpcc:pg_count_ware from 1 to 500 for PostgreSQL
+Changed tpcc:pg_storedprocs from false to true for PostgreSQL
+Value timed for tpcc:pg_driver is the same as existing value timed, no change made
+Changed tpcc:pg_rampup from 2 to 3 for PostgreSQL
+Changed tpcc:pg_duration from 5 to 20 for PostgreSQL
+Value false for tpcc:pg_allwarehouse is the same as existing value false, no change made
+Changed tpcc:pg_timeprofile from false to true for PostgreSQL
+Value 2147483647 for tpcc:pg_total_iterations is the same as existing value 2147483647, no change made
+Script loaded, Type "print script" to view
+Transaction Counter refresh rate set to 10
+Transaction Counter log to temp set to 1
+Transaction Counter unique log name set to 0
+Transaction Counter timestamps set to 1
+Transaction Counter logging activated to /data/turborel-bench/suite/results/tpcc-postgresql-20261130T170928Z/raw/postgresql/w500-v128/run2/hdbtcount.log
+Transaction Counter Started
+Vuser 1 created MONITOR - WAIT IDLE
+Vuser 2 created - WAIT IDLE
+Vuser 3 created - WAIT IDLE
+Vuser 4 created - WAIT IDLE
+Vuser 5 created - WAIT IDLE
+Vuser 6 created - WAIT IDLE
+Vuser 7 created - WAIT IDLE
+Vuser 8 created - WAIT IDLE
+Vuser 9 created - WAIT IDLE
+Vuser 10 created - WAIT IDLE
+Vuser 11 created - WAIT IDLE
+Vuser 12 created - WAIT IDLE
+Vuser 13 created - WAIT IDLE
+Vuser 14 created - WAIT IDLE
+Vuser 15 created - WAIT IDLE
+Vuser 16 created - WAIT IDLE
+Vuser 17 created - WAIT IDLE
+Vuser 18 created - WAIT IDLE
+Vuser 19 created - WAIT IDLE
+Vuser 20 created - WAIT IDLE
+Vuser 21 created - WAIT IDLE
+Vuser 22 created - WAIT IDLE
+Vuser 23 created - WAIT IDLE
+Vuser 24 created - WAIT IDLE
+Vuser 25 created - WAIT IDLE
+Vuser 26 created - WAIT IDLE
+Vuser 27 created - WAIT IDLE
+Vuser 28 created - WAIT IDLE
+Vuser 29 created - WAIT IDLE
+Vuser 30 created - WAIT IDLE
+Vuser 31 created - WAIT IDLE
+Vuser 32 created - WAIT IDLE
+Vuser 33 created - WAIT IDLE
+Vuser 34 created - WAIT IDLE
+Vuser 35 created - WAIT IDLE
+Vuser 36 created - WAIT IDLE
+Vuser 37 created - WAIT IDLE
+Vuser 38 created - WAIT IDLE
+Vuser 39 created - WAIT IDLE
+Vuser 40 created - WAIT IDLE
+Vuser 41 created - WAIT IDLE
+Vuser 42 created - WAIT IDLE
+Vuser 43 created - WAIT IDLE
+Vuser 44 created - WAIT IDLE
+Vuser 45 created - WAIT IDLE
+Vuser 46 created - WAIT IDLE
+Vuser 47 created - WAIT IDLE
+Vuser 48 created - WAIT IDLE
+Vuser 49 created - WAIT IDLE
+Vuser 50 created - WAIT IDLE
+Vuser 51 created - WAIT IDLE
+Vuser 52 created - WAIT IDLE
+Vuser 53 created - WAIT IDLE
+Vuser 54 created - WAIT IDLE
+Vuser 55 created - WAIT IDLE
+Vuser 56 created - WAIT IDLE
+Vuser 57 created - WAIT IDLE
+Vuser 58 created - WAIT IDLE
+Vuser 59 created - WAIT IDLE
+Vuser 60 created - WAIT IDLE
+Vuser 61 created - WAIT IDLE
+Vuser 62 created - WAIT IDLE
+Vuser 63 created - WAIT IDLE
+Vuser 64 created - WAIT IDLE
+Vuser 65 created - WAIT IDLE
+Vuser 66 created - WAIT IDLE
+Vuser 67 created - WAIT IDLE
+Vuser 68 created - WAIT IDLE
+Vuser 69 created - WAIT IDLE
+Vuser 70 created - WAIT IDLE
+Vuser 71 created - WAIT IDLE
+Vuser 72 created - WAIT IDLE
+Vuser 73 created - WAIT IDLE
+Vuser 74 created - WAIT IDLE
+Vuser 75 created - WAIT IDLE
+Vuser 76 created - WAIT IDLE
+Vuser 77 created - WAIT IDLE
+Vuser 78 created - WAIT IDLE
+Vuser 79 created - WAIT IDLE
+Vuser 80 created - WAIT IDLE
+Vuser 81 created - WAIT IDLE
+Vuser 82 created - WAIT IDLE
+Vuser 83 created - WAIT IDLE
+Vuser 84 created - WAIT IDLE
+Vuser 85 created - WAIT IDLE
+Vuser 86 created - WAIT IDLE
+Vuser 87 created - WAIT IDLE
+Vuser 88 created - WAIT IDLE
+Vuser 89 created - WAIT IDLE
+Vuser 90 created - WAIT IDLE
+Vuser 91 created - WAIT IDLE
+Vuser 92 created - WAIT IDLE
+Vuser 93 created - WAIT IDLE
+Vuser 94 created - WAIT IDLE
+Vuser 95 created - WAIT IDLE
+Vuser 96 created - WAIT IDLE
+Vuser 97 created - WAIT IDLE
+Vuser 98 created - WAIT IDLE
+Vuser 99 created - WAIT IDLE
+Vuser 100 created - WAIT IDLE
+Vuser 101 created - WAIT IDLE
+Vuser 102 created - WAIT IDLE
+Vuser 103 created - WAIT IDLE
+Vuser 104 created - WAIT IDLE
+Vuser 105 created - WAIT IDLE
+Vuser 106 created - WAIT IDLE
+Vuser 107 created - WAIT IDLE
+Vuser 108 created - WAIT IDLE
+Vuser 109 created - WAIT IDLE
+Vuser 110 created - WAIT IDLE
+Vuser 111 created - WAIT IDLE
+Vuser 112 created - WAIT IDLE
+Vuser 113 created - WAIT IDLE
+Vuser 114 created - WAIT IDLE
+Vuser 115 created - WAIT IDLE
+Vuser 116 created - WAIT IDLE
+Vuser 117 created - WAIT IDLE
+Vuser 118 created - WAIT IDLE
+Vuser 119 created - WAIT IDLE
+Vuser 120 created - WAIT IDLE
+Vuser 121 created - WAIT IDLE
+Vuser 122 created - WAIT IDLE
+Vuser 123 created - WAIT IDLE
+Vuser 124 created - WAIT IDLE
+Vuser 125 created - WAIT IDLE
+Vuser 126 created - WAIT IDLE
+Vuser 127 created - WAIT IDLE
+Vuser 128 created - WAIT IDLE
+Vuser 129 created - WAIT IDLE
+Logging activated to /data/turborel-bench/suite/results/tpcc-postgresql-20261130T170928Z/raw/postgresql/w500-v128/run2/hammerdb.log
+129 Virtual Users Created with Monitor VU
+0 PostgreSQL tpm
+Vuser 1:RUNNING
+Vuser 1:Initializing xtprof time profiler
+Vuser 1:DBVersion:19.0 (Ubuntu 19.0-1.pgdg24.04+1)
+Vuser 1:Beginning rampup time of 3 minutes
+Vuser 2:RUNNING
+Vuser 2:Initializing xtprof time profiler
+Vuser 2:Processing 2147483647 transactions with output suppressed...
+Vuser 3:RUNNING
+Vuser 3:Initializing xtprof time profiler
+Vuser 3:Processing 2147483647 transactions with output suppressed...
+Vuser 4:RUNNING
+Vuser 4:Initializing xtprof time profiler
+Vuser 4:Processing 2147483647 transactions with output suppressed...
+Vuser 5:RUNNING
+Vuser 5:Initializing xtprof time profiler
+Vuser 5:Processing 2147483647 transactions with output suppressed...
+Vuser 6:RUNNING
+Vuser 6:Initializing xtprof time profiler
+Vuser 6:Processing 2147483647 transactions with output suppressed...
+Vuser 7:RUNNING
+Vuser 7:Initializing xtprof time profiler
+Vuser 7:Processing 2147483647 transactions with output suppressed...
+Vuser 8:RUNNING
+Vuser 8:Initializing xtprof time profiler
+Vuser 8:Processing 2147483647 transactions with output suppressed...
+Vuser 9:RUNNING
+Vuser 9:Initializing xtprof time profiler
+Vuser 9:Processing 2147483647 transactions with output suppressed...
+Vuser 10:RUNNING
+Vuser 10:Initializing xtprof time profiler
+Vuser 10:Processing 2147483647 transactions with output suppressed...
+Vuser 11:RUNNING
+Vuser 11:Initializing xtprof time profiler
+Vuser 11:Processing 2147483647 transactions with output suppressed...
+Vuser 12:RUNNING
+Vuser 12:Initializing xtprof time profiler
+Vuser 12:Processing 2147483647 transactions with output suppressed...
+Vuser 13:RUNNING
+Vuser 13:Initializing xtprof time profiler
+Vuser 13:Processing 2147483647 transactions with output suppressed...
+Vuser 14:RUNNING
+Vuser 14:Initializing xtprof time profiler
+Vuser 14:Processing 2147483647 transactions with output suppressed...
+Vuser 15:RUNNING
+Vuser 15:Initializing xtprof time profiler
+Vuser 15:Processing 2147483647 transactions with output suppressed...
+Vuser 16:RUNNING
+Vuser 16:Initializing xtprof time profiler
+Vuser 16:Processing 2147483647 transactions with output suppressed...
+Vuser 17:RUNNING
+Vuser 17:Initializing xtprof time profiler
+Vuser 17:Processing 2147483647 transactions with output suppressed...
+Vuser 18:RUNNING
+Vuser 18:Initializing xtprof time profiler
+Vuser 18:Processing 2147483647 transactions with output suppressed...
+Vuser 19:RUNNING
+Vuser 19:Initializing xtprof time profiler
+Vuser 19:Processing 2147483647 transactions with output suppressed...
+647346 PostgreSQL tpm
+Vuser 20:RUNNING
+Vuser 20:Initializing xtprof time profiler
+Vuser 20:Processing 2147483647 transactions with output suppressed...
+Vuser 21:RUNNING
+Vuser 21:Initializing xtprof time profiler
+Vuser 21:Processing 2147483647 transactions with output suppressed...
+Vuser 22:RUNNING
+Vuser 22:Initializing xtprof time profiler
+Vuser 22:Processing 2147483647 transactions with output suppressed...
+Vuser 23:RUNNING
+Vuser 23:Initializing xtprof time profiler
+Vuser 23:Processing 2147483647 transactions with output suppressed...
+Vuser 24:RUNNING
+Vuser 24:Initializing xtprof time profiler
+Vuser 24:Processing 2147483647 transactions with output suppressed...
+Vuser 25:RUNNING
+Vuser 25:Initializing xtprof time profiler
+Vuser 25:Processing 2147483647 transactions with output suppressed...
+Vuser 26:RUNNING
+Vuser 26:Initializing xtprof time profiler
+Vuser 26:Processing 2147483647 transactions with output suppressed...
+Vuser 27:RUNNING
+Vuser 27:Initializing xtprof time profiler
+Vuser 27:Processing 2147483647 transactions with output suppressed...
+Vuser 28:RUNNING
+Vuser 28:Initializing xtprof time profiler
+Vuser 28:Processing 2147483647 transactions with output suppressed...
+Vuser 29:RUNNING
+Vuser 29:Initializing xtprof time profiler
+Vuser 29:Processing 2147483647 transactions with output suppressed...
+Vuser 30:RUNNING
+Vuser 30:Initializing xtprof time profiler
+Vuser 30:Processing 2147483647 transactions with output suppressed...
+Vuser 31:RUNNING
+Vuser 31:Initializing xtprof time profiler
+Vuser 31:Processing 2147483647 transactions with output suppressed...
+Vuser 32:RUNNING
+Vuser 32:Initializing xtprof time profiler
+Vuser 32:Processing 2147483647 transactions with output suppressed...
+Vuser 33:RUNNING
+Vuser 33:Initializing xtprof time profiler
+Vuser 33:Processing 2147483647 transactions with output suppressed...
+Vuser 34:RUNNING
+Vuser 34:Initializing xtprof time profiler
+Vuser 34:Processing 2147483647 transactions with output suppressed...
+Vuser 35:RUNNING
+Vuser 35:Initializing xtprof time profiler
+Vuser 35:Processing 2147483647 transactions with output suppressed...
+Vuser 36:RUNNING
+Vuser 36:Initializing xtprof time profiler
+Vuser 36:Processing 2147483647 transactions with output suppressed...
+Vuser 37:RUNNING
+Vuser 37:Initializing xtprof time profiler
+Vuser 37:Processing 2147483647 transactions with output suppressed...
+Vuser 38:RUNNING
+Vuser 38:Initializing xtprof time profiler
+Vuser 38:Processing 2147483647 transactions with output suppressed...
+Vuser 39:RUNNING
+Vuser 39:Initializing xtprof time profiler
+Vuser 39:Processing 2147483647 transactions with output suppressed...
+934602 PostgreSQL tpm
+Vuser 40:RUNNING
+Vuser 40:Initializing xtprof time profiler
+Vuser 40:Processing 2147483647 transactions with output suppressed...
+Vuser 41:RUNNING
+Vuser 41:Initializing xtprof time profiler
+Vuser 41:Processing 2147483647 transactions with output suppressed...
+Vuser 42:RUNNING
+Vuser 42:Initializing xtprof time profiler
+Vuser 42:Processing 2147483647 transactions with output suppressed...
+Vuser 43:RUNNING
+Vuser 43:Initializing xtprof time profiler
+Vuser 43:Processing 2147483647 transactions with output suppressed...
+Vuser 44:RUNNING
+Vuser 44:Initializing xtprof time profiler
+Vuser 44:Processing 2147483647 transactions with output suppressed...
+Vuser 45:RUNNING
+Vuser 45:Initializing xtprof time profiler
+Vuser 45:Processing 2147483647 transactions with output suppressed...
+Vuser 46:RUNNING
+Vuser 46:Initializing xtprof time profiler
+Vuser 46:Processing 2147483647 transactions with output suppressed...
+Vuser 47:RUNNING
+Vuser 47:Initializing xtprof time profiler
+Vuser 47:Processing 2147483647 transactions with output suppressed...
+Vuser 48:RUNNING
+Vuser 48:Initializing xtprof time profiler
+Vuser 48:Processing 2147483647 transactions with output suppressed...
+Vuser 49:RUNNING
+Vuser 49:Initializing xtprof time profiler
+Vuser 49:Processing 2147483647 transactions with output suppressed...
+Vuser 50:RUNNING
+Vuser 50:Initializing xtprof time profiler
+Vuser 50:Processing 2147483647 transactions with output suppressed...
+Vuser 51:RUNNING
+Vuser 51:Initializing xtprof time profiler
+Vuser 51:Processing 2147483647 transactions with output suppressed...
+Vuser 52:RUNNING
+Vuser 52:Initializing xtprof time profiler
+Vuser 52:Processing 2147483647 transactions with output suppressed...
+Vuser 53:RUNNING
+Vuser 53:Initializing xtprof time profiler
+Vuser 53:Processing 2147483647 transactions with output suppressed...
+Vuser 54:RUNNING
+Vuser 54:Initializing xtprof time profiler
+Vuser 54:Processing 2147483647 transactions with output suppressed...
+Vuser 55:RUNNING
+Vuser 55:Initializing xtprof time profiler
+Vuser 55:Processing 2147483647 transactions with output suppressed...
+Vuser 56:RUNNING
+Vuser 56:Initializing xtprof time profiler
+Vuser 56:Processing 2147483647 transactions with output suppressed...
+Vuser 57:RUNNING
+Vuser 57:Initializing xtprof time profiler
+Vuser 57:Processing 2147483647 transactions with output suppressed...
+Vuser 58:RUNNING
+Vuser 58:Initializing xtprof time profiler
+Vuser 58:Processing 2147483647 transactions with output suppressed...
+Vuser 59:RUNNING
+Vuser 59:Initializing xtprof time profiler
+Vuser 59:Processing 2147483647 transactions with output suppressed...
+966690 PostgreSQL tpm
+Vuser 60:RUNNING
+Vuser 60:Initializing xtprof time profiler
+Vuser 60:Processing 2147483647 transactions with output suppressed...
+Vuser 61:RUNNING
+Vuser 61:Initializing xtprof time profiler
+Vuser 61:Processing 2147483647 transactions with output suppressed...
+Vuser 62:RUNNING
+Vuser 62:Initializing xtprof time profiler
+Vuser 62:Processing 2147483647 transactions with output suppressed...
+Vuser 63:RUNNING
+Vuser 63:Initializing xtprof time profiler
+Vuser 63:Processing 2147483647 transactions with output suppressed...
+Vuser 64:RUNNING
+Vuser 64:Initializing xtprof time profiler
+Vuser 64:Processing 2147483647 transactions with output suppressed...
+Vuser 65:RUNNING
+Vuser 65:Initializing xtprof time profiler
+Vuser 65:Processing 2147483647 transactions with output suppressed...
+Vuser 66:RUNNING
+Vuser 66:Initializing xtprof time profiler
+Vuser 66:Processing 2147483647 transactions with output suppressed...
+Vuser 67:RUNNING
+Vuser 67:Initializing xtprof time profiler
+Vuser 67:Processing 2147483647 transactions with output suppressed...
+Vuser 68:RUNNING
+Vuser 68:Initializing xtprof time profiler
+Vuser 68:Processing 2147483647 transactions with output suppressed...
+Vuser 69:RUNNING
+Vuser 69:Initializing xtprof time profiler
+Vuser 69:Processing 2147483647 transactions with output suppressed...
+Vuser 70:RUNNING
+Vuser 70:Initializing xtprof time profiler
+Vuser 70:Processing 2147483647 transactions with output suppressed...
+Vuser 71:RUNNING
+Vuser 71:Initializing xtprof time profiler
+Vuser 72:RUNNING
+Vuser 71:Processing 2147483647 transactions with output suppressed...
+Vuser 72:Initializing xtprof time profiler
+Vuser 72:Processing 2147483647 transactions with output suppressed...
+Vuser 73:RUNNING
+Vuser 73:Initializing xtprof time profiler
+Vuser 73:Processing 2147483647 transactions with output suppressed...
+Vuser 74:RUNNING
+Vuser 74:Initializing xtprof time profiler
+Vuser 74:Processing 2147483647 transactions with output suppressed...
+Vuser 75:RUNNING
+Vuser 75:Initializing xtprof time profiler
+Vuser 75:Processing 2147483647 transactions with output suppressed...
+Vuser 76:RUNNING
+Vuser 76:Initializing xtprof time profiler
+Vuser 76:Processing 2147483647 transactions with output suppressed...
+Vuser 77:RUNNING
+Vuser 77:Initializing xtprof time profiler
+Vuser 77:Processing 2147483647 transactions with output suppressed...
+Vuser 78:RUNNING
+Vuser 78:Initializing xtprof time profiler
+Vuser 78:Processing 2147483647 transactions with output suppressed...
+Vuser 79:RUNNING
+Vuser 79:Initializing xtprof time profiler
+Vuser 79:Processing 2147483647 transactions with output suppressed...
+889440 PostgreSQL tpm
+Vuser 80:RUNNING
+Vuser 80:Initializing xtprof time profiler
+Vuser 80:Processing 2147483647 transactions with output suppressed...
+Vuser 81:RUNNING
+Vuser 81:Initializing xtprof time profiler
+Vuser 81:Processing 2147483647 transactions with output suppressed...
+Vuser 82:RUNNING
+Vuser 82:Initializing xtprof time profiler
+Vuser 82:Processing 2147483647 transactions with output suppressed...
+Vuser 83:RUNNING
+Vuser 83:Initializing xtprof time profiler
+Vuser 83:Processing 2147483647 transactions with output suppressed...
+Vuser 84:RUNNING
+Vuser 84:Initializing xtprof time profiler
+Vuser 84:Processing 2147483647 transactions with output suppressed...
+Vuser 85:RUNNING
+Vuser 85:Initializing xtprof time profiler
+Vuser 85:Processing 2147483647 transactions with output suppressed...
+Vuser 86:RUNNING
+Vuser 86:Initializing xtprof time profiler
+Vuser 86:Processing 2147483647 transactions with output suppressed...
+Vuser 87:RUNNING
+Vuser 87:Initializing xtprof time profiler
+Vuser 87:Processing 2147483647 transactions with output suppressed...
+Vuser 88:RUNNING
+Vuser 88:Initializing xtprof time profiler
+Vuser 88:Processing 2147483647 transactions with output suppressed...
+Vuser 89:RUNNING
+Vuser 89:Initializing xtprof time profiler
+Vuser 89:Processing 2147483647 transactions with output suppressed...
+Vuser 90:RUNNING
+Vuser 90:Initializing xtprof time profiler
+Vuser 90:Processing 2147483647 transactions with output suppressed...
+Vuser 91:RUNNING
+Vuser 91:Initializing xtprof time profiler
+Vuser 91:Processing 2147483647 transactions with output suppressed...
+Vuser 92:RUNNING
+Vuser 92:Initializing xtprof time profiler
+Vuser 92:Processing 2147483647 transactions with output suppressed...
+Vuser 93:RUNNING
+Vuser 93:Initializing xtprof time profiler
+Vuser 93:Processing 2147483647 transactions with output suppressed...
+Vuser 94:RUNNING
+Vuser 94:Initializing xtprof time profiler
+Vuser 94:Processing 2147483647 transactions with output suppressed...
+Vuser 95:RUNNING
+Vuser 95:Initializing xtprof time profiler
+Vuser 95:Processing 2147483647 transactions with output suppressed...
+Vuser 96:RUNNING
+Vuser 96:Initializing xtprof time profiler
+Vuser 96:Processing 2147483647 transactions with output suppressed...
+Vuser 97:RUNNING
+Vuser 97:Initializing xtprof time profiler
+Vuser 97:Processing 2147483647 transactions with output suppressed...
+Vuser 98:RUNNING
+Vuser 98:Initializing xtprof time profiler
+Vuser 98:Processing 2147483647 transactions with output suppressed...
+Vuser 99:RUNNING
+Vuser 99:Initializing xtprof time profiler
+Vuser 99:Processing 2147483647 transactions with output suppressed...
+965406 PostgreSQL tpm
+Vuser 100:RUNNING
+Vuser 100:Initializing xtprof time profiler
+Vuser 100:Processing 2147483647 transactions with output suppressed...
+Vuser 101:RUNNING
+Vuser 101:Initializing xtprof time profiler
+Vuser 101:Processing 2147483647 transactions with output suppressed...
+Vuser 102:RUNNING
+Vuser 102:Initializing xtprof time profiler
+Vuser 102:Processing 2147483647 transactions with output suppressed...
+Vuser 103:RUNNING
+Vuser 103:Initializing xtprof time profiler
+Vuser 103:Processing 2147483647 transactions with output suppressed...
+Vuser 104:RUNNING
+Vuser 104:Initializing xtprof time profiler
+Vuser 104:Processing 2147483647 transactions with output suppressed...
+Vuser 105:RUNNING
+Vuser 105:Initializing xtprof time profiler
+Vuser 105:Processing 2147483647 transactions with output suppressed...
+Vuser 106:RUNNING
+Vuser 106:Initializing xtprof time profiler
+Vuser 106:Processing 2147483647 transactions with output suppressed...
+Vuser 107:RUNNING
+Vuser 107:Initializing xtprof time profiler
+Vuser 107:Processing 2147483647 transactions with output suppressed...
+Vuser 108:RUNNING
+Vuser 108:Initializing xtprof time profiler
+Vuser 108:Processing 2147483647 transactions with output suppressed...
+Vuser 109:RUNNING
+Vuser 109:Initializing xtprof time profiler
+Vuser 109:Processing 2147483647 transactions with output suppressed...
+Vuser 110:RUNNING
+Vuser 110:Initializing xtprof time profiler
+Vuser 110:Processing 2147483647 transactions with output suppressed...
+Vuser 111:RUNNING
+Vuser 111:Initializing xtprof time profiler
+Vuser 111:Processing 2147483647 transactions with output suppressed...
+Vuser 112:RUNNING
+Vuser 112:Initializing xtprof time profiler
+Vuser 112:Processing 2147483647 transactions with output suppressed...
+Vuser 113:RUNNING
+Vuser 113:Initializing xtprof time profiler
+Vuser 113:Processing 2147483647 transactions with output suppressed...
+Vuser 114:RUNNING
+Vuser 114:Initializing xtprof time profiler
+Vuser 114:Processing 2147483647 transactions with output suppressed...
+Vuser 115:RUNNING
+Vuser 115:Initializing xtprof time profiler
+Vuser 115:Processing 2147483647 transactions with output suppressed...
+Vuser 116:RUNNING
+Vuser 116:Initializing xtprof time profiler
+Vuser 116:Processing 2147483647 transactions with output suppressed...
+Vuser 117:RUNNING
+Vuser 117:Initializing xtprof time profiler
+Vuser 117:Processing 2147483647 transactions with output suppressed...
+Vuser 118:RUNNING
+Vuser 118:Initializing xtprof time profiler
+Vuser 118:Processing 2147483647 transactions with output suppressed...
+Vuser 119:RUNNING
+Vuser 119:Initializing xtprof time profiler
+Vuser 119:Processing 2147483647 transactions with output suppressed...
+954000 PostgreSQL tpm
+Vuser 120:RUNNING
+Vuser 120:Initializing xtprof time profiler
+Vuser 120:Processing 2147483647 transactions with output suppressed...
+Vuser 1:Rampup 1 minutes complete ...
+Vuser 121:RUNNING
+Vuser 121:Initializing xtprof time profiler
+Vuser 121:Processing 2147483647 transactions with output suppressed...
+Vuser 122:RUNNING
+Vuser 122:Initializing xtprof time profiler
+Vuser 122:Processing 2147483647 transactions with output suppressed...
+Vuser 123:RUNNING
+Vuser 123:Initializing xtprof time profiler
+Vuser 123:Processing 2147483647 transactions with output suppressed...
+Vuser 124:RUNNING
+Vuser 124:Initializing xtprof time profiler
+Vuser 124:Processing 2147483647 transactions with output suppressed...
+Vuser 125:RUNNING
+Vuser 125:Initializing xtprof time profiler
+Vuser 125:Processing 2147483647 transactions with output suppressed...
+Vuser 126:RUNNING
+Vuser 126:Initializing xtprof time profiler
+Vuser 126:Processing 2147483647 transactions with output suppressed...
+Vuser 127:RUNNING
+Vuser 127:Initializing xtprof time profiler
+Vuser 127:Processing 2147483647 transactions with output suppressed...
+Vuser 128:RUNNING
+Vuser 128:Initializing xtprof time profiler
+Vuser 128:Processing 2147483647 transactions with output suppressed...
+Vuser 129:RUNNING
+Vuser 129:Initializing xtprof time profiler
+Vuser 129:Processing 2147483647 transactions with output suppressed...
+933408 PostgreSQL tpm
+1001364 PostgreSQL tpm
+979980 PostgreSQL tpm
+974772 PostgreSQL tpm
+1030392 PostgreSQL tpm
+1016820 PostgreSQL tpm
+Vuser 1:Rampup 2 minutes complete ...
+973626 PostgreSQL tpm
+924444 PostgreSQL tpm
+992868 PostgreSQL tpm
+1006188 PostgreSQL tpm
+960930 PostgreSQL tpm
+1008432 PostgreSQL tpm
+Vuser 1:Rampup 3 minutes complete ...
+Vuser 1:Rampup complete, Taking start Transaction Count.
+Vuser 1:Timing test period of 20 in minutes
+1014798 PostgreSQL tpm
+974436 PostgreSQL tpm
+975702 PostgreSQL tpm
+988818 PostgreSQL tpm
+987144 PostgreSQL tpm
+967788 PostgreSQL tpm
+Vuser 1:1 ...,
+963474 PostgreSQL tpm
+1010118 PostgreSQL tpm
+985008 PostgreSQL tpm
+971772 PostgreSQL tpm
+999354 PostgreSQL tpm
+1006506 PostgreSQL tpm
+Vuser 1:2 ...,
+1003422 PostgreSQL tpm
+1013430 PostgreSQL tpm
+1000398 PostgreSQL tpm
+991956 PostgreSQL tpm
+989076 PostgreSQL tpm
+1015122 PostgreSQL tpm
+Vuser 1:3 ...,
+1012788 PostgreSQL tpm
+997854 PostgreSQL tpm
+1014432 PostgreSQL tpm
+1009740 PostgreSQL tpm
+976368 PostgreSQL tpm
+970422 PostgreSQL tpm
+Vuser 1:4 ...,
+980826 PostgreSQL tpm
+1002660 PostgreSQL tpm
+995730 PostgreSQL tpm
+1012176 PostgreSQL tpm
+1009428 PostgreSQL tpm
+1005954 PostgreSQL tpm
+Vuser 1:5 ...,
+999882 PostgreSQL tpm
+1002912 PostgreSQL tpm
+1016832 PostgreSQL tpm
+994284 PostgreSQL tpm
+993768 PostgreSQL tpm
+1001370 PostgreSQL tpm
+Vuser 1:6 ...,
+1009074 PostgreSQL tpm
+783966 PostgreSQL tpm
+801018 PostgreSQL tpm
+877908 PostgreSQL tpm
+929760 PostgreSQL tpm
+941682 PostgreSQL tpm
+Vuser 1:7 ...,
+956064 PostgreSQL tpm
+971856 PostgreSQL tpm
+971538 PostgreSQL tpm
+974784 PostgreSQL tpm
+973188 PostgreSQL tpm
+963066 PostgreSQL tpm
+Vuser 1:8 ...,
+966780 PostgreSQL tpm
+995190 PostgreSQL tpm
+1033110 PostgreSQL tpm
+1042614 PostgreSQL tpm
+1004352 PostgreSQL tpm
+957906 PostgreSQL tpm
+Vuser 1:9 ...,
+968148 PostgreSQL tpm
+955272 PostgreSQL tpm
+971322 PostgreSQL tpm
+977130 PostgreSQL tpm
+989352 PostgreSQL tpm
+Vuser 1:10 ...,
+1018446 PostgreSQL tpm
+1017288 PostgreSQL tpm
+1029222 PostgreSQL tpm
+1038180 PostgreSQL tpm
+1022562 PostgreSQL tpm
+1004916 PostgreSQL tpm
+Vuser 1:11 ...,
+1036116 PostgreSQL tpm
+1051380 PostgreSQL tpm
+1043106 PostgreSQL tpm
+1011870 PostgreSQL tpm
+991998 PostgreSQL tpm
+1004502 PostgreSQL tpm
+Vuser 1:12 ...,
+1028616 PostgreSQL tpm
+1022634 PostgreSQL tpm
+1043862 PostgreSQL tpm
+1056192 PostgreSQL tpm
+1051488 PostgreSQL tpm
+1048224 PostgreSQL tpm
+Vuser 1:13 ...,
+1046160 PostgreSQL tpm
+1049244 PostgreSQL tpm
+1051290 PostgreSQL tpm
+1018320 PostgreSQL tpm
+1047450 PostgreSQL tpm
+1043466 PostgreSQL tpm
+Vuser 1:14 ...,
+1030920 PostgreSQL tpm
+1004406 PostgreSQL tpm
+1019538 PostgreSQL tpm
+995490 PostgreSQL tpm
+990606 PostgreSQL tpm
+982386 PostgreSQL tpm
+Vuser 1:15 ...,
+1037784 PostgreSQL tpm
+1045734 PostgreSQL tpm
+1054194 PostgreSQL tpm
+1060824 PostgreSQL tpm
+1063416 PostgreSQL tpm
+1037598 PostgreSQL tpm
+Vuser 1:16 ...,
+1062840 PostgreSQL tpm
+1043700 PostgreSQL tpm
+857070 PostgreSQL tpm
+949116 PostgreSQL tpm
+973260 PostgreSQL tpm
+989982 PostgreSQL tpm
+Vuser 1:17 ...,
+992616 PostgreSQL tpm
+986418 PostgreSQL tpm
+979770 PostgreSQL tpm
+946758 PostgreSQL tpm
+931644 PostgreSQL tpm
+956400 PostgreSQL tpm
+Vuser 1:18 ...,
+975348 PostgreSQL tpm
+1013310 PostgreSQL tpm
+1031058 PostgreSQL tpm
+1042434 PostgreSQL tpm
+1043754 PostgreSQL tpm
+1040124 PostgreSQL tpm
+Vuser 1:19 ...,
+1031778 PostgreSQL tpm
+1006560 PostgreSQL tpm
+1019736 PostgreSQL tpm
+996360 PostgreSQL tpm
+991734 PostgreSQL tpm
+991266 PostgreSQL tpm
+Vuser 1:20 ...,
+Vuser 1:Test complete, Taking end Transaction Count.
+Vuser 1:128 Active Virtual Users configured
+Vuser 1:TEST RESULT : System achieved 427445 NOPM from 998036 PostgreSQL TPM
+Vuser 1:Gathering timing data from Active Virtual Users...
+Vuser 22:FINISHED SUCCESS
+Vuser 2:FINISHED SUCCESS
+Vuser 119:FINISHED SUCCESS
+Vuser 62:FINISHED SUCCESS
+Vuser 7:FINISHED SUCCESS
+985350 PostgreSQL tpm
+Vuser 109:FINISHED SUCCESS
+Vuser 3:FINISHED SUCCESS
+Vuser 50:FINISHED SUCCESS
+Vuser 55:FINISHED SUCCESS
+Vuser 41:FINISHED SUCCESS
+Vuser 128:FINISHED SUCCESS
+Vuser 40:FINISHED SUCCESS
+Vuser 76:FINISHED SUCCESS
+Vuser 94:FINISHED SUCCESS
+Vuser 120:FINISHED SUCCESS
+Vuser 33:FINISHED SUCCESS
+Vuser 87:FINISHED SUCCESS
+Vuser 70:FINISHED SUCCESS
+Vuser 77:FINISHED SUCCESS
+Vuser 92:FINISHED SUCCESS
+Vuser 26:FINISHED SUCCESS
+Vuser 60:FINISHED SUCCESS
+Vuser 28:FINISHED SUCCESS
+Vuser 25:FINISHED SUCCESS
+Vuser 104:FINISHED SUCCESS
+Vuser 63:FINISHED SUCCESS
+Vuser 82:FINISHED SUCCESS
+Vuser 64:FINISHED SUCCESS
+Vuser 42:FINISHED SUCCESS
+Vuser 10:FINISHED SUCCESS
+Vuser 106:FINISHED SUCCESS
+Vuser 124:FINISHED SUCCESS
+Vuser 61:FINISHED SUCCESS
+Vuser 54:FINISHED SUCCESS
+Vuser 65:FINISHED SUCCESS
+Vuser 103:FINISHED SUCCESS
+Vuser 43:FINISHED SUCCESS
+Vuser 68:FINISHED SUCCESS
+Vuser 96:FINISHED SUCCESS
+Vuser 56:FINISHED SUCCESS
+Vuser 89:FINISHED SUCCESS
+Vuser 20:FINISHED SUCCESS
+Vuser 6:FINISHED SUCCESS
+Vuser 90:FINISHED SUCCESS
+Vuser 27:FINISHED SUCCESS
+Vuser 47:FINISHED SUCCESS
+Vuser 5:FINISHED SUCCESS
+Vuser 98:FINISHED SUCCESS
+Vuser 101:FINISHED SUCCESS
+Vuser 4:FINISHED SUCCESS
+Vuser 129:FINISHED SUCCESS
+Vuser 36:FINISHED SUCCESS
+Vuser 38:FINISHED SUCCESS
+Vuser 30:FINISHED SUCCESS
+Vuser 44:FINISHED SUCCESS
+Vuser 52:FINISHED SUCCESS
+Vuser 123:FINISHED SUCCESS
+Vuser 32:FINISHED SUCCESS
+Vuser 9:FINISHED SUCCESS
+Vuser 78:FINISHED SUCCESS
+Vuser 91:FINISHED SUCCESS
+Vuser 86:FINISHED SUCCESS
+Vuser 110:FINISHED SUCCESS
+Vuser 59:FINISHED SUCCESS
+Vuser 84:FINISHED SUCCESS
+Vuser 67:FINISHED SUCCESS
+Vuser 46:FINISHED SUCCESS
+Vuser 39:FINISHED SUCCESS
+Vuser 18:FINISHED SUCCESS
+Vuser 113:FINISHED SUCCESS
+Vuser 11:FINISHED SUCCESS
+Vuser 102:FINISHED SUCCESS
+Vuser 51:FINISHED SUCCESS
+Vuser 48:FINISHED SUCCESS
+Vuser 69:FINISHED SUCCESS
+Vuser 37:FINISHED SUCCESS
+Vuser 85:FINISHED SUCCESS
+Vuser 99:FINISHED SUCCESS
+Vuser 57:FINISHED SUCCESS
+Vuser 81:FINISHED SUCCESS
+Vuser 100:FINISHED SUCCESS
+Vuser 75:FINISHED SUCCESS
+Vuser 80:FINISHED SUCCESS
+Vuser 105:FINISHED SUCCESS
+Vuser 35:FINISHED SUCCESS
+Vuser 45:FINISHED SUCCESS
+Vuser 125:FINISHED SUCCESS
+Vuser 74:FINISHED SUCCESS
+Vuser 112:FINISHED SUCCESS
+Vuser 79:FINISHED SUCCESS
+Vuser 73:FINISHED SUCCESS
+Vuser 49:FINISHED SUCCESS
+Vuser 122:FINISHED SUCCESS
+Vuser 127:FINISHED SUCCESS
+Vuser 29:FINISHED SUCCESS
+Vuser 111:FINISHED SUCCESS
+Vuser 95:FINISHED SUCCESS
+Vuser 8:FINISHED SUCCESS
+Vuser 31:FINISHED SUCCESS
+Vuser 12:FINISHED SUCCESS
+Vuser 66:FINISHED SUCCESS
+Vuser 117:FINISHED SUCCESS
+Vuser 83:FINISHED SUCCESS
+Vuser 17:FINISHED SUCCESS
+Vuser 58:FINISHED SUCCESS
+Vuser 93:FINISHED SUCCESS
+Vuser 114:FINISHED SUCCESS
+Vuser 15:FINISHED SUCCESS
+Vuser 24:FINISHED SUCCESS
+Vuser 23:FINISHED SUCCESS
+Vuser 34:FINISHED SUCCESS
+Vuser 53:FINISHED SUCCESS
+Vuser 71:FINISHED SUCCESS
+Vuser 16:FINISHED SUCCESS
+Vuser 116:FINISHED SUCCESS
+Vuser 115:FINISHED SUCCESS
+Vuser 88:FINISHED SUCCESS
+Vuser 21:FINISHED SUCCESS
+Vuser 13:FINISHED SUCCESS
+Vuser 118:FINISHED SUCCESS
+Vuser 72:FINISHED SUCCESS
+Vuser 14:FINISHED SUCCESS
+Vuser 19:FINISHED SUCCESS
+Vuser 108:FINISHED SUCCESS
+Vuser 107:FINISHED SUCCESS
+Vuser 97:FINISHED SUCCESS
+Vuser 121:FINISHED SUCCESS
+Vuser 126:FINISHED SUCCESS
+Vuser 1:Calculating timings...
+Vuser 1:Writing timing data to /data/turborel-bench/suite/results/tpcc-postgresql-20261130T170928Z/raw/postgresql/w500-v128/run2/hdbxtprofile.log
+239196 PostgreSQL tpm
+126 PostgreSQL tpm
+54 PostgreSQL tpm
+54 PostgreSQL tpm
+Vuser 1:FINISHED SUCCESS
+ALL VIRTUAL USERS COMPLETE
+Transaction Counter thread running with threadid:tid0x7ffff73ff6c0
+Stopping Transaction Counter
+Closed Transaction Counter Log
+Shutting down HammerDB CLI
+can't rename "::_unknown": command doesn't exist
+    while executing
+"rename ::_unknown ::unknown"
+    (procedure "restore" line 4)
+    invoked from within
+"restore "
+    (procedure "TclReadLine::doExit" line 12)
+    invoked from within
+"TclReadLine::doExit"
+    invoked from within
+"if [expr {[llength [info procs TclReadLine::doExit]] > 0}] {
+    #in Tcl TclReadLine is loaded call exit
+    TclReadLine::doExit
+    } else {
+    #in ..."
+    (procedure "quit" line 6)
+    invoked from within
+"quit"
+    (file "/data/turborel-bench/suite/results/tpcc-postgresql-20261130T170928Z/raw/postgresql/w500-v128/run2/run.tcl" line 24)
+    invoked from within
+"source $autostart::autoloadscript"
+    ("eval" body line 2)
+    invoked from within
+"eval $cli_common_init"
+    invoked from within
+"if { $lang == "tcl" } {
+  append cli_common_init $cli_tcl_append
+  eval $cli_common_init
+  #Initialise CLI in Python
+} elseif { $lang eq "python" } {
+..."
+    (file "./hammerdbcli" line 146)

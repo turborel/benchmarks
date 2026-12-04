@@ -1,0 +1,26 @@
+# case system what value detail; spreads wider than 10% of the median, error rates above 0.1%
+q00	clickhouse	seconds spread	11.1%	median 0.0009, min 0.0009, max 0.001 over 3 runs
+q02	clickhouse	seconds spread	12.5%	median 0.0361, min 0.0321, max 0.0366 over 3 runs
+q04	clickhouse	seconds spread	14.9%	median 0.4157, min 0.4131, max 0.4749 over 3 runs
+q05	clickhouse	seconds spread	25.7%	median 0.4525, min 0.3911, max 0.5073 over 3 runs
+q07	clickhouse	seconds spread	13.0%	median 0.0077, min 0.0077, max 0.0087 over 3 runs
+q10	clickhouse	seconds spread	21.8%	median 0.108, min 0.1031, max 0.1266 over 3 runs
+q11	clickhouse	seconds spread	11.9%	median 0.1384, min 0.1243, max 0.1408 over 3 runs
+q12	clickhouse	seconds spread	10.2%	median 0.3581, min 0.3415, max 0.3779 over 3 runs
+q14	clickhouse	seconds spread	24.7%	median 0.4386, min 0.4, max 0.5084 over 3 runs
+q16	clickhouse	seconds spread	12.5%	median 0.8407, min 0.8324, max 0.9371 over 3 runs
+q17	clickhouse	seconds spread	22.4%	median 0.0067, min 0.0064, max 0.0079 over 3 runs
+q21	clickhouse	seconds spread	21.8%	median 0.1156, min 0.0939, max 0.1191 over 3 runs
+q24	clickhouse	seconds spread	48.2%	median 0.0083, min 0.0071, max 0.0111 over 3 runs
+q25	clickhouse	seconds spread	12.6%	median 0.1912, min 0.1844, max 0.2085 over 3 runs
+q26	clickhouse	seconds spread	12.8%	median 0.0117, min 0.0111, max 0.0126 over 3 runs
+q29	clickhouse	seconds spread	24.1%	median 0.0353, min 0.0334, max 0.0419 over 3 runs
+q31	clickhouse	seconds spread	14.0%	median 0.2893, min 0.2619, max 0.3024 over 3 runs
+q34	clickhouse	seconds spread	10.3%	median 1.512, min 1.4318, max 1.5876 over 3 runs
+q35	clickhouse	seconds spread	12.3%	median 0.2314, min 0.2037, max 0.2321 over 3 runs
+q36	clickhouse	seconds spread	18.4%	median 0.0326, min 0.0317, max 0.0377 over 3 runs
+q37	clickhouse	seconds spread	20.4%	median 0.0152, min 0.014, max 0.0171 over 3 runs
+q39	clickhouse	seconds spread	12.6%	median 0.0754, min 0.0722, max 0.0817 over 3 runs
+q40	clickhouse	seconds spread	45.6%	median 0.0103, min 0.0084, max 0.0131 over 3 runs
+q41	clickhouse	seconds spread	15.1%	median 0.0073, min 0.0066, max 0.0077 over 3 runs
+q42	clickhouse	seconds spread	11.3%	median 0.0053, min 0.005, max 0.0056 over 3 runs

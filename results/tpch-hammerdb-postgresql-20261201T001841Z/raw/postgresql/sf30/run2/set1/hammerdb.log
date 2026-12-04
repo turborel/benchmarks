@@ -1,0 +1,50 @@
+Hammerdb Log @ Tue Dec 01 02:17:27 CET 2026
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+Vuser 1:DBVersion:19.0 (Ubuntu 19.0-1.pgdg24.04+1)
+Vuser 1:Verifying the scale factor of the existing schema...
+Vuser 1:Executing Query 14 (1 of 22)
+Vuser 1:query 14 completed in 22.931 seconds
+Vuser 1:Executing Query 2 (2 of 22)
+Vuser 1:query 2 completed in 6.62 seconds
+Vuser 1:Executing Query 9 (3 of 22)
+Vuser 1:query 9 completed in 10.945 seconds
+Vuser 1:Executing Query 20 (4 of 22)
+Vuser 1:query 20 completed in 7.564 seconds
+Vuser 1:Executing Query 6 (5 of 22)
+Vuser 1:query 6 completed in 1.513 seconds
+Vuser 1:Executing Query 17 (6 of 22)
+Vuser 1:query 17 completed in 1.314 seconds
+Vuser 1:Executing Query 18 (7 of 22)
+Vuser 1:query 18 completed in 54.091 seconds
+Vuser 1:Executing Query 8 (8 of 22)
+Vuser 1:query 8 completed in 1.153 seconds
+Vuser 1:Executing Query 21 (9 of 22)
+Vuser 1:query 21 completed in 5.17 seconds
+Vuser 1:Executing Query 13 (10 of 22)
+Vuser 1:query 13 completed in 33.914 seconds
+Vuser 1:Executing Query 3 (11 of 22)
+Vuser 1:query 3 completed in 4.9 seconds
+Vuser 1:Executing Query 22 (12 of 22)
+Vuser 1:query 22 completed in 0.823 seconds
+Vuser 1:Executing Query 16 (13 of 22)
+Vuser 1:query 16 completed in 2.733 seconds
+Vuser 1:Executing Query 4 (14 of 22)
+Vuser 1:query 4 completed in 1.186 seconds
+Vuser 1:Executing Query 11 (15 of 22)
+Vuser 1:query 11 completed in 2.233 seconds
+Vuser 1:Executing Query 15 (16 of 22)
+Vuser 1:query 15 completed in 19.184 seconds
+Vuser 1:Executing Query 1 (17 of 22)
+Vuser 1:query 1 completed in 13.634 seconds
+Vuser 1:Executing Query 10 (18 of 22)
+Vuser 1:query 10 completed in 6.179 seconds
+Vuser 1:Executing Query 19 (19 of 22)
+Vuser 1:query 19 completed in 0.23 seconds
+Vuser 1:Executing Query 5 (20 of 22)
+Vuser 1:query 5 completed in 2.735 seconds
+Vuser 1:Executing Query 7 (21 of 22)
+Vuser 1:query 7 completed in 3.265 seconds
+Vuser 1:Executing Query 12 (22 of 22)
+Vuser 1:query 12 completed in 4.625 seconds
+Vuser 1:Completed 1 query set(s) in 207 seconds
+Vuser 1:Geometric mean of query times returning rows (22) is 4.36876

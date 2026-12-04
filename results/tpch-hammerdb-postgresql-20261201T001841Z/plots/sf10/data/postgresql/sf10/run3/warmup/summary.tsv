@@ -1,0 +1,23 @@
+system	postgresql
+version	19.0
+exit_code	1
+epoch_start	1796085733.143787300
+epoch_end	1796085808.952135663
+hugepages	25157 reserved, 417 in use
+prewarm	read 20777 MiB of relation files, by the run's choice for hdbh10
+setting_checkpoint_timeout	1800s
+setting_fsync	on
+setting_full_page_writes	on
+setting_huge_pages	on
+setting_huge_pages_status	on
+setting_max_parallel_workers_per_gather	7
+setting_max_wal_size	32768MB
+setting_shared_buffers	62914568kB
+setting_synchronous_commit	on
+setting_wal_sync_method	fdatasync
+setting_work_mem	262144kB
+page_cache_gb_start	64.52
+page_cache_gb_end	64.52
+query_sum_s	70.618
+status	ok
+reason	

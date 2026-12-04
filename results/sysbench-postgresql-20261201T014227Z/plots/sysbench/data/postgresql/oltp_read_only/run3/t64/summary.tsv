@@ -1,0 +1,35 @@
+system	postgresql
+version	19.0
+exit_code	0
+epoch_start	1796098022.491779819
+epoch_end	1796098112.630937582
+hugepages	16827 reserved, 9635 in use
+prewarm	read 20145 MiB of relation files, by the run's choice for sb8x10000000
+setting_checkpoint_timeout	45s
+setting_fsync	on
+setting_full_page_writes	on
+setting_huge_pages	on
+setting_huge_pages_status	on
+setting_max_parallel_workers_per_gather	0
+setting_max_wal_size	65536MB
+setting_shared_buffers	41943048kB
+setting_synchronous_commit	on
+setting_wal_sync_method	fdatasync
+setting_work_mem	4096kB
+checkpoints	0
+checkpoint_planned	no, the window writes nothing
+checkpoints_wal	0
+page_cache_gb_start	20.68
+page_cache_gb_end	20.68
+transactions	1490556
+tps	16559.76
+queries	23848896
+qps	264956.08
+ignored_errors	0
+reconnects	0
+error_rate	0
+reconnect_rate	0
+p95_ms_median_of_seconds	4.4100
+p99_ms_median_of_seconds	4.5700
+status	ok
+reason	

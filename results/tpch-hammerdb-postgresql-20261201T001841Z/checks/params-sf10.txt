@@ -1,0 +1,1 @@
+sf10: 6 sets of postgresql compared, 0 differ

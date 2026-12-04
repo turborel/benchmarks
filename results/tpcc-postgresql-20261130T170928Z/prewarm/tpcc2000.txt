@@ -1,0 +1,2 @@
+bytes postgresql 204460604008
+decision: drop, the largest relation files (postgresql, 194988 MiB) exceed 0.8 of the 123 GiB available

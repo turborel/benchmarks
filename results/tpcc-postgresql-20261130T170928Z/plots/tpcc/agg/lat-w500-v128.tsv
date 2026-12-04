@@ -1,0 +1,6 @@
+# index transaction, then p95 and p99 ms (median min max) of each of postgresql; HammerDB time profile at the end of each run, from a uniform sample of each virtual user's calls, which keeps no times of day, so no response time over time
+0	new order	15.033	14.908	15.228	25.639	24.274	27.983
+1	payment	18.047	16.36	19.635	26.538	24.641	32.868
+2	delivery	19.935	19.692	20.059	40.589	38.5	45.493
+3	stock level	7.345	6.821	7.469	12.421	11.878	13.213
+4	order status	3.747	3.588	3.886	9.386	8.536	9.435
