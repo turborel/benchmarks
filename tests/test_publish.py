@@ -56,6 +56,11 @@ class Check(unittest.TestCase):
         rows = '"http://10.0.0.1/a","aa:bb:cc:dd:ee:ff"\n"/home/bob/f"\n"box7"\n'
         self.assertEqual(self.found('raw/s/sf1/run1/rows/q1.p1', rows), [(2, 'a home directory path'), (3, 'the host name')])
 
+    def test_a_binary_file_is_looked_at_for_names_alone(self):
+        # A PNG's bytes fall into address shapes by chance.
+        png = '\x89PNG\r\n\x1a\n\0\0\0\rIHDR 12ab::cd:3 aa:bb:cc:dd:ee:ff\n/home/bob/x\n'
+        self.assertEqual(self.found('plots/a.png', png), [(4, 'a home directory path')])
+
     def test_host_names_come_from_the_machine_and_the_environment(self):
         with mock.patch('socket.gethostname', return_value='box7.example.net'), \
                 mock.patch.dict(os.environ, {'BENCH_HOST_NAMES': 'srv1 srv2'}):

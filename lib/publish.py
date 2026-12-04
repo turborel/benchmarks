@@ -20,7 +20,9 @@ name no machine and stand, as a server's listen setting gives them. A
 dotted quad the run's manifest records as a version, such as a four part
 release number, stands too. A file of a rows directory holds a query's
 answer over a public dataset, whose values may be shaped like addresses,
-so only names and paths are looked for there.
+so only names and paths are looked for there, and so in a binary file,
+such as a plot's PNG, whose bytes fall into address shapes by chance. A
+file is binary, as git tells, when its first 8 KiB hold a NUL byte.
 
 This module is the runner's alone and decides nothing a unit measures,
 so lib/fingerprint.py leaves it out of the measured files.
@@ -174,7 +176,8 @@ def read_text(path):
 
 
 def scan(text, rows, versions, names):
-    """The findings in one file's text, as (line, what)."""
+    """The findings in one file's text, as (line, what), only names and
+    paths when rows is true."""
     found = []
     pats = [(HOME, 'a home directory path')]
     if names:
@@ -204,7 +207,8 @@ def check(paths, names=None):
     for p in paths:
         if not os.path.isfile(p) or os.path.islink(p):
             continue
-        for line, what in scan(read_text(p), in_rows(p), run_versions(p, cache), names):
+        text = read_text(p)
+        for line, what in scan(text, in_rows(p) or '\0' in text[:8192], run_versions(p, cache), names):
             out.append((p, line, what))
     return out
 
