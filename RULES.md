@@ -30,7 +30,7 @@ Each is told in full in [§6](#6-the-decisions).
 | D4 | One system and one unit at a time, strictly in sequence |
 | D5 | Benchmark tools and datasets pinned in deps.toml |
 | D6 | One plot spec, generic over systems |
-| D7 | Results stay on the machine, and name no machine |
+| D7 | Results are committed, and name no machine |
 | D8 | Bash and Python's standard library alone |
 | D9 | Every system fully durable, every setting with its reason |
 | D10 | A query's time ends when its last row is received |
@@ -50,6 +50,7 @@ Each is told in full in [§6](#6-the-decisions).
 | `plot/` | extraction, aggregates and plots (D6) |
 | `hosts/` | the host collector, which writes where a run ran into its manifest (D7) |
 | `deps.toml` | the pinned benchmark tools and datasets (D5) |
+| `results/` | each run's results, committed but for its logs (D7) |
 | `tests/` | the suite's own tests |
 | `.github/` | CI, issue forms, the pull request template, labels, Dependabot |
 | `.githooks/` | the hooks, installed by `git config core.hooksPath .githooks` |
@@ -78,7 +79,7 @@ Each is told in full in [§6](#6-the-decisions).
 |---|---|---|
 | R-DOC-1 | Comments **shall** say why, the behaviour kept, the source of a setting, the failure guarded against. | review |
 | R-DOC-2 | Prose in comments, documents and generated tables **shall** be plain, with no colon or em dash in running prose and no bold lead-in. Turborel is written capitalized in prose, and lowercase only for code, programs and paths. | review |
-| R-DOC-3 | Text **shall** speak of the suite and its runs. It names no machine, host or address, and gives no measured number. | review |
+| R-DOC-3 | Text **shall** speak of the suite and its runs. It names no machine, host or address, and gives no measured number. A run's numbers live in its own files under `results/` alone (D7). | review |
 | R-DOC-4 | No version of a system is written into a script or a document. The plan gives it, and the adapter maps it (D2). | review |
 
 ### R-ERR: failures
@@ -96,6 +97,7 @@ Each is told in full in [§6](#6-the-decisions).
 | R-SAFE-1 | No result, manifest, log kept with a run, plot or table **shall** hold a host name, an IP or MAC address, a machine or instance id, an account or project id, a serial number, a UUID or a secret. | the redaction test; review |
 | R-SAFE-2 | The kernel command line **shall** be recorded without its root, boot image or any UUID. | the redaction test |
 | R-SAFE-3 | A downloaded dataset **shall** be checked by its pinned row count and checksum before it is loaded. | review |
+| R-SAFE-4 | A run's results **shall** be committed under `results/<run-id>/`, all but its logs (`logs/` and `units.log`). The host **shall** be told by its provider, its model or instance type, its region where known and its full hardware, CPU, cores, memory, disks, kernel and OS, and never by an IPv4 or IPv6 address, a host name, a machine id, a user name or a credential. | lib/publish.py, after each run, in CI and in the pre-commit hook; review |
 
 ---
 
@@ -117,7 +119,7 @@ Each is told in full in [§6](#6-the-decisions).
 | R-PROC-1 | CI's checks **shall** pass before a change is merged. The pre-commit hook runs the quick ones. | pre-commit hook; CI |
 | R-PROC-2 | Commits **should** be small and single-purpose, in CONTRIBUTING.md's form. | review |
 | R-PROC-3 | CI's actions **shall** be pinned by their full commit SHA, with the version in a comment. | review |
-| R-PROC-4 | No commit **shall** carry AI or agent attribution, and none **shall** hold a measured number, a machine's name or an address. | commit-msg and pre-push hooks; review |
+| R-PROC-4 | No commit **shall** carry AI or agent attribution or a machine's name or address, and no commit message **shall** hold a measured number. | commit-msg and pre-push hooks; lib/publish.py; review |
 
 The review checklist
 
@@ -231,9 +233,21 @@ shade is at least 0.12 from each other system's colour. A shade under
 tints of the grouped bars are made from each version's shade. A ramp
 that cannot keep these fails the plots.
 
-#### D7. Results stay on the machine, and name no machine
+#### D7. Results are committed, and name no machine
 
-A run's results go to `results/<run-id>/`, which git ignores. The plan's
+A run's results go to `results/<run-id>/`, and are committed there, so
+that each published number can be read beside everything that made it
+and measured again. The unit logs (`logs/` and `units.log`) hold the
+tools' output as it came and stay out of git. A finished run gzips each
+of its files over 10 MB as NAME.gz, since its rows and monitor logs
+shrink several times so and a clone stays small, while the small files
+stay plain to read. gzip is what Python's standard library reads back
+(D8), and the suite reads a packed file back wherever it copies or plots
+a run (lib/publish.py). GitHub refuses a file over 100 MiB, so a file
+still over it gzipped goes to Git LFS. After each run, in CI and in the
+pre-commit hook, lib/publish.py fails on any file of the results that
+holds an IPv4 or IPv6 address other than loopback, a MAC address, a
+UUID, the machine's host name or a path under /root or /home. The plan's
 `[host]` gives CPU sets, the data disk and at most a label, never a
 machine's name or address. The TPC-C and TPC-H results are said to
 derive from the TPC's specifications, not audited and not comparable with
@@ -302,8 +316,9 @@ config hash.
 The suite's commit may differ, but its measured files may not. They are
 the files that decide what a unit does, and no others (lib/fingerprint.py).
 - `lib/`, every helper a unit runs, but for `settings_md.py`, which
-  writes SETTINGS.md, and `fingerprint.py` and `comparable.py`, which
-  make this check.
+  writes SETTINGS.md, `fingerprint.py` and `comparable.py`, which
+  make this check, and `publish.py`, which packs and checks the files a
+  run commits.
 - `benchmarks/<name>/` of the benchmark, its workload, steps, queries,
   texts and checks, but for `settings.toml`, the sources, the rows
   check's `expected.txt`, which each comparison reads again, and the

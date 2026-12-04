@@ -13,8 +13,10 @@ unit at a time. Every system runs fully durable, and each
 setting changed from its defaults is listed with its reason and source.
 
 Each run writes its raw data, a manifest of every version, commit,
-setting and check, aggregates and plots under `results/<run-id>/`, which
-stays on the machine that ran it.
+setting and check, aggregates and plots under `results/<run-id>/`, and
+is committed there, but for its logs, so that its numbers can be read
+and measured again. Its large files are gzipped, and nothing in it names
+the machine beyond its provider and hardware.
 
 ## Requirements
 
@@ -54,7 +56,7 @@ none.
 | `plot/` | extraction, aggregates, the rows comparison and the plots, for any number of systems |
 | `hosts/` | the host collector, which never records a name, address or id |
 | `deps.toml` | the pinned benchmark tools and datasets |
-| `results/` | each run's results, ignored by git |
+| `results/` | each run's results, committed but for its logs |
 
 A plan names the benchmark and its driver, each system and its version,
 the base system of the relative plots, the machine in `[host]`, and the

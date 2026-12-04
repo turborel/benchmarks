@@ -7,7 +7,8 @@ still measured alike and every failure is told, and then on what it adds.
 The process follows the Linux kernel's, adapted to pull requests.
 
 [Before you start](#before-you-start) · [Setting up](#setting-up) ·
-[Making a change](#making-a-change) · [Adding a system](#adding-a-system) ·
+[Making a change](#making-a-change) · [Committing a run](#committing-a-run) ·
+[Adding a system](#adding-a-system) ·
 [Commit messages](#commit-messages) · [Pull requests](#pull-requests) ·
 [Reporting issues](#reporting-issues) · [Security](#security) ·
 [License](#license)
@@ -32,7 +33,8 @@ python3 -m unittest discover -s tests -p 'test_*.py'  # the tests
 
 CI runs shellcheck and `bash -n` on every script, compiles every Python
 file, runs the tests, the host collector's redaction test among them,
-and dry-runs every plan. No server runs in CI, so a change to a unit, an
+checks that no committed result names a machine, and dry-runs every
+plan. No server runs in CI, so a change to a unit, an
 adapter or a benchmark is also run through its smoke plan on a machine
 of your own (R-TEST-3). A change to an install step is proved from a bare
 Ubuntu by `tests/install/prove.sh DIR`, which needs neither root nor a
@@ -48,8 +50,29 @@ default, the reason and its source (D9). A change to a measured step says
 in its commit message what each system sees change, and why the systems
 are still measured alike.
 
-Measured numbers go nowhere in the repository, in no file and no commit
-message, and nothing names the machine a run ran on (R-DOC-3, R-SAFE).
+Measured numbers go into the repository only as a run's own files under
+`results/`, never into a document, a script or a commit message, and
+nothing names the machine a run ran on (R-DOC-3, R-SAFE).
+
+## Committing a run
+
+A run's results are committed so that anyone can read and reproduce
+them, all of `results/<run-id>/` but its logs, which git ignores
+(RULES.md D7, R-SAFE-4). The runner gzips each file over 10 MB and
+checks the run for anything that names the machine when it ends. Run
+the check again where the commit is made, with the names of the
+machines that ran it in `BENCH_HOST_NAMES`, and stage the run by its
+path.
+
+```
+BENCH_HOST_NAMES="NAME ..." python3 lib/publish.py check results/RUN_ID
+git add -- results/RUN_ID
+```
+
+The host is told by its provider, model or instance type, region and
+hardware alone. A file GitHub refuses even gzipped, over 100 MiB, is
+tracked with Git LFS, by `git lfs track PATH` in a commit of its own
+before the run's.
 
 ## Adding a system
 

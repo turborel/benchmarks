@@ -37,6 +37,7 @@ python3 -m unittest discover -s tests -p 'test_*.py'  # the tests
 | `plot/` | extraction, aggregates and plots |
 | `hosts/` | the host collector |
 | `deps.toml` | the pinned tools and datasets |
+| `results/` | each run's results, committed but for its logs |
 
 ## Rules that are broken most often
 
@@ -48,7 +49,8 @@ python3 -m unittest discover -s tests -p 'test_*.py'  # the tests
   or guessed (D3).
 - Nothing a run records names the machine. No host name, address, id,
   serial or secret, and the kernel command line without root, boot image
-  or UUID (R-SAFE).
+  or UUID (R-SAFE). The host is told by its provider, model or instance
+  type, region and hardware alone (R-SAFE-4).
 - Prose is plain. No colon or em dash in running prose, no bold lead-in.
   Write Turborel, capitalized, in prose. Text speaks of the suite and its
   runs, and gives no measured number (R-DOC).
@@ -66,5 +68,7 @@ python3 -m unittest discover -s tests -p 'test_*.py'  # the tests
 - Stage with an explicit path list, `git add -- <path> ...`. Never use
   `git add -A` or `git add .` on the whole tree.
 - Never use `git stash`, a rebase or a force-push.
-- Never stage `results/`, `work/` or scratch files. Nothing measured is
-  ever committed.
+- A run's results are committed, all of `results/<run-id>/` but its
+  logs, which git ignores. Stage them by their run's path once
+  `python3 lib/publish.py check results/<run-id>` finds nothing
+  (R-SAFE-4). Never stage `work/`, a smoke run or scratch files.

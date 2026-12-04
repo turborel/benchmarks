@@ -1,6 +1,11 @@
-# What a run makes. Results, data, snapshots and logs stay on the machine
-# that ran them, and nothing measured is ever committed.
-results/
+# A run's results are committed (RULES.md D7), but for its unit logs,
+# which hold the tools' own output as it came, and the scratch copy
+# ./bench plot unpacks a packed run into. Smoke runs are tries of the
+# suite, not results, and the work data stays on the machine.
+results/*/logs/
+results/*/units.log
+results/.raw-*/
+results/smoke-*/
 work/
 __pycache__/
 *.pyc
