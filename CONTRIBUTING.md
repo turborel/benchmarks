@@ -112,6 +112,7 @@ someone reading `git log` years later.
 | `hosts` | the host collector |
 | `runs` | the run plans |
 | `deps` | `deps.toml` |
+| `results` | a run's results under `results/` |
 | `doc` | README.md, RULES.md, VERSIONING.md, SECURITY.md, AGENTS.md, CLAUDE.md, this file |
 | `ci` | `.github/` and `.githooks/` |
 | `treewide` | a mechanical change across many areas |
