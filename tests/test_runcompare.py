@@ -99,6 +99,25 @@ class Compare(unittest.TestCase):
         self.assertIn('set style line 101 lc rgb "%s" lw 2 dt 1 ' % sc[0], labels)
         self.assertTrue(os.path.exists(os.path.join(self.b.RESULTS, 'cmp', 'plots', 'sf1', 'relative.png')))
 
+    @unittest.skipUnless(shutil.which('gnuplot'), 'no gnuplot to draw the plots')
+    def test_packed_runs_compare_as_written(self):
+        # Committed runs keep their large files gzipped, and a comparison
+        # reads them back, rows and all, and packs its own large files.
+        self.two_versions()
+        self.b.publish.PACK_OVER = 0
+        try:
+            for r in ('a', 'b'):
+                self.b.publish.pack(os.path.join(self.b.RESULTS, r))
+            q = os.path.join(self.b.RESULTS, 'a', 'raw', 'turborel', 'sf1', 'run1', 'rows', 'q01.p1')
+            self.assertTrue(os.path.exists(q + '.gz') and not os.path.exists(q))
+            self.b.compare(['a', 'b'], 'turborel-0.1.0', 'cmp')
+        finally:
+            self.b.publish.PACK_OVER = 10 * 2**20
+        out = os.path.join(self.b.RESULTS, 'cmp')
+        m = json.load(open(os.path.join(out, 'manifest.json')))
+        self.assertEqual((m['status'], m['rows_check']), ('done', 'passed'))
+        self.assertTrue(os.path.exists(os.path.join(out, 'raw', 'turborel-0.1.0', 'sf1', 'run1', 'rows', 'q01.p1.gz')))
+
     def test_rows_that_differ_fail_the_comparison(self):
         self.two_versions(rows_b='8')
         with self.assertRaises(SystemExit) as e:

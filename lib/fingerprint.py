@@ -6,7 +6,8 @@ A run may stand beside another run, reused into it or compared with it,
 when the files that decide what both measured are the same, though the
 suite's commit differs. Those files are the measured set.
   lib/, every helper a unit runs, but for the Python the runner alone
-    imports (LIB_UNMEASURED), which writes documents or makes these checks.
+    imports (LIB_UNMEASURED), which writes documents, makes these checks
+    or packs and checks the files a run commits.
   benchmarks/B/ of the benchmark, its workload, steps, queries, texts and
     checks, but for its settings notes and sources, the rows check's
     expected file, and the directories of its other drivers.
@@ -34,7 +35,7 @@ import tomllib
 # The rule's version. A fingerprint made by another rule is not compared
 # by its hash, and the two commits are compared by git instead.
 RULE = 1
-LIB_UNMEASURED = {'lib/settings_md.py', 'lib/fingerprint.py', 'lib/comparable.py'}
+LIB_UNMEASURED = {'lib/settings_md.py', 'lib/fingerprint.py', 'lib/comparable.py', 'lib/publish.py'}
 BENCH_UNMEASURED = {'settings.toml', 'sources.md', 'expected.txt'}
 SYSTEM_UNMEASURED = {'meta.toml', 'settings.toml', 'sources.md'}
 

@@ -32,7 +32,7 @@ class Measured(unittest.TestCase):
                'benchmarks/tpch/queries/standard/q01.sql', 'systems/a/adapter.sh', 'systems/a/conf/tpcc.toml',
                'systems/a/qsession.py', 'systems/a/install.sh', 'systems/a/bench/tpch.sh', 'systems/a/bench/tpch/q01.sql',
                'systems/a/bench/tpch/native/x.sql']
-        no = ['lib/settings_md.py', 'lib/fingerprint.py', 'lib/comparable.py', 'benchmarks/tpch/settings.toml',
+        no = ['lib/settings_md.py', 'lib/fingerprint.py', 'lib/comparable.py', 'lib/publish.py', 'benchmarks/tpch/settings.toml',
               'benchmarks/tpch/sources.md', 'benchmarks/tpch/expected.txt', 'benchmarks/tpch/hammerdb/unit.sh',
               'benchmarks/tpch/native/sources.md', 'benchmarks/sysbench/unit.sh', 'systems/a/meta.toml',
               'systems/a/settings.toml', 'systems/a/sources.md', 'systems/a/bench/sysbench.sh', 'systems/a/bench/clickbench/q.sql',

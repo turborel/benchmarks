@@ -56,6 +56,10 @@ jobs:
       # name, addresses, MACs, machine id or serials appear in its output.
       - name: Python tests
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      # No committed result names a machine, by an address, a MAC, a UUID,
+      # a home directory path or the runner's host name (lib/publish.py).
+      - name: Results name no machine
+        run: python3 lib/publish.py check
       # Every plan parses, and its units come out in order, without running
       # any.
       - name: Plans

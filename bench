@@ -19,7 +19,9 @@ before the unit's own (for example a tool of the machine that freezes
 other work while a unit runs). The wrapper sees BENCH_UNIT_NAME and
 BENCH_UNIT_CAP, the unit's name and its time limit in seconds, in its
 environment. Results go to results/RUN_ID (BENCH_RESULTS), the work data to
-work/ (BENCH_WORK).
+work/ (BENCH_WORK). A run's results are committed, so a finished run
+gzips each file over 10 MB, and a run fails when a file it keeps names
+the machine (lib/publish.py).
 """
 import datetime
 import glob
@@ -38,7 +40,7 @@ import tomllib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
-from lib import comparable, fingerprint  # noqa: E402
+from lib import comparable, fingerprint, publish  # noqa: E402
 RESULTS = os.environ.get('BENCH_RESULTS', os.path.join(ROOT, 'results'))
 WORK = os.environ.get('BENCH_WORK', os.path.join(ROOT, 'work'))
 PLAN_KEYS = {'id', 'benchmark', 'driver', 'base', 'systems', 'params', 'caps', 'reuse', 'drop_data', 'host', 'description'}
@@ -635,7 +637,7 @@ def copy_reused(plan, run_dir, manifest):
             a, b = os.path.join(src, a), os.path.join(run_dir, b)
             if os.path.isdir(a):
                 shutil.rmtree(b, ignore_errors=True)
-                shutil.copytree(a, b, symlinks=True)
+                publish.unpack_tree(a, b)
         manifest['systems'][s] = dict(old['systems'][lb], system=plan['systems'][s]['system'], reused_from=rid, reused_label=lb)
         manifest['reused_units'] = manifest.get('reused_units', []) + [dict(u, system=s) for u in units]
 
@@ -1036,6 +1038,7 @@ def run(plan, run_id, resume):
         if rec['status'] != 'ok':
             m['status'] = 'failed'
             save_manifest(run_dir, m)
+            check_files(run_dir)
             sys.stdout.write(''.join(open(lp, errors='replace').readlines()[-20:]))
             die('unit %s failed (%s); see results/%s/%s' % (u['name'], rec.get('reason', 'rc %d' % rc), run_id, rec['log']))
     m['windows'], m['loads'] = collect_units(run_dir)
@@ -1059,12 +1062,36 @@ def run(plan, run_id, resume):
     m['status'] = 'failed' if m['rows_check'] == 'failed' else 'done'
     m['finished_utc'] = stamp()
     save_manifest(run_dir, m)
+    publish_files(run_dir)
     if m['status'] == 'failed':
         die('run %s failed its rows check, as rows differ or an analytic plot failed before comparing them; '
             'see above and results/%s/plots/*/results-compared.txt' % (run_id, run_id))
     print('run %s done; results/%s' % (run_id, run_id))
     if any(r for _, r in rc):
         die('the plots of %s failed; see above' % run_id)
+
+
+# --- the files committed ---------------------------------------------------------
+
+def check_files(run_dir):
+    """Fail when any file of a run git would keep names the machine, as a
+    run's results are committed (RULES.md D7, lib/publish.py)."""
+    found = publish.check(publish.files_under([run_dir]))
+    if found:
+        publish.report(found)
+        die('results/%s names the machine; remove each finding above before committing it' % os.path.basename(run_dir))
+
+
+def publish_files(run_dir):
+    """Gzip a finished run's large files, so it can be committed, and
+    check that none names the machine."""
+    packed, big = publish.pack(run_dir)
+    for p in packed:
+        print('packed %s' % p)
+    check_files(run_dir)
+    if big:
+        die('%s %s over GitHub\'s 100 MiB limit even gzipped; track %s with Git LFS (README.md)'
+            % (', '.join(big), 'is' if len(big) == 1 else 'are', 'it' if len(big) == 1 else 'them'))
 
 
 # --- plot ------------------------------------------------------------------------
@@ -1095,11 +1122,25 @@ def plot(run_id, fail=True):
     if not os.path.exists(mp):
         die('no run %s' % run_id)
     m = json.load(open(mp))
+    raw = os.path.join(run_dir, 'raw')
+    if glob.glob(os.path.join(raw, '**', '*.gz'), recursive=True):
+        tmp = tempfile.mkdtemp(prefix='.raw-', dir=RESULTS)
+        try:
+            publish.unpack_tree(raw, os.path.join(tmp, 'raw'))
+            return plot_raw(m, run_dir, os.path.join(tmp, 'raw'), run_id, fail)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return plot_raw(m, run_dir, raw, run_id, fail)
+
+
+def plot_raw(m, run_dir, raw, run_id, fail):
+    """plot() of a run whose raw results are at raw, written back as the
+    run wrote them where they were packed."""
     w = workload(m['benchmark'])
     rc = []
     for p in w.plots(m['params']):
         out = os.path.join(run_dir, 'plots', p['name'])
-        cmd = [os.path.join(ROOT, 'plot', 'plot.sh'), p['kind'], os.path.join(run_dir, 'raw'), out,
+        cmd = [os.path.join(ROOT, 'plot', 'plot.sh'), p['kind'], raw, out,
                '--systems', ' '.join(m['system_order']), '--base', m['base'], '--host', m.get('host_label', ''),
                '--adapters', ' '.join('%s=%s' % (lb, comparable.system_of(lb, m['systems'].get(lb, {}))) for lb in m['system_order']),
                '--versions', m.get('version_label', '')]
@@ -1177,7 +1218,7 @@ def compare(ids, want_base, out_id):
     m = comparable.manifest(out_id, runs, chosen, base, suite_state(), stamp())
     for x in chosen:
         src = os.path.join(RESULTS, x['run'])
-        shutil.copytree(os.path.join(src, 'raw', x['label']), os.path.join(out, 'raw', x['name']), symlinks=True)
+        publish.unpack_tree(os.path.join(src, 'raw', x['label']), os.path.join(out, 'raw', x['name']))
         v = os.path.join(src, 'versions', x['label'] + '.txt')
         if os.path.exists(v):
             os.makedirs(os.path.join(out, 'versions'), exist_ok=True)
@@ -1190,6 +1231,7 @@ def compare(ids, want_base, out_id):
     m['status'] = 'failed' if m['rows_check'] == 'failed' else 'done'
     m['finished_utc'] = stamp()
     save_manifest(out, m)
+    publish_files(out)
     if m['status'] == 'failed':
         die('comparison %s failed its rows check; see above and results/%s/plots/*/results-compared.txt' % (out_id, out_id))
     if any(r for _, r in rc):
