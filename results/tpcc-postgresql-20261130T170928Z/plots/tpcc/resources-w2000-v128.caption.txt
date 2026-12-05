@@ -1,1 +1,1 @@
-Server CPU busy, disk write and page cache of PostgreSQL 19.0 during the timed window of TPC-C with 2000 warehouses and 128 virtual users, over each 10 s step and the median of the runs.
+What does the server do during TPC-C with 2000 warehouses and 128 virtual users? Server CPU busy, disk write and page cache of PostgreSQL 19.0 during the timed window of TPC-C with 2000 warehouses and 128 virtual users, over each 10 s step and the median of the runs.

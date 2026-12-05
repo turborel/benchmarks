@@ -1,1 +1,1 @@
-New orders per minute of PostgreSQL 19.0 over the timed window of TPC-C with 500 warehouses and 64 virtual users, over each 10 s step, the median of three runs, the band spanning the fastest to the slowest run.
+Is TPC-C throughput steady over the run? New orders per minute of PostgreSQL 19.0 over the timed window of TPC-C with 500 warehouses and 64 virtual users, over each 10 s step, the median of three runs, the band spanning the fastest to the slowest run. Higher is better.

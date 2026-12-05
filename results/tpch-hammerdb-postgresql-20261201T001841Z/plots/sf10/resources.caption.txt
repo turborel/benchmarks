@@ -1,1 +1,1 @@
-Server CPU busy and page cache of PostgreSQL 19.0 during the timed TPC-H SF10 queries, each second, from the run of median total time. The disk read stayed under 1 MB/s throughout and is not drawn.
+What does the server do during the TPC-H SF10 queries? Server CPU busy and page cache of PostgreSQL 19.0 during the timed TPC-H SF10 queries, each second, from the run of median total time. The disk read stayed under 1 MB/s throughout and is not drawn.
