@@ -213,33 +213,42 @@ label.
 #### D6. One plot spec, generic over systems
 
 Every plot follows the plot spec, in one matplotlib style
-(plot/figstyle.py). Plots and aggregates take any number of systems.
-Each figure answers one question, which its title says in plain words
-with the way that is better, and a caption file beside it says in a
-sentence or two what it shows. A relative figure divides by the base
-system the plan names, drawn as the dashed grey line at 1.00 on a log
-axis, and higher is better for the other systems, which the figure says
-on each side of the line. Every bar or point is the median of the runs,
-with the spread from min to max when there is one. Legends stand above
-the plot area, never over the data. An axis spans the data, a log axis
+(plot/figstyle.py), that of a technical report. Each panel is a full box
+with ticks in on all four sides, minor ticks and a fine dotted grid, in
+Liberation Sans, and its axis titles give units in brackets. Plots and
+aggregates take any number of systems. Each figure answers one question,
+which a caption file beside it states in a sentence or two with what the
+figure shows, and the image has no title. Each panel says which way is
+better above its top left corner. A relative figure divides by the base
+system the plan names, drawn as the dashed line at 1.00 on a log axis,
+and higher is better for the other systems, which the figure says on
+each side of the line. Every bar or point is the median of the runs,
+with the spread from min to max when there is one. A legend stands in a
+frame inside the panel, in room its axis keeps free of data, or above
+the panels, and never over the data or over other words, which the
+figures check before they are saved. Every figure reads in grey, as the
+base system's line is dashed and the others solid, and groups of bars
+are hatched apart as well as tinted. An axis spans the data, a log axis
 its own decades, and a linear one starts at 0 for a count or a share. A
 server measure that stays at zero is left out and its caption says so.
-Each system keeps its colour in every figure, a light one with a dark
-outline, and the server's measures of one system take colours that
-readers with a common colour blindness tell apart.
+Each system keeps its colour in every figure, a light one as a dark core
+line in a band of its colour and its bars edged in dark, and the
+server's measures of one system take colours that readers with a common
+colour blindness tell apart.
 
 Versions of one system in one plot read apart in colour and in grey
 (plot/ramp.py). The newest, by its version number, keeps the system's
-own colour, point shape and solid line. Each older version steps away in
-OKLab lightness, lighter for a dark colour and darker for a light one
-(relative luminance under or over 0.179), with a small hue turn a step
-from three versions on, and takes a point shape no other system in the
-plot has and a dash pattern of its own. Two shades of one system are at
-least 0.08 apart in OKLab, four just noticeable differences, and every
-shade is at least 0.12 from each other system's colour. A shade under
-3:1 against white takes the dark outline a light colour gets, and the
-tints of the grouped bars are made from each version's shade. A ramp
-that cannot keep these fails the plots.
+own colour, point shape and solid line, the base system's line dashed.
+Each older version steps away in OKLab lightness, lighter for a dark
+colour and darker for a light one (relative luminance under or over
+0.179), with a small hue turn a step from three versions on, and takes a
+point shape no other system in the plot has and a dash pattern of its
+own. Two shades of one system are at least 0.08 apart in OKLab, four
+just noticeable differences, and every shade is at least 0.12 from each
+other system's colour. A shade under 3:1 against white takes the dark
+outline a light colour gets, and the tints of the grouped bars are made
+from each version's shade. A ramp that cannot keep these fails the
+plots.
 
 #### D7. Results are committed, and name no machine
 
@@ -275,7 +284,9 @@ Units and helpers are bash, close to the tools they drive. The runner,
 extraction, aggregates and the host collector are Python 3.11 or later,
 with its standard library and `tomllib` alone. The figures alone are
 drawn with matplotlib (plot/figures.py), the one library beyond the
-standard one. The suite installs nothing into a system it measures.
+standard one, in the Liberation Sans font (fonts-liberation), and fail
+rather than fall back to another face when it is missing. The suite
+installs nothing into a system it measures.
 
 #### D9. Every system fully durable, every setting with its reason
 

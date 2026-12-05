@@ -92,8 +92,20 @@ class Labels(unittest.TestCase):
         sys.path.insert(0, os.path.join(ROOT, 'plot'))
         import figstyle as fs
         self.assertEqual([fs.human(v) for v in (0, 500, 1500, 20000, 1200000)], ['0', '500', '1.5k', '20k', '1.2M'])
-        self.assertEqual([fs.seconds_label(v) for v in (0.001, 0.05, 0.1, 2, 100)], ['1 ms', '50 ms', '0.1 s', '2 s', '100 s'])
+        self.assertEqual([fs.seconds_label(v) for v in (0.001, 0.05, 0.1, 2, 100)], ['0.001', '0.05', '0.1', '2', '100'])
         self.assertEqual([fs.ratio_label(v) for v in (0.5, 1, 1.25, 4)], ['0.5×', '1×', '1.25×', '4×'])
+
+    def test_a_missing_font_fails_rather_than_falls_back(self):
+        sys.path.insert(0, os.path.join(ROOT, 'plot'))
+        import figstyle as fs
+        kept = fs.FONT
+        fs.FONT = 'No Such Face'
+        try:
+            with self.assertRaises(SystemExit) as e:
+                fs.font()
+            self.assertIn('fonts-liberation', str(e.exception))
+        finally:
+            fs.FONT = kept
 
 
 if __name__ == '__main__':

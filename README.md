@@ -20,8 +20,8 @@ the machine beyond its provider and hardware.
 
 ## Requirements
 
-- Linux, with bash, Python 3.11 or later with matplotlib, and sysstat. On Ubuntu
-  `sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git build-essential python3 python3-matplotlib sysstat bc tcl procps iproute2 util-linux curl`
+- Linux, with bash, Python 3.11 or later with matplotlib, the Liberation Sans font, and sysstat. On Ubuntu
+  `sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git build-essential python3 python3-matplotlib fonts-liberation sysstat bc tcl procps iproute2 util-linux curl`
   installs every tool the runner checks for, and `export TCLSH=/usr/bin/tclsh8.6` names the Tcl shell.
 - The systems a plan names, at the versions it names. `./bench install`
   prints the steps for each.
@@ -61,8 +61,9 @@ header gives the options.
 plot/plot.sh olap RAW OUT --systems "turborel clickhouse" --base clickhouse --desc "TPC-H SF10" --case sf10
 ```
 
-The figures need python3 with matplotlib 3.5 or later, the
-`python3-matplotlib` package on Ubuntu, and nothing else. Their look is
+The figures need python3 with matplotlib 3.5 or later and the Liberation
+Sans font, the `python3-matplotlib` and `fonts-liberation` packages on
+Ubuntu. Without the font the plot step and `./bench check` fail. Their look is
 in `plot/figstyle.py` and the figures themselves in `plot/figures.py`.
 
 ## Layout
