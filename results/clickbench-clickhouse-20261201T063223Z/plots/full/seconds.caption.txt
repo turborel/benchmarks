@@ -1,0 +1,1 @@
+Seconds per ClickBench query of ClickHouse 26.10.12.13 on a log scale, the median of three runs, the error bars spanning the fastest to the slowest run.

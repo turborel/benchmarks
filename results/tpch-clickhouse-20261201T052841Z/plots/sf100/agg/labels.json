@@ -1,0 +1,62 @@
+{
+ "kind": "olap",
+ "relaxis": {
+  "log": false,
+  "min": 1.0,
+  "max": 1.0
+ },
+ "systems": [
+  {
+   "key": "clickhouse",
+   "legend": "ClickHouse 26.10.12.13",
+   "name": "ClickHouse",
+   "colour": "#F3F64D",
+   "light": "#f9fbab",
+   "outline": "#333333",
+   "point": 9,
+   "point_size": 0.8,
+   "dash": "1",
+   "tints": []
+  }
+ ],
+ "rel": [],
+ "base": {
+  "key": "clickhouse",
+  "present": true,
+  "legend": "ClickHouse 26.10.12.13",
+  "name": "ClickHouse"
+ },
+ "relfor": "",
+ "host": "Hetzner dedicated, ASUS W680/MB DC board, Intel Core i9-13900 24c, 126 GB, 2x NVMe",
+ "versions": "ClickHouse 26.10.12.13, dbgen (852ad0a)",
+ "queries": [
+  "q01",
+  "q02",
+  "q03",
+  "q04",
+  "q05",
+  "q06",
+  "q07",
+  "q08",
+  "q09",
+  "q10",
+  "q11",
+  "q12",
+  "q13",
+  "q14",
+  "q15",
+  "q16",
+  "q17",
+  "q18",
+  "q19",
+  "q20",
+  "q21",
+  "q22"
+ ],
+ "tend": [
+  79.79810009536743
+ ],
+ "qmin": 0.711,
+ "qmax": 9.0513,
+ "runs": 3
+}

@@ -1,0 +1,1 @@
+Each timed TPC-H SF100 query of ClickHouse 26.10.12.13 in the order the run sent them, drawn as a step as wide as its time and as high as its time on a log scale, from the run of median total time, with the longest named.

@@ -1,0 +1,50 @@
+{
+ "kind": "tpcc",
+ "relaxis": {
+  "log": false,
+  "min": 1.0,
+  "max": 1.0
+ },
+ "systems": [
+  {
+   "key": "postgresql",
+   "legend": "PostgreSQL 19.0",
+   "name": "PostgreSQL",
+   "colour": "#31648D",
+   "light": "#8fb1cc",
+   "outline": "",
+   "point": 5,
+   "point_size": 0.6,
+   "dash": "1",
+   "tints": []
+  }
+ ],
+ "rel": [],
+ "base": {
+  "key": "postgresql",
+  "present": true,
+  "legend": "PostgreSQL 19.0",
+  "name": "PostgreSQL"
+ },
+ "relfor": "",
+ "host": "Hetzner dedicated, ASUS W680/MB DC board, Intel Core i9-13900 24c, 126 GB, 2x NVMe",
+ "versions": "PostgreSQL 19.0, HammerDB 6.1.1 (dda274f)",
+ "cases": [
+  {
+   "key": "w500-v64",
+   "name": "500 warehouses, 64 VUs",
+   "window_s": 1200
+  },
+  {
+   "key": "w500-v128",
+   "name": "500 warehouses, 128 VUs",
+   "window_s": 1200
+  },
+  {
+   "key": "w2000-v128",
+   "name": "2000 warehouses, 128 VUs",
+   "window_s": 1200
+  }
+ ],
+ "runs": 3
+}

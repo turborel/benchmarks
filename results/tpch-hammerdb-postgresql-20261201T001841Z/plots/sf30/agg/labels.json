@@ -1,0 +1,62 @@
+{
+ "kind": "olap",
+ "relaxis": {
+  "log": false,
+  "min": 1.0,
+  "max": 1.0
+ },
+ "systems": [
+  {
+   "key": "postgresql",
+   "legend": "PostgreSQL 19.0",
+   "name": "PostgreSQL",
+   "colour": "#31648D",
+   "light": "#8fb1cc",
+   "outline": "",
+   "point": 5,
+   "point_size": 0.6,
+   "dash": "1",
+   "tints": []
+  }
+ ],
+ "rel": [],
+ "base": {
+  "key": "postgresql",
+  "present": true,
+  "legend": "PostgreSQL 19.0",
+  "name": "PostgreSQL"
+ },
+ "relfor": "",
+ "host": "Hetzner dedicated, ASUS W680/MB DC board, Intel Core i9-13900 24c, 126 GB, 2x NVMe",
+ "versions": "PostgreSQL 19.0, HammerDB 6.1.1 (dda274f), dbgen (852ad0a)",
+ "queries": [
+  "q01",
+  "q02",
+  "q03",
+  "q04",
+  "q05",
+  "q06",
+  "q07",
+  "q08",
+  "q09",
+  "q10",
+  "q11",
+  "q12",
+  "q13",
+  "q14",
+  "q15",
+  "q16",
+  "q17",
+  "q18",
+  "q19",
+  "q20",
+  "q21",
+  "q22"
+ ],
+ "tend": [
+  206.94199991226196
+ ],
+ "qmin": 0.23,
+ "qmax": 54.091,
+ "runs": 3
+}

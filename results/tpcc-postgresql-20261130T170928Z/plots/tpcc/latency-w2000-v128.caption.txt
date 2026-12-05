@@ -1,0 +1,1 @@
+The 95th and 99th percentile response time of each TPC-C transaction of PostgreSQL 19.0 with 2000 warehouses and 128 virtual users over the whole run, the median of three runs, the error bars spanning the fastest to the slowest run. HammerDB's time profile keeps no time of day, so there is none over time.

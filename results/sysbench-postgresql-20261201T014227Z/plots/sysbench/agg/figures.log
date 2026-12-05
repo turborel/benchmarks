@@ -1,0 +1,2 @@
+figures.py: no system beside the base has results, so no relative figure
+figures.py: made throughput, over-time-oltp_read_write, over-time-oltp_write_only

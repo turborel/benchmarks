@@ -1,0 +1,1 @@
+Each timed TPC-H SF30 query over the HammerDB TPROC-H driver of PostgreSQL 19.0 in the order the run sent them, drawn as a step as wide as its time and as high as its time on a log scale, from the run of median total time, with the longest named.

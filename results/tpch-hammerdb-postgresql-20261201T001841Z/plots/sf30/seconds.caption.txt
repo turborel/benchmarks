@@ -1,0 +1,1 @@
+Seconds per TPC-H SF30 query over the HammerDB TPROC-H driver of PostgreSQL 19.0 on a log scale, the median of three runs, the error bars spanning the fastest to the slowest run.
