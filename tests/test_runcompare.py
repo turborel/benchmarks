@@ -2,9 +2,12 @@
 of its own with the plots and tables a run makes, and refuses runs that
 did not measure alike with the reason. The runs here are made up, in the
 raw layout of the native TPC-H runner, so no server is needed."""
-import importlib.machinery, json, os, shutil, sys, tempfile, unittest
+import importlib.machinery, json, os, shutil, subprocess, sys, tempfile, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# The figures are drawn by the python3 on the path, with matplotlib.
+HAVE_MPL = bool(shutil.which('python3')) and subprocess.run(['python3', '-I', '-c', 'import matplotlib'],
+                                                           capture_output=True).returncode == 0
 
 
 def bench():
@@ -59,7 +62,7 @@ class Compare(unittest.TestCase):
         ch = dict(system='clickhouse', version='26.1', display='ClickHouse', reused_from='a', reused_label='clickhouse')
         self.made_run('b', {'turborel': ('turborel', '0.2.0'), 'clickhouse': ch}, 'clickhouse', rows=rows_b)
 
-    @unittest.skipUnless(shutil.which('gnuplot'), 'no gnuplot to draw the plots')
+    @unittest.skipUnless(HAVE_MPL, 'no matplotlib to draw the figures')
     def test_two_versions_side_by_side(self):
         self.two_versions()
         self.b.compare(['a', 'b'], 'turborel-0.1.0', 'cmp')
@@ -76,30 +79,32 @@ class Compare(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(out, 'versions', 'turborel-0.2.0.txt')))
         for f in ('relative.png', 'relative.svg', 'seconds.png', 'agg/rel.tsv'):
             self.assertTrue(os.path.exists(os.path.join(out, 'plots', 'sf1', f)), f)
-        labels = open(os.path.join(out, 'plots', 'sf1', 'agg', 'labels.gp')).read()
-        self.assertIn('BASEL = "Turborel 0.1.0"', labels)
-        self.assertIn('"Turborel 0.2.0"', labels)
+        labels = json.load(open(os.path.join(out, 'plots', 'sf1', 'agg', 'labels.json')))
+        self.assertEqual(labels['base']['legend'], 'Turborel 0.1.0')
+        self.assertIn('Turborel 0.2.0', [s['legend'] for s in labels['systems']])
+        self.assertTrue(os.path.exists(os.path.join(out, 'plots', 'sf1', 'relative.caption.txt')))
         with self.assertRaises(SystemExit) as e:
             self.b.compare(['a', 'b'], None, 'cmp')
         self.assertIn('results/cmp exists', str(e.exception))
 
-    @unittest.skipUnless(shutil.which('gnuplot'), 'no gnuplot to draw the plots')
+    @unittest.skipUnless(HAVE_MPL, 'no matplotlib to draw the figures')
     def test_three_versions_read_apart(self):
         # Given out of order, the newest by its version keeps the colour.
         for rid, v in (('c', '0.3.0'), ('a', '0.1.0'), ('b', '0.2.0')):
             self.made_run(rid, {'turborel': ('turborel', v)}, 'turborel')
         self.b.compare(['c', 'a', 'b'], 'a', 'cmp')
-        labels = open(os.path.join(self.b.RESULTS, 'cmp', 'plots', 'sf1', 'agg', 'labels.gp')).read()
-        self.assertIn('array SL[3] = ["Turborel 0.3.0", "Turborel 0.1.0", "Turborel 0.2.0"]', labels)
-        sc = [x.split('"')[1] for x in labels.split('array SC[3] = [')[1].split(']')[0].split(', ')]
+        labels = json.load(open(os.path.join(self.b.RESULTS, 'cmp', 'plots', 'sf1', 'agg', 'labels.json')))
+        ss = labels['systems']
+        self.assertEqual([s['legend'] for s in ss], ['Turborel 0.3.0', 'Turborel 0.1.0', 'Turborel 0.2.0'])
+        sc = [s['colour'] for s in ss]
         self.assertEqual(sc[0], self.b.meta('turborel')['colour'])
         self.assertEqual(len(set(sc)), 3)
-        pts = labels.split('array SPT[3] = [')[1].split(']')[0].split(', ')
-        self.assertEqual((pts[0], len(set(pts))), ('7', 3))
-        self.assertIn('set style line 101 lc rgb "%s" lw 2 dt 1 ' % sc[0], labels)
+        pts = [s['point'] for s in ss]
+        self.assertEqual((pts[0], len(set(pts))), (7, 3))
+        self.assertEqual(ss[0]['dash'], '1')
         self.assertTrue(os.path.exists(os.path.join(self.b.RESULTS, 'cmp', 'plots', 'sf1', 'relative.png')))
 
-    @unittest.skipUnless(shutil.which('gnuplot'), 'no gnuplot to draw the plots')
+    @unittest.skipUnless(HAVE_MPL, 'no matplotlib to draw the figures')
     def test_packed_runs_compare_as_written(self):
         # Committed runs keep their large files gzipped, and a comparison
         # reads them back, rows and all, and packs its own large files.

@@ -453,9 +453,12 @@ def check(plan, quiet=False):
     set_work(plan)
     probs = host_problems(plan)
     deps = toml(os.path.join(ROOT, 'deps.toml'))
-    for t in ('pidstat', 'iostat', 'mpstat', 'vmstat', 'gnuplot', 'python3', 'bc', 'setpriv', 'taskset', 'setsid', 'ss', 'findmnt', 'timeout'):
+    for t in ('pidstat', 'iostat', 'mpstat', 'vmstat', 'python3', 'bc', 'setpriv', 'taskset', 'setsid', 'ss', 'findmnt', 'timeout'):
         if not shutil.which(t):
             probs.append('missing %s' % t)
+    # The figures are drawn with matplotlib, by the python3 on the path.
+    if shutil.which('python3') and subprocess.run(['python3', '-I', '-c', 'import matplotlib'], capture_output=True).returncode:
+        probs.append('missing matplotlib for python3 (the python3-matplotlib package)')
     bench = plan['raw']['benchmark']
     for t in tools(plan):
         if t == 'SYSBENCH':

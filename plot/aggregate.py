@@ -31,8 +31,8 @@ over-time plot (10 s), T its thread count (64, or the most there are) and
 W its workloads (read-write and write-only, or every workload when neither
 was run).
 
-The tables go to AGG, with labels.gp holding the legend names, colours,
-point shapes and axis choices the plot scripts read. AGG/summary.tsv has
+The tables go to AGG, with labels.json holding the legend names, colours,
+point shapes and axis choices the figures read (plot/figures.py). AGG/summary.tsv has
 one row for each case and system, AGG/flags.tsv every spread wider than 10
 percent of its median and every error rate above 0.1 percent.
 
@@ -42,7 +42,7 @@ the systems end the program with status 1 and name each cause. When the
 base or every other system lacks results, no relative numbers are made,
 which is said and is not a failure.
 """
-import argparse, glob, math, os, re, statistics as st, sys, tomllib
+import argparse, glob, json, math, os, re, statistics as st, sys, tomllib
 # The ramp of versions lies beside this file, which python3 -I leaves off
 # the path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -73,7 +73,6 @@ SPREAD, ERRMAX = 0.10, 0.001
 failures, flags = [], []
 SYSDIR = os.environ.get('BENCH_SYSTEMS_DIR') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'systems')
 SHAPES = {'circle': 7, 'square': 5, 'triangle': 9, 'inverted triangle': 11, 'diamond': 13, 'pentagon': 15}
-EDGE = '#333333'
 
 
 def fail(msg):
@@ -115,15 +114,6 @@ def mix(c, w):
     """The colour c mixed with white, w the share of white."""
     r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
     return '#%02x%02x%02x' % tuple(round(x + (255 - x) * w) for x in (r, g, b))
-
-
-def lum(c):
-    """Relative luminance of #rrggbb."""
-    def lin(x):
-        x /= 255.0
-        return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
-    r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
-    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
 
 
 META = {s: dict(meta(ADAPTER.get(s, s))) for s in ALL}
@@ -280,72 +270,44 @@ def present():
     return have, rel
 
 
-NORELAX = 'RELLOG = 0; RELMIN = 1; RELMAX = 1\n'
-
-
 def relaxis(vals):
-    """Log 2 when the values span more than 4x, linear otherwise."""
-    return 'RELLOG = %d; RELMIN = %.6g; RELMAX = %.6g\n' % (1 if max(vals) / min(vals) > 4 else 0, min(vals), max(vals))
-
-
-def gq(x):
-    return '"%s"' % str(x).replace('\\', '').replace('"', "'")
-
-
-def gparray(n, xs):
-    """A gnuplot array, or for no values a flag NAME_EMPTY, as gnuplot has no empty arrays."""
-    return 'array %s[%d] = [%s]\n' % (n, len(xs), ', '.join(gq(x) for x in xs)) if xs else '%s_EMPTY = 1\n' % n
-
-
-def gpnums(n, xs, dummy=None):
-    """A gnuplot array of numbers. With no values and a dummy, the array holds
-    the dummy alone, so a loop over none of it still parses."""
-    if not xs and dummy is not None:
-        xs = [dummy]
-    return 'array %s[%d] = [%s]\n' % (n, len(xs), ', '.join('%.6g' % x for x in xs)) if xs else '%s_EMPTY = 1\n' % n
+    """The relative axis, log 2 when the values span more than 4x, linear
+    otherwise, with the smallest and largest value plotted."""
+    if not vals:
+        return dict(log=False, min=1.0, max=1.0)
+    return dict(log=max(vals) / min(vals) > 4, min=min(vals), max=max(vals))
 
 
 def system_lines(have, rel, nt=0):
-    """The systems for the plot scripts. NS of them, SK their keys, SL their
-    legend names, SN their display names, SC, SL2 and SOL their colour, light tint and outline (empty
-    for none), SPT and SPS their point type and size, SEB the colour of their
-    error bars. Line style 100+j is system j's line, in its version's dash
-    pattern, and 120+j its dashed line.
-    NO systems have an outline, OI their places in SK.
-    NR systems are relative to the base, RI their places in SK, BASEI the
-    base's place (0 when it has no results). RSH holds the bar colours of the
-    grouped relative bars, nt of them for each relative system."""
+    """The systems for the figures, in the order given. Each has its key,
+    legend, display name, colour, light tint, outline (empty for none),
+    point type and size, dash pattern (plot/ramp.py) and grouped bar tints,
+    nt of them for a system relative to the base. rel names the systems
+    relative to the base, and base the base, with whether it has results."""
     style()
-    m = [META[s] for s in have]
-    out = 'NS = %d\nNR = %d\nBOTH = %d\n' % (len(have), len(rel), 1 if rel else 0)
-    out += gparray('SK', have) + gparray('SL', [legend(s) for s in have]) + gparray('SN', [name(s) for s in have])
-    out += gparray('SC', [x['colour'] for x in m]) + gparray('SL2', [x.get('light') or mix(x['colour'], 0.5) for x in m])
-    out += gparray('SOL', [x.get('outline', '') for x in m])
-    out += gpnums('SPT', [x['pt'] for x in m]) + gpnums('SPS', [float(x.get('point_size', 0.6)) for x in m])
-    out += gparray('SEB', ['#999999' if lum(x['colour']) < 0.05 else EDGE for x in m])
-    out += gpnums('RI', [have.index(s) + 1 for s in rel], 1)
-    oi = [j for j, x in enumerate(m, 1) if x.get('outline')]
-    out += 'NO = %d\n' % len(oi) + gpnums('OI', oi, 1)
-    out += 'BASEI = %d\n' % (have.index(BASE) + 1 if BASE in have else 0)
-    out += 'BASEL = %s\nBASEN = %s\n' % (gq(legend(BASE) if BASE in have else name(BASE)), gq(name(BASE)))
+    out = []
+    for s in have:
+        x = META[s]
+        t = tints(s)
+        out.append(dict(key=s, legend=legend(s), name=name(s), colour=x['colour'],
+                        light=x.get('light') or mix(x['colour'], 0.5), outline=x.get('outline', ''),
+                        point=x['pt'], point_size=float(x.get('point_size', 0.6)), dash=str(x['dt']),
+                        tints=[t[max(len(t) - nt + k, 0)] for k in range(nt)] if nt else []))
     names = [name(s) for s in rel]
-    out += 'RELFOR = %s\n' % gq((names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]) if names else '')
-    if nt:
-        sh = []
-        for s in rel:
-            t = tints(s)
-            sh += [t[max(len(t) - nt + k, 0)] for k in range(nt)]
-        out += gparray('RSH', sh)
-    for j, x in enumerate(m, 1):
-        pt, ps = x['pt'], float(x.get('point_size', 0.6))
-        out += 'set style line %d lc rgb "%s" lw 2 dt %s pt %d ps %g\n' % (100 + j, x['colour'], x['dt'], pt, ps)
-        out += 'set style line %d lc rgb "%s" lw 2 dt 2 pt %d ps %g\n' % (120 + j, x['colour'], pt, ps)
-    return out
+    return dict(systems=out, rel=list(rel), base=dict(
+        key=BASE, present=BASE in have, legend=legend(BASE) if BASE in have else name(BASE), name=name(BASE)),
+        relfor=(names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]) if names else '',
+        host=A.host, versions=A.versions)
 
 
-def labels(extra):
-    with open(os.path.join(agg, 'labels.gp'), 'w') as f:
-        f.write(extra)
+def labels(kind_, rel, have, relsys, nt=0, **extra):
+    """AGG/labels.json, what the figures read beside the tables."""
+    out = dict(kind=kind_, relaxis=relaxis(rel))
+    out.update(system_lines(have, relsys, nt))
+    out.update(extra)
+    with open(os.path.join(agg, 'labels.json'), 'w') as f:
+        json.dump(out, f, indent=1)
+        f.write('\n')
 
 
 def table(name, header, body):
@@ -519,9 +481,8 @@ def do_sysbench():
                   [(b, '%.1f' % m, '%.1f' % a, '%.1f' % z) + tuple(g(x) for x in p[b]) for b, m, a, z in q if b in p])
     finish_checks()
     write_flags()
-    labels((relaxis(rel) if rel else NORELAX) + system_lines(SYS, REL, len(thr)) + gparray('WLK', wls) +
-           gparray('WLN', [WLN.get(w, w) for w in wls]) + 'array THR[%d] = [%s]\n' % (len(thr), ', '.join(str(t) for t in thr)) +
-           gparray('TLW', tlw) + 'TLT = %d\nSTEP = %d\n' % (tlt, STEP))
+    labels('sysbench', rel, SYS, REL, len(thr), workloads=[dict(key=w, name=WLN.get(w, w)) for w in wls], threads=thr,
+           tl_workloads=tlw, tl_threads=tlt, step=STEP, runs=len(res[(wls[0], thr[0])][SYS[0]]))
 
 
 # --- TPC-C ----------------------------------------------------------------
@@ -613,8 +574,8 @@ def do_tpcc():
               'which keeps no times of day, so no response time over time' % ', '.join(SYS), body)
     finish_checks()
     write_flags()
-    labels((relaxis(rel) if rel else NORELAX) + system_lines(SYS, REL) + gparray('CASEK', cases) + gparray('CASEN', [cname[c] for c in cases]) +
-           'array WLEN[%d] = [%s]\n' % (len(cases), ', '.join('%.0f' % x for x in wlen)))
+    labels('tpcc', rel, SYS, REL, cases=[dict(key=c, name=cname[c], window_s=round(w)) for c, w in zip(cases, wlen)],
+           runs=len(res[cases[0]][SYS[0]]))
 
 
 # --- analytic -------------------------------------------------------------
@@ -725,9 +686,7 @@ def do_olap():
               [('%.0f' % a, '%.1f' % b, '%.2f' % c, '%.1f' % d) for a, b, c, d in resl])
     write_flags()
     allrel = [r for s in REL for r in relv[s] + [gm[s]]]
-    labels((relaxis(allrel) if allrel else NORELAX) + system_lines(SYS, REL) + gparray('QN', qs) + 'NQ = %d\n' % len(qs) +
-           'array TEND[%d] = [%s]\n' % (len(tend), ', '.join('%.4g' % x for x in tend)) +
-           'QMIN = %.4g\nQMAX = %.4g\n' % (min(ymin), max(ymax)))
+    labels('olap', allrel, SYS, REL, queries=qs, tend=tend, qmin=min(ymin), qmax=max(ymax), runs=len(by_sys[SYS[0]]))
 
 
 {'sysbench': do_sysbench, 'tpcc': do_tpcc, 'olap': do_olap}[kind]()

@@ -64,7 +64,7 @@ Each is told in full in [§6](#6-the-decisions).
 | ID | Rule | Checked by |
 |---|---|---|
 | R-STYLE-1 | A bash script **shall** pass `bash -n` and shellcheck, and begin `set -euo pipefail` unless it says why not. | CI |
-| R-STYLE-2 | Python **shall** run on 3.11 or later with the standard library alone, and compile cleanly. | CI |
+| R-STYLE-2 | Python **shall** run on 3.11 or later with the standard library alone, and compile cleanly. The figures alone also use matplotlib 3.5 or later (D8). | CI |
 | R-STYLE-3 | A script **shall** say how it is called in its opening comment, and print that when called wrongly. | review |
 
 ### R-SIZE: short functions and files
@@ -212,13 +212,21 @@ label.
 
 #### D6. One plot spec, generic over systems
 
-Every plot follows the plot spec, in one gnuplot style. Plots and
-aggregates take any number of systems. A relative plot divides by the
-base system the plan names, drawn as the dashed grey line at 1.00, and
-higher is better for the other systems. Every bar or point is the median
-of the runs, with the spread from min to max, and a title names the error
-bars only when there is a spread to draw. A note inside a panel stays
-inside it.
+Every plot follows the plot spec, in one matplotlib style
+(plot/figstyle.py). Plots and aggregates take any number of systems.
+Each figure answers one question, which its title says in plain words
+with the way that is better, and a caption file beside it says in a
+sentence or two what it shows. A relative figure divides by the base
+system the plan names, drawn as the dashed grey line at 1.00 on a log
+axis, and higher is better for the other systems, which the figure says
+on each side of the line. Every bar or point is the median of the runs,
+with the spread from min to max when there is one. Legends stand above
+the plot area, never over the data. An axis spans the data, a log axis
+its own decades, and a linear one starts at 0 for a count or a share. A
+server measure that stays at zero is left out and its caption says so.
+Each system keeps its colour in every figure, a light one with a dark
+outline, and the server's measures of one system take colours that
+readers with a common colour blindness tell apart.
 
 Versions of one system in one plot read apart in colour and in grey
 (plot/ramp.py). The newest, by its version number, keeps the system's
@@ -265,8 +273,9 @@ rule of D11.
 
 Units and helpers are bash, close to the tools they drive. The runner,
 extraction, aggregates and the host collector are Python 3.11 or later,
-with its standard library and `tomllib` alone. Plots are gnuplot. The
-suite installs nothing into a system it measures.
+with its standard library and `tomllib` alone. The figures alone are
+drawn with matplotlib (plot/figures.py), the one library beyond the
+standard one. The suite installs nothing into a system it measures.
 
 #### D9. Every system fully durable, every setting with its reason
 

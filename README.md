@@ -20,8 +20,8 @@ the machine beyond its provider and hardware.
 
 ## Requirements
 
-- Linux, with bash, Python 3.11 or later, gnuplot and sysstat. On Ubuntu
-  `sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git build-essential python3 gnuplot-nox sysstat bc tcl procps iproute2 util-linux curl`
+- Linux, with bash, Python 3.11 or later with matplotlib, and sysstat. On Ubuntu
+  `sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git build-essential python3 python3-matplotlib sysstat bc tcl procps iproute2 util-linux curl`
   installs every tool the runner checks for, and `export TCLSH=/usr/bin/tclsh8.6` names the Tcl shell.
 - The systems a plan names, at the versions it names. `./bench install`
   prints the steps for each.
@@ -43,6 +43,27 @@ the machine beyond its provider and hardware.
 
 `./bench run --dry-run PLAN` prints a plan's units in order and runs
 none.
+
+## Plots
+
+`./bench plot RUN_ID` makes the tables and figures of a finished run
+again from its committed raw results, under `results/<run-id>/plots/`,
+one directory for each case. A run makes them itself when it ends. For
+each case it extracts the raw files to `data/`, gathers the tables in
+`agg/` and draws each figure as NAME.png and NAME.svg, with its caption
+in NAME.caption.txt, ready for an article. The relative figure comes
+first when the run measured a system beside its base, then each system's
+own figures. `plot/plot.sh` runs the same steps on one case, and its
+header gives the options.
+
+```sh
+./bench plot tpcc-postgresql-20261130T170928Z
+plot/plot.sh olap RAW OUT --systems "turborel clickhouse" --base clickhouse --desc "TPC-H SF10" --case sf10
+```
+
+The figures need python3 with matplotlib 3.5 or later, the
+`python3-matplotlib` package on Ubuntu, and nothing else. Their look is
+in `plot/figstyle.py` and the figures themselves in `plot/figures.py`.
 
 ## Layout
 

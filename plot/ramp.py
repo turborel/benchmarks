@@ -27,9 +27,10 @@ HUE_STEP = 6.0        # degrees a step, from three versions on
 MIN_DE, OTHER_DE = 0.08, 0.12
 TURN_LUM = 0.179
 EDGE = '#333333'
-# gnuplot's filled point types, then the open ones, and the dash patterns
-# after the solid line. Dash 2 is the base line's and dash 3 the page
-# cache's, so neither is a version's.
+# The filled point types, then the open ones, as numbers that
+# plot/figstyle.py turns into markers, and the dash patterns after the
+# solid line. Dash 2 looks like the base line's dash and dash 3 like
+# its dots, so neither is a version's.
 POINTS = [7, 5, 9, 11, 13, 15, 6, 4, 8, 10, 12, 14]
 DASHES = ['1', '4', '5', '(14,6)', '(6,3,2,3,2,3)', '(2,4)', '(20,4,4,4)']
 

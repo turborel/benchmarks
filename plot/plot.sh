@@ -18,8 +18,10 @@
 # --versions gives, of the systems and tools the run measured with.
 #
 # Each raw run directory (one holding manifest.txt, under a runN directory)
-# is extracted to PLOTS/data, the tables go to PLOTS/agg, and the plots to
-# PLOTS as NAME.png and NAME.svg. For olap the rows of each system are
+# is extracted to PLOTS/data, the tables go to PLOTS/agg, and the figures
+# to PLOTS as NAME.png and NAME.svg, each with its caption in
+# NAME.caption.txt, drawn by plot/figures.py in the look of plot/figstyle.py
+# with python3 and matplotlib. For olap the rows of each system are
 # compared with the base's first, and any difference the expected file
 # does not list stops the plots, removes PLOTS/agg and leaves the
 # comparison as PLOTS/results-compared.txt, with status 3. Any other
@@ -43,7 +45,8 @@ while [ $# -gt 0 ]; do
   shift 2
 done
 P=$(cd "$(dirname "$0")" && pwd)
-for c in gnuplot python3; do command -v "$c" >/dev/null || die "missing $c"; done
+command -v python3 >/dev/null || die "missing python3"
+python3 -I -c 'import matplotlib' 2>/dev/null || die "missing matplotlib for python3 (the python3-matplotlib package)"
 [ -d "$RESULTS" ] || die "no results directory $RESULTS"
 [ -n "$SYSTEMS" ] || die "--systems is needed"
 [ -n "$BASE" ] || die "--base is needed"
@@ -66,7 +69,7 @@ esac
 mkdir -p "$PLOTS"
 PLOTS=$(cd "$PLOTS" && pwd)
 rm -rf "$PLOTS/data" "$PLOTS/agg"
-rm -f "$PLOTS"/*.png "$PLOTS"/*.svg
+rm -f "$PLOTS"/*.png "$PLOTS"/*.svg "$PLOTS"/*.caption.txt
 
 # Extract every raw run directory. For olap only the case's runs count,
 # and the check pass beside them holds rows, not timings.
@@ -129,20 +132,16 @@ olap)
   fi;;
 esac
 
-# The plots, as PNG and as SVG. A gnuplot warning (an empty or unreadable
-# file) fails the step as an error does.
-q() { printf '%s' "${1//\'/}"; }
+# The figures, as PNG and SVG with a caption file each (plot/figures.py).
+# A matplotlib warning, a panel with nothing drawn or no figures at all
+# fail the step as an error does.
+log=$PLOTS/agg/figures.log
+python3 -I "$P/figures.py" "$KIND" "$PLOTS/agg" "$PLOTS" ${DESC:+--desc "$DESC"} > "$log" 2>&1 \
+  || { cat "$log" >&2; die "figures.py failed making the figures"; }
+if grep -qi 'warning' "$log"; then cat "$log" >&2; die "figures.py warned making the figures"; fi
+grep -v '^figures.py: made ' "$log" | sed 's/^/plot.sh: /' || true
 for term in png svg; do
-  case "$KIND" in
-  sysbench) VARS="desc='$(q "$DESC")'";;
-  tpcc) VARS="";;
-  olap) VARS="bench='$(q "$DESC")'";;
-  esac
-  log=$PLOTS/agg/gnuplot-$term.log
-  (cd "$P" && gnuplot -e "agg='$PLOTS/agg'; out='$PLOTS'; term='$term'; hostl='$(q "$HOST")'; verl='$(q "$VERSIONS")'; $VARS" "$KIND.gp") > "$log" 2>&1 \
-    || { cat "$log" >&2; die "gnuplot failed making the $term plots"; }
-  if grep -qi 'warning' "$log"; then cat "$log" >&2; die "gnuplot warned making the $term plots"; fi
-  ls "$PLOTS"/*."$term" >/dev/null 2>&1 || die "gnuplot made no $term plots"
+  ls "$PLOTS"/*."$term" >/dev/null 2>&1 || die "figures.py made no $term figures"
 done
 if [ -s "$PLOTS/agg/flags.tsv" ] && [ "$(grep -vc '^#' "$PLOTS/agg/flags.tsv")" -gt 0 ]; then
   echo "flags, for the report: $(grep -vc '^#' "$PLOTS/agg/flags.tsv") in $PLOTS/agg/flags.tsv"
