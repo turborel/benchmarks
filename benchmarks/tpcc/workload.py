@@ -28,7 +28,7 @@ def checkpoint_period(p):
 
 
 def window_text(p):
-    return 'The timed window is %d minutes, so a checkpoint every %g minutes.' % (p['duration_min'], p['duration_min'] / 2)
+    return 'The timed window is %d minutes, and the suite\'s period is half of it, %g minutes.' % (p['duration_min'], p['duration_min'] / 2)
 
 
 def units(p, systems, caps):

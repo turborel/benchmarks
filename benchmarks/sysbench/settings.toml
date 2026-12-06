@@ -3,14 +3,15 @@
 [[notes]]
 topic = "checkpoints"
 text = """
-Every system follows one rule. A checkpoint starts every half timed window, by
-time. {window} Each unit counts the checkpoints that began in every timed window,
-as each system reports them, into the window's manifest, and the run's manifest
-gathers the counts. A timed window that writes and is at least one checkpoint period
-long must hold a checkpoint, and a count of 0 there fails the unit, so no
-system is measured over a window that skipped its checkpoint. No count trigger
-was calibrated. Each system's count triggers are set so high that only the
-time rule fires."""
+Each system checkpoints by its own triggers, at the period its note below
+gives. A system whose config takes the suite's period starts a checkpoint
+every half timed window, by time. {window} Each unit counts the checkpoints
+that began in every timed window, as each system reports them, into the
+manifest, and the run's manifest gathers the counts. A timed window that
+writes and is at least as long as the system's checkpoint period must hold
+a checkpoint, and a count of 0 there fails the unit, so no system is
+measured over a window that skipped its checkpoint. A shorter window is
+recorded as not planned to hold one."""
 
 [[notes]]
 topic = "query_memory"

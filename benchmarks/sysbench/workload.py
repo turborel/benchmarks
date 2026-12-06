@@ -34,7 +34,7 @@ def checkpoint_period(p):
 
 
 def window_text(p):
-    return 'A timed window is %d s per thread step, so a checkpoint every %d s.' % (p['seconds'], checkpoint_period(p))
+    return 'A timed window is %d s per thread step, and the suite\'s period is half of it, %d s.' % (p['seconds'], checkpoint_period(p))
 
 
 def units(p, systems, caps):
