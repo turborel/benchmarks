@@ -11,7 +11,8 @@ TURBOREL_SRC=${TURBOREL_SRC:-$HOME/turborel}
 SYS_DURABILITY="LOG.COMMIT_SYNC=ON LOG.DURABILITY=DATA"
 TR_PORT=${TR_PORT:-17422}
 PROCNAMES="turboreld"
-# The database's owner. srv.sh makes it in a loaded database without one.
+# The database's owner. srv.sh makes it in a loaded database without one,
+# and tr_unkeep sets database settings back to their defaults as the owner.
 TR_OWNER=KIT
 
 trq() { "$TURBOREL_BIN/turborel" -p "$TR_PORT" "$@"; }
@@ -86,8 +87,26 @@ sys_start() {
     --log "$WORK/logs/turborel.log" >>"$WORK/logs/turborel.out" 2>&1 </dev/null &
   PID=$!
   wait_port "$TR_PORT" 600 || { tail -20 "$WORK/logs/turborel.out"; kill "$PID"; return 1; }
+  tr_unkeep "$CONF" || { kill "$PID"; return 1; }
   V=$(sys_version)
   state_write "$PID" turboreld "$V ${C:0:12}" "$CONF" "$D" "$C"
+}
+# The settings --config and --set give are kept with the database, so a
+# copy loaded under an earlier config would keep a value the config now
+# leaves to its default. Each setting the database keeps that neither the
+# config nor sys_start gives is set back to its default, by the owner.
+#   tr_unkeep CONF
+tr_unkeep() {
+  local given kept s
+  given=$(awk '/^\[/ {gsub(/[][ ]/, ""); t = $0; next} /^[A-Z_]+ *=/ {sub(/ *=.*/, ""); print t "." $0}' "$1")
+  given+=$'\nSERVER.HOST\nSERVER.PORT\nSERVER.TRUST_LOCAL'
+  kept=$(trq -U "${DB:-SYSTEM}" -t -c "SELECT SETTING_NAME FROM INFORMATION_SCHEMA.SETTINGS WHERE VALUE_SOURCE = 'DATABASE' AND TAKES_EFFECT NOT IN ('START', 'CREATION') ORDER BY SETTING_NAME" 2>&1) \
+    || { echo "cannot read the settings the database keeps: $kept" >&2; return 1; }
+  for s in $(awk 'NF {print $1}' <<<"$kept"); do
+    [[ "$s" =~ ^[A-Z_]+\.[A-Z_0-9]+$ ]] || { echo "unexpected setting name '$s' among those the database keeps" >&2; return 1; }
+    grep -qx "$s" <<<"$given" && continue
+    trq -U "$TR_OWNER" -q -c "SET DATABASE $s = DEFAULT" > /dev/null || { echo "could not set $s back to its default" >&2; return 1; }
+  done
 }
 sys_stop() {
   kill -TERM "$PID" 2>/dev/null || true
@@ -137,7 +156,7 @@ sys_relation_files() { find "$1" -maxdepth 1 -type f \( -name 'catalog.*' -o -na
 # The settings a run depends on, read from inside a client session of the
 # running server, as "setting key: value" lines for the manifest.
 sys_settings() {
-  trq -U "${DB:-SYSTEM}" -t -c "SELECT SETTING_NAME, SETTING_VALUE FROM INFORMATION_SCHEMA.SETTINGS WHERE SETTING_NAME IN ('LOG.COMMIT_SYNC', 'LOG.DURABILITY', 'LOG.SYNC_AFTER_MS', 'SERVER.WORKERS', 'STORAGE.POOL_BYTES', 'CHECKPOINT.AFTER_BYTES', 'CHECKPOINT.AFTER_CHANGES', 'CHECKPOINT.AFTER_MS', 'EXECUTOR.DEGREE', 'MEMORY.WORK_BYTES') ORDER BY SETTING_NAME" 2>&1 \
+  trq -U "${DB:-SYSTEM}" -t -c "SELECT SETTING_NAME, SETTING_VALUE FROM INFORMATION_SCHEMA.SETTINGS WHERE SETTING_NAME IN ('LOG.COMMIT_SYNC', 'LOG.DURABILITY', 'LOG.SYNC_AFTER_MS', 'SERVER.WORKERS', 'SERVER.MAX_CONNECTIONS', 'MEMORY.LIMIT_BYTES', 'MEMORY.BUDGET_BYTES', 'STORAGE.POOL_BYTES', 'STORAGE.SYSTEM_CACHE_BYTES', 'CHECKPOINT.AFTER_BYTES', 'CHECKPOINT.AFTER_CHANGES', 'CHECKPOINT.AFTER_MS', 'EXECUTOR.DEGREE', 'MEMORY.WORK_BYTES') ORDER BY SETTING_NAME" 2>&1 \
     | awk -F'|' 'NF >= 2 {gsub(/ /, "", $1); gsub(/^ +| +$/, "", $2); print "setting " $1 ": " $2}'
 }
 
@@ -189,7 +208,7 @@ sys_settle() {
   } > "$f" 2>&1
 }
 
-# Turborel's own time trigger, CHECKPOINT.AFTER_MS in each config, starts
+# Turborel's own time trigger, CHECKPOINT.AFTER_MS at its default, starts
 # its checkpoints, so the pacer only waits.
 sys_ckpt_pace() { exec sleep infinity; }
 # The checkpoints that began in a window, from the checkpoint_taken
