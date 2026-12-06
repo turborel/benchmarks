@@ -26,17 +26,17 @@ comes first. Its checkpoint_taken diagnostics give the count."""
 topic = "query_memory"
 benchmarks = ["oltp"]
 text = """
-Turborel keeps MEMORY.WORK_BYTES at 256 MiB. MEMORY.BUDGET_BYTES is the pool
-plus 16 GiB, which holds a full work area for each of the 32 statements
-SERVER.WORKERS lets run at once, twice over."""
+Turborel keeps MEMORY.WORK_BYTES at its default, 256 MiB. Its memory budget
+is three quarters of the limit of 128 GiB, its default under that limit."""
 
 [[notes]]
 topic = "caches"
 benchmarks = ["tpch/native", "clickbench"]
 text = """
 Turborel reads every page through its buffer pool, STORAGE.POOL_BYTES, with
-the OS cache beside it for what the pool does not hold. The pool is the
-counterpart of an OS page cache that holds the dataset."""
+the OS cache beside it for what the pool does not hold. The pool takes half
+of the memory budget, the most it may hold under a limit, and the work areas
+share the other half."""
 
 [[connection]]
 setting = "SERVER.HOST"
@@ -54,7 +54,7 @@ why = "Set by the adapter with --set [tr-settings]"
 setting = "SERVER.TRUST_LOCAL"
 default = "OFF"
 here = "ON"
-why = "Set by the adapter with --set. A client of this machine is trusted as who it says, as PostgreSQL's trust authentication does [tr-settings]"
+why = "Set by the adapter with --set. The sysbench and HammerDB drivers sign in as a client of this machine with no password, and a client of this machine is then trusted as who it says. A client of another machine would still prove who it is, and the server listens on the loopback address alone [tr-settings]"
 
 [[connection]]
 setting = "server log"

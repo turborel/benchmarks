@@ -1,43 +1,55 @@
-# Turborel for TPC-H and ClickBench against ClickHouse. Fully durable. Each
-# setting gives the default, then why, by the same rule as ClickHouse's config.
+# Turborel for TPC-H and ClickBench through its own protocol. Fully durable.
+# A setting this file leaves out keeps its default. Each one given here says
+# its default, then why these benchmarks need another value.
 
 # SERVER.WORKERS stays at its default, four per processor, so 32 statements
 # run at once on the 8 server cores. Each unit records it in its manifest.
 
 [MEMORY]
-# Default 1 GiB. ClickHouse may use 0.9 of RAM (max_server_memory_usage_to_ram_ratio,
-# its default), with no limit per query. The same 0.9 of RAM here, 112 GiB on
-# 128 GB, which the plans' machine has.
-BUDGET_BYTES = 120259084288
-# Default 256 MiB. ClickHouse spills a grouping, sort or join at half the
-# memory it may use (max_bytes_ratio_before_external_* = 0.5). A Turborel
-# operator spills past this, and past half the free budget as it starts.
-WORK_BYTES = 60129542144
+# Default 0, the limit of the server's container, or none. The suite sizes
+# every system for the plans' machine, which holds 128 GiB, and this gives
+# Turborel that memory as its limit. Under a limit MEMORY.BUDGET_BYTES
+# defaults to three quarters of it, 96 GiB, the last quarter left to the
+# process's own threads, connections and allocator. Each unit records both
+# in its manifest.
+LIMIT_BYTES = 137438953472
+# Default 1 GiB, and under a limit three quarters of it. Here that share,
+# 96 GiB. It is given because the database sizes its buffer pool as it
+# opens, before it follows the limit, and a pool larger than the budget
+# then held would be refused.
+BUDGET_BYTES = 103079215104
+# Default 256 MiB. The operators' grants share half of what the buffer pool
+# leaves of the budget, 24 GiB, and each takes half of what is free of that
+# share as it starts. A unit runs one query at a time, so this lets that
+# rule alone bound a sort, hash join or grouping, which then spills only
+# past the share.
+WORK_BYTES = 25769803776
 
 [STORAGE]
-# Default 128 MiB. ClickHouse caches table data only in the OS page cache,
-# which holds the whole dataset after the warm-up pass. Turborel reads every
-# page through its pool, so the pool is the counterpart. It holds the hot
-# columns and the OS cache keeps the rest, as it does for ClickHouse. It is
-# ordinary memory, not huge pages; Turborel does not use huge pages.
+# Default 128 MiB, and under a limit an eighth of the budget. Turborel reads
+# every page through its pool, so the pool takes half the budget, 48 GiB,
+# the most it may hold under a limit, and leaves the other half to the work
+# areas. It holds the hot columns, and the OS cache keeps the rest. It is
+# ordinary memory, not huge pages. Turborel does not use huge pages.
 POOL_BYTES = 51539607552
-# Default 4 GiB. Planner only. The OS cache beyond the pool.
-SYSTEM_CACHE_BYTES = 68719476736
+# Default 4 GiB. Planner only. What the OS cache holds of the data file
+# beyond the pool after the warm-up pass, which reads every file. The limit
+# less the pool and the work areas' share leaves 56 GiB to it.
+SYSTEM_CACHE_BYTES = 60129542144
 
-# EXECUTOR.DEGREE and EXECUTOR.WORKERS stay 0, their defaults. 8 threads on the
-# 8 pinned cores, as max_threads = 8.
+# EXECUTOR.DEGREE and EXECUTOR.WORKERS stay 0, their defaults, so a query
+# runs on as many threads as the machine gives the server, 8 on the 8
+# pinned cores, its own among them.
 
-[CHECKPOINT]
-# Defaults 1 GiB and 4,000,000. Checkpoints do not matter in the timed
-# passes, as the queries write nothing. A 100M-row load would checkpoint
-# dozens of times, and ClickHouse has no log to checkpoint, so these keep
-# checkpoints far apart while loading. Load times only.
-AFTER_BYTES = 17179869184
-AFTER_CHANGES = 64_000_000
+# CHECKPOINT.AFTER_MS, AFTER_BYTES and AFTER_CHANGES stay at their defaults.
+# The timed passes write nothing, so checkpoints come only while loading.
+# A checkpoint merges into the data file only the pages written since the
+# last one, so a load's checkpoints write each new page about once however
+# often they come.
 
 [LOG]
-# The defaults, kept on purpose. Commits are synced, as the ClickHouse tables
-# fsync each inserted and merged part (fsync_after_insert, fsync_part_directory,
-# min_rows_to_fsync_after_merge, set on each table).
+# The defaults, kept on purpose. The suite's rule for every system is that
+# a commit is durable before it is acknowledged, so each commit waits for
+# its log record to be synced by fdatasync.
 COMMIT_SYNC = "ON"
 DURABILITY = "DATA"

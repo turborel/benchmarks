@@ -1,36 +1,49 @@
-# Turborel for TPC-C through HammerDB's TPROC-C driver. Fully durable. Each
-# setting gives the default, then why, by the same rule as the PostgreSQL
-# config of this benchmark.
+# Turborel for TPC-C through HammerDB's TPROC-C driver. Fully durable. A
+# setting this file leaves out keeps its default. Each one given here says
+# its default, then why this benchmark needs another value.
 
 [SERVER]
-# Default 100. The same as the other system's max_connections.
+# Default 100. The plan runs up to 128 virtual users, each a connection,
+# beside HammerDB's monitor and the few sessions the suite opens to read
+# the settings, the counts and the checkpoints. 200 leaves room for all.
 MAX_CONNECTIONS = 200
 # SERVER.WORKERS stays at its default, four per processor, so 32 statements
 # run at once on the 8 server cores. Each unit records it in its manifest.
 
-[STORAGE]
-# Default 128 MiB. The buffer pool, the same size as PostgreSQL's
-# shared_buffers in this benchmark. It is ordinary memory, not huge pages;
-# Turborel does not use huge pages. Turborel also reads through the OS
-# cache, as PostgreSQL does.
-POOL_BYTES = 68719476736
-# Default 4 GiB. Planner only. What the OS cache holds beyond the pool,
-# effective_cache_size (90 GB) less the pool.
-SYSTEM_CACHE_BYTES = 27917287424
-
 [MEMORY]
-# Default 1 GiB. All the pool, work areas and caches may reserve. The 64 GiB
-# pool and 16 GiB more, which holds a full work area of 256 MiB for each of
-# the 32 statements SERVER.WORKERS lets run at once, twice over.
-BUDGET_BYTES = 85899345920
-# Default 256 MiB. Kept. Both systems keep their default query memory in the
-# OLTP benchmarks, as PostgreSQL keeps work_mem at 4MB and hash_mem_multiplier at 2.0.
-WORK_BYTES = 268435456
+# Default 0, the limit of the server's container, or none. The suite sizes
+# every system for the plans' machine, which holds 128 GiB, and this gives
+# Turborel that memory as its limit. Each unit records it in its manifest.
+LIMIT_BYTES = 137438953472
+# Default 1 GiB, and under a limit three quarters of it. Here that share,
+# 96 GiB. The last quarter is left to the process's own threads,
+# connections and allocator. It is given because the database sizes its
+# buffer pool as it opens, before it follows the limit, and a pool larger
+# than the budget then held would be refused.
+BUDGET_BYTES = 103079215104
 
-[EXECUTOR]
-# Default 0, as many threads as the workers. 1 keeps each statement on its own
-# thread, as max_parallel_workers_per_gather = 0 does.
-DEGREE = 1
+[STORAGE]
+# Default 128 MiB, and under a limit an eighth of the budget. Turborel
+# reads every page through its pool, and a page the pool misses is read
+# again from the OS cache and takes a frame from another. Statements here
+# hold few work areas, so the pool takes half the budget, 48 GiB, the most
+# it may hold under a limit, and keeps more of the working set. A sweep of
+# the pool's share on the suite's sysbench tables chose it over the
+# default. It is ordinary memory, not huge pages. Turborel does not use
+# huge pages.
+POOL_BYTES = 51539607552
+
+# MEMORY.WORK_BYTES stays at its default, 256 MiB. No transaction of this
+# benchmark sorts, joins or groups more than a few hundred rows.
+#
+# STORAGE.SYSTEM_CACHE_BYTES stays at its default. Only the planner reads
+# it, and every statement here reads by key, a plan no price of a pool miss
+# changes.
+#
+# EXECUTOR.DEGREE stays at its default, as many threads as the workers. The
+# planner runs a part on several threads only if it reads at least
+# EXECUTOR.PARALLEL_MIN_ROWS rows, and every statement here reads a few
+# hundred at most, so each runs on its own thread.
 
 [CHECKPOINT]
 # Kept at the product's defaults, CHECKPOINT.AFTER_MS, AFTER_BYTES and
@@ -43,7 +56,8 @@ DEGREE = 1
 # counts the checkpoint_taken diagnostics in every timed window.
 
 [LOG]
-# The defaults, kept on purpose. Each commit waits for its log record to be
-# synced by fdatasync, as synchronous_commit = on with wal_sync_method = fdatasync.
+# The defaults, kept on purpose. The suite's rule for every system is that
+# a commit is durable before it is acknowledged, so each commit waits for
+# its log record to be synced by fdatasync.
 COMMIT_SYNC = "ON"
 DURABILITY = "DATA"

@@ -1,44 +1,58 @@
-# Turborel for TPC-H through HammerDB's TPROC-H driver against PostgreSQL at
-# SF10 and SF30. Fully durable. Each setting gives the default, then why, by
-# the same rule as the PostgreSQL config of this benchmark.
+# Turborel for TPC-H through HammerDB's TPROC-H driver, at SF10 and SF30.
+# Fully durable. A setting this file leaves out keeps its default. Each one
+# given here says its default, then why this benchmark needs another value.
 
-[SERVER]
-# Default 100. Kept, the same as the other system's max_connections.
-MAX_CONNECTIONS = 100
+# SERVER.MAX_CONNECTIONS stays at its default, 100. One virtual user runs
+# the queries, beside HammerDB's monitor and the suite's own few sessions.
 # SERVER.WORKERS stays at its default, four per processor, so 32 statements
 # run at once on the 8 server cores. Each unit records it in its manifest.
 
-[STORAGE]
-# Default 128 MiB. The buffer pool, the same size as PostgreSQL's
-# shared_buffers in this benchmark, and larger than either scale factor's
-# column store. It is ordinary memory, not huge pages; Turborel does not use
-# huge pages. Turborel also reads through the OS cache, as PostgreSQL does.
-POOL_BYTES = 51539607552
-# Default 4 GiB. Planner only. What the OS cache holds beyond the pool,
-# effective_cache_size (90 GB) less the pool.
-SYSTEM_CACHE_BYTES = 45097156608
-
 [MEMORY]
-# Default 1 GiB. All the pool, work areas and caches may reserve. The pool
-# plus room for work areas, as PostgreSQL's shared_buffers plus work_mem.
-BUDGET_BYTES = 85899345920
-# Default 256 MiB. The most one sort, hash or grouping holds before it
-# spills, as work_mem x hash_mem_multiplier (256MB x 4).
-WORK_BYTES = 1073741824
+# Default 0, the limit of the server's container, or none. The suite sizes
+# every system for the plans' machine, which holds 128 GiB, and this gives
+# Turborel that memory as its limit. Under a limit MEMORY.BUDGET_BYTES
+# defaults to three quarters of it, 96 GiB, the last quarter left to the
+# process's own threads, connections and allocator. Each unit records both
+# in its manifest.
+LIMIT_BYTES = 137438953472
+# Default 1 GiB, and under a limit three quarters of it. Here that share,
+# 96 GiB. It is given because the database sizes its buffer pool as it
+# opens, before it follows the limit, and a pool larger than the budget
+# then held would be refused.
+BUDGET_BYTES = 103079215104
+# Default 256 MiB. The operators' grants share half of what the buffer pool
+# leaves of the budget, 24 GiB, and each takes half of what is free of that
+# share as it starts. One virtual user runs one query at a time, so this
+# lets that rule alone bound a sort, hash join or grouping, which then
+# spills only past the share.
+WORK_BYTES = 25769803776
 
-# EXECUTOR.DEGREE and EXECUTOR.WORKERS stay 0, their defaults. 8 threads on the
-# 8 pinned cores, the statement's own among them, as leader plus 7 workers.
+[STORAGE]
+# Default 128 MiB, and under a limit an eighth of the budget. Turborel reads
+# every page through its pool, so the pool takes half the budget, 48 GiB,
+# the most it may hold under a limit, and leaves the other half to the work
+# areas. It holds more than either scale factor's column store. It is
+# ordinary memory, not huge pages. Turborel does not use huge pages.
+POOL_BYTES = 51539607552
+# Default 4 GiB. Planner only. What the OS cache holds of the data file
+# beyond the pool after the warm-up set. The limit less the pool and the
+# work areas' share leaves 56 GiB to it.
+SYSTEM_CACHE_BYTES = 60129542144
 
-[CHECKPOINT]
-# Defaults 1 GiB and 4,000,000. Checkpoints do not matter in the timed sets,
-# as the queries write nothing. These only keep checkpoints far apart while
-# the schema is built, as max_wal_size and checkpoint_timeout do for PostgreSQL.
-AFTER_BYTES = 34359738368
-AFTER_CHANGES = 64000000
+# EXECUTOR.DEGREE and EXECUTOR.WORKERS stay 0, their defaults, so a query
+# runs on as many threads as the machine gives the server, 8 on the 8
+# pinned cores, its own among them.
+
+# CHECKPOINT.AFTER_MS, AFTER_BYTES and AFTER_CHANGES stay at their defaults.
+# The timed sets write nothing, so checkpoints come only while the schema
+# is built. A checkpoint merges into the data file only the pages written
+# since the last one, so a load's checkpoints write each new page about
+# once however often they come.
 
 [LOG]
-# The defaults, kept on purpose. Each commit waits for its log record to be
-# synced by fdatasync, as synchronous_commit = on with wal_sync_method = fdatasync.
+# The defaults, kept on purpose. The suite's rule for every system is that
+# a commit is durable before it is acknowledged, so each commit waits for
+# its log record to be synced by fdatasync.
 COMMIT_SYNC = "ON"
 DURABILITY = "DATA"
 
