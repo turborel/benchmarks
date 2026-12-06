@@ -11,8 +11,7 @@ TURBOREL_SRC=${TURBOREL_SRC:-$HOME/turborel}
 SYS_DURABILITY="LOG.COMMIT_SYNC=ON LOG.DURABILITY=DATA"
 TR_PORT=${TR_PORT:-17422}
 PROCNAMES="turboreld"
-# The database's owner. srv.sh makes it in a loaded database without one,
-# and the checkpoint pacer sets its database setting as the owner.
+# The database's owner. srv.sh makes it in a loaded database without one.
 TR_OWNER=KIT
 
 trq() { "$TURBOREL_BIN/turborel" -p "$TR_PORT" "$@"; }
@@ -73,10 +72,10 @@ sys_conf_files() { sys_conf "$1"; }
 sys_start() {
   local D=$1 CONF V C PID
   CONF=$(sys_conf "$BENCHMARK"); mkdir -p "$D"
-  # Database settings are set by the database's owner alone, and the
-  # checkpoint pacer sets one. A loaded database with no users gets the
-  # owner KIT, with a random password no one needs, as clients of this
-  # machine are trusted (SERVER.TRUST_LOCAL below).
+  # Database settings are set by the database's owner alone. A loaded
+  # database with no users gets the owner KIT, with a random password no
+  # one needs, as clients of this machine are trusted (SERVER.TRUST_LOCAL
+  # below).
   if [ -e "$D/catalog.0" ] && ! "$TURBOREL_BIN/turboreld" --dir "$D" user list 2>/dev/null | grep -q '(owner)'; then
     head -c 24 /dev/urandom | base64 | "$TURBOREL_BIN/turboreld" --dir "$D" user add "$TR_OWNER" --owner > /dev/null 2>&1
     "$TURBOREL_BIN/turboreld" --dir "$D" user list 2>/dev/null | grep -q "^$TR_OWNER (owner)" || { echo "could not make $TR_OWNER the owner of $D" >&2; return 1; }
@@ -138,7 +137,7 @@ sys_relation_files() { find "$1" -maxdepth 1 -type f \( -name 'catalog.*' -o -na
 # The settings a run depends on, read from inside a client session of the
 # running server, as "setting key: value" lines for the manifest.
 sys_settings() {
-  trq -U "${DB:-SYSTEM}" -t -c "SELECT SETTING_NAME, SETTING_VALUE FROM INFORMATION_SCHEMA.SETTINGS WHERE SETTING_NAME IN ('LOG.COMMIT_SYNC', 'LOG.DURABILITY', 'LOG.SYNC_AFTER_MS', 'SERVER.WORKERS', 'STORAGE.POOL_BYTES', 'CHECKPOINT.AFTER_BYTES', 'CHECKPOINT.AFTER_CHANGES', 'EXECUTOR.DEGREE', 'MEMORY.WORK_BYTES') ORDER BY SETTING_NAME" 2>&1 \
+  trq -U "${DB:-SYSTEM}" -t -c "SELECT SETTING_NAME, SETTING_VALUE FROM INFORMATION_SCHEMA.SETTINGS WHERE SETTING_NAME IN ('LOG.COMMIT_SYNC', 'LOG.DURABILITY', 'LOG.SYNC_AFTER_MS', 'SERVER.WORKERS', 'STORAGE.POOL_BYTES', 'CHECKPOINT.AFTER_BYTES', 'CHECKPOINT.AFTER_CHANGES', 'CHECKPOINT.AFTER_MS', 'EXECUTOR.DEGREE', 'MEMORY.WORK_BYTES') ORDER BY SETTING_NAME" 2>&1 \
     | awk -F'|' 'NF >= 2 {gsub(/ /, "", $1); gsub(/^ +| +$/, "", $2); print "setting " $1 ": " $2}'
 }
 
@@ -190,21 +189,9 @@ sys_settle() {
   } > "$f" 2>&1
 }
 
-# Turborel has no time trigger for checkpoints, so the pacer sets
-# CHECKPOINT.AFTER_CHANGES to 1 every PERIOD seconds, first at half a
-# period, so the next commit takes a checkpoint, and at once sets it back.
-sys_ckpt_pace() {
-  local P=$1 HIGH
-  HIGH=$(trq -U "$TR_OWNER" -t -c "SELECT SETTING_VALUE FROM INFORMATION_SCHEMA.SETTINGS WHERE SETTING_NAME = 'CHECKPOINT.AFTER_CHANGES'" | awk 'NF{print $1; exit}')
-  [[ "$HIGH" =~ ^[0-9]+$ ]] || { echo "ckpt.sh: cannot read CHECKPOINT.AFTER_CHANGES" >&2; return 1; }
-  sleep "$(( P / 2 ))"
-  while :; do
-    # Set and set back in one session, a millisecond or so apart, so the
-    # one commit or few that end meanwhile take the checkpoint.
-    trq -U "$TR_OWNER" -q -c "SET DATABASE CHECKPOINT.AFTER_CHANGES = 1" -c "SET DATABASE CHECKPOINT.AFTER_CHANGES = $HIGH" > /dev/null
-    sleep "$P"
-  done
-}
+# Turborel's own time trigger, CHECKPOINT.AFTER_MS in each config, starts
+# its checkpoints, so the pacer only waits.
+sys_ckpt_pace() { exec sleep infinity; }
 # The checkpoints that began in a window, from the checkpoint_taken
 # diagnostics of the server log.
 sys_ckpt_count() {

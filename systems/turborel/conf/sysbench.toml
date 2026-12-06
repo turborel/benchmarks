@@ -32,16 +32,14 @@ WORK_BYTES = 268435456
 DEGREE = 1
 
 [CHECKPOINT]
-# Defaults 1 GiB and 4,000,000. One rule for both systems, a checkpoint every
-# half timed window by time, so every 45 s of the 90 s thread steps.
-# Turborel has no time trigger, so its two count triggers are set so high
-# they never fire. The side file counts each page once, so it stays below
-# the size of the data file, far under 1 TiB, and 10^12 row changes would
-# take days. The adapter's checkpoint pacer sets AFTER_CHANGES to 1 with SET DATABASE every
-# half timed window, so the next commit takes a checkpoint, and then sets it back. Each
-# unit counts the checkpoint_taken diagnostics in every timed window.
-AFTER_BYTES = 1099511627776
-AFTER_CHANGES = 1_000_000_000_000
+# Kept at the product's defaults, CHECKPOINT.AFTER_MS, AFTER_BYTES and
+# AFTER_CHANGES. A checkpoint merges into the data file in place only the
+# pages written since the last one, from the side file that holds each
+# such page once, so its cost follows what changed, not the size of the
+# data. The defaults bound that cost, the side file's size beside the
+# data, and the log a recovery replays, by time and by bytes, whichever
+# comes first. Each unit records the three values in its manifest and
+# counts the checkpoint_taken diagnostics in every timed window.
 
 [LOG]
 # The defaults, kept on purpose. Each commit waits for its log record to be

@@ -17,11 +17,10 @@ text = "Turborel does not use huge pages. Its buffer pool is ordinary memory."
 topic = "checkpoints"
 benchmarks = ["oltp"]
 text = """
-Turborel has no time trigger. Its count triggers, CHECKPOINT.AFTER_BYTES and
-CHECKPOINT.AFTER_CHANGES, are set so high that they never fire. Instead its
-checkpoint pacer, a side client on the client cores, sets CHECKPOINT.AFTER_CHANGES
-to 1 with SET DATABASE every {period} s, so the next commit takes a checkpoint,
-and then sets it back. Its checkpoint_taken diagnostics give the count."""
+Turborel keeps its checkpoint triggers at their defaults. A checkpoint comes
+due by time, CHECKPOINT.AFTER_MS, by bytes of side file or log,
+CHECKPOINT.AFTER_BYTES, or by row changes, CHECKPOINT.AFTER_CHANGES, whichever
+comes first. Its checkpoint_taken diagnostics give the count."""
 
 [[notes]]
 topic = "query_memory"
