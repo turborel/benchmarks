@@ -20,7 +20,10 @@ text = """
 Turborel keeps its checkpoint triggers at their defaults. A checkpoint comes
 due by time, CHECKPOINT.AFTER_MS, by bytes of side file or log,
 CHECKPOINT.AFTER_BYTES, or by row changes, CHECKPOINT.AFTER_CHANGES, whichever
-comes first. Its checkpoint_taken diagnostics give the count."""
+comes first. Its checkpoint period is that of its time trigger, 120 s at the
+default of CHECKPOINT.AFTER_MS, so only a timed window at least that long is
+planned to hold a checkpoint. Its checkpoint_taken diagnostics give the
+count."""
 
 [[notes]]
 topic = "query_memory"

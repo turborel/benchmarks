@@ -11,6 +11,10 @@ TURBOREL_SRC=${TURBOREL_SRC:-$HOME/turborel}
 SYS_DURABILITY="LOG.COMMIT_SYNC=ON LOG.DURABILITY=DATA"
 TR_PORT=${TR_PORT:-17422}
 PROCNAMES="turboreld"
+# Turborel's checkpoint period, its time trigger CHECKPOINT.AFTER_MS at its
+# default of 120 s, which the configs keep. A timed window shorter than this
+# is not planned to hold a checkpoint (lib/common.sh ckpt_into).
+SYS_CKPT_MIN_PERIOD=120
 # The database's owner. srv.sh makes it in a loaded database without one,
 # and tr_unkeep sets database settings back to their defaults as the owner.
 TR_OWNER=KIT
